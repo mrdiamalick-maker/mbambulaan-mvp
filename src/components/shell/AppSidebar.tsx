@@ -12,6 +12,7 @@ import {
   Handshake,
   Home,
   Leaf,
+  MessageCircle,
   ShieldCog,
   ShipWheel,
   Store
@@ -227,6 +228,11 @@ export function AppSidebar({ role, modules, orgName }: { role: Role; modules: Pl
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={pathname.startsWith("/app/administration")} tooltip="Administration">
                 <Link href="/app/administration"><ShieldCog /><span>Administration</span></Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname.startsWith("/app/simulateur-whatsapp")} tooltip="Simulateur WhatsApp (démo)">
+                <Link href="/app/simulateur-whatsapp"><MessageCircle /><span>Simulateur WhatsApp (démo)</span></Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>

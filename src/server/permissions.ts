@@ -97,6 +97,35 @@ const all: Command["type"][] = [
   // programme reste un geste de coordination.
   "create_programme_organization_engagement",
   "update_programme_organization_engagement_status",
+  // correct_terrain_interpretation (Sprint T02, mandat §8) — geste humain
+  // d'un opérateur Terrain (confirmer/corriger/marquer à revoir une
+  // interprétation IA), jamais le pont webhook (apply_terrain_interpretation,
+  // lui, n'apparaît dans aucune liste de permissions — mandat T01/T02,
+  // "aucun rôle humain ne peut déclencher les commandes webhook").
+  "correct_terrain_interpretation",
+  // promote_terrain_interaction / refresh_terrain_matches /
+  // reject_terrain_match / initiate_terrain_coordination /
+  // record_terrain_coordination_response / update_terrain_coordination_status
+  // (Sprint T03, mandat §7/§8) — gestes humains d'un opérateur Terrain/
+  // Coordination autorisé. record_coordination_notification_result
+  // n'apparaît dans aucune liste de permissions (même discipline que
+  // apply_terrain_interpretation) : seule l'orchestration serveur
+  // (src/server/coordination-notifications.ts) le déclenche, jamais une
+  // session humaine.
+  "promote_terrain_interaction",
+  "refresh_terrain_matches",
+  "reject_terrain_match",
+  "initiate_terrain_coordination",
+  "record_terrain_coordination_response",
+  "update_terrain_coordination_status",
+  // record_commercial_research / mark_operational_failure_resolved /
+  // retry_coordination_notification (Sprint T04, mandat §10/§12) — gestes
+  // humains d'un administrateur pilote. record_operational_failure
+  // n'apparaît dans aucune liste de permissions (même discipline
+  // qu'apply_terrain_interpretation) : seul le pont webhook le déclenche.
+  "record_commercial_research",
+  "mark_operational_failure_resolved",
+  "retry_coordination_notification",
   "reset_demo"
 ];
 

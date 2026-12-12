@@ -8,7 +8,16 @@ const server = remoteBase
   ? undefined
   : spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--port", String(port)], {
       stdio: ["ignore", "pipe", "pipe"],
-      env: { ...process.env, NODE_ENV: "production", DEMO_MODE: "true" }
+      env: {
+        ...process.env,
+        NODE_ENV: "production",
+        DEMO_MODE: "true",
+        // Secrets de smoke test uniquement (Sprint T01) — jamais les vrais
+        // secrets WhatsApp, utilisés seulement pour signer/vérifier les
+        // requêtes que ce script envoie à son propre serveur local.
+        WHATSAPP_APP_SECRET: "smoke-test-whatsapp-secret",
+        WHATSAPP_VERIFY_TOKEN: "smoke-test-verify-token"
+      }
     });
 let serverError = "";
 let demoState;
@@ -406,7 +415,335 @@ try {
   sessionCookie = "";
   await expectStatus("/api/state", 401);
 
-  console.log(`Smoke E2E: authentification réelle, /etat canonique (login, alias, deep links, rôles et gardes), APIs institutionnelles, Terrain mobile (entrée dédiée, retour, appel simulé, signalement), Public (contenus, Atlas, opportunités, demandes, contributions, analytics), infrastructure, pirogue, coordination, Community et rareté validés sur ${base}.`);
+  // Parcours WhatsApp (Sprint T01, docs/product/CURRENT_SPRINT.md §12/§13)
+  // — ne tourne qu'en mode local (le secret de signature du déploiement
+  // distant n'est pas connu de ce script) : poignée de main, signature
+  // invalide refusée, scénario d'acceptation §13 (message réel non onboardé
+  // → interaction DECLARED visible), puis redélivrance identique → une
+  // seule interaction (idempotence du webhook, pas seulement de dispatch()).
+  if (!remoteBase) {
+    const { createHmac } = await import("node:crypto");
+    const waSecret = "smoke-test-whatsapp-secret";
+    const sign = (body) => "sha256=" + createHmac("sha256", waSecret).update(body, "utf8").digest("hex");
+    const phone = "221700000099";
+    const waPayload = (text, wamid) =>
+      JSON.stringify({
+        entry: [
+          {
+            changes: [
+              {
+                value: {
+                  messages: [
+                    { id: wamid, from: phone, timestamp: String(Math.floor(Date.now() / 1000)), type: "text", text: { body: text } }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      });
+
+    const challengeOk = await fetch(
+      `${base}/api/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=smoke-test-verify-token&hub.challenge=SMOKE123`
+    );
+    if (!challengeOk.ok || (await challengeOk.text()) !== "SMOKE123") {
+      throw new Error("La vérification (GET) du webhook WhatsApp échoue avec un verify_token valide.");
+    }
+    const challengeBad = await fetch(
+      `${base}/api/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=mauvais-jeton&hub.challenge=SMOKE123`
+    );
+    if (challengeBad.status !== 403) throw new Error("Le webhook WhatsApp accepte un verify_token invalide.");
+
+    const badSignatureBody = waPayload("Message avec signature invalide.", "wamid.smoke.badsig");
+    const badSignature = await fetch(`${base}/api/webhooks/whatsapp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Hub-Signature-256": "sha256=0000000000" },
+      body: badSignatureBody
+    });
+    if (badSignature.status !== 401) throw new Error("Le webhook WhatsApp accepte une signature invalide.");
+
+    const wamid = `wamid.smoke.${crypto.randomUUID()}`;
+    const body = waPayload("J'ai besoin de glace aujourd'hui à Mbour.", wamid);
+    const signature = sign(body);
+    const firstDelivery = await fetch(`${base}/api/webhooks/whatsapp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Hub-Signature-256": signature },
+      body
+    });
+    if (!firstDelivery.ok) throw new Error("Le webhook WhatsApp refuse un message valide.");
+    const secondDelivery = await fetch(`${base}/api/webhooks/whatsapp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Hub-Signature-256": signature },
+      body
+    });
+    if (!secondDelivery.ok) throw new Error("La redélivrance (provider event dupliqué) fait échouer le webhook.");
+
+    const whatsappAdminLogin = await expectOk("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "administrateur@mbambulaan.sn", password: process.env.DEMO_ACCOUNT_PASSWORD ?? "demo-mbambulaan-2026" })
+    });
+    const whatsappAdminCookie = whatsappAdminLogin.headers.get("set-cookie");
+    if (!whatsappAdminCookie) throw new Error("La connexion administrateur n'établit pas de session.");
+    sessionCookie = whatsappAdminCookie.split(";")[0];
+
+    const stateAfterWhatsapp = (await (await expectOk("/api/state")).json()).state;
+    const matchingInteractions = stateAfterWhatsapp.terrainInteractions.filter((item) => item.externalMessageId === wamid);
+    if (matchingInteractions.length !== 1) {
+      throw new Error(`La redélivrance WhatsApp n'est pas idempotente (1 interaction attendue, ${matchingInteractions.length} trouvée(s)).`);
+    }
+    if (matchingInteractions[0].evidenceStatus !== "declaree") {
+      throw new Error("L'interaction WhatsApp n'est pas créée avec evidenceStatus = declaree.");
+    }
+    if (!matchingInteractions[0].rawContent.includes("Mbour")) {
+      throw new Error("Le contenu brut du message WhatsApp n'est pas préservé tel quel.");
+    }
+    if (!stateAfterWhatsapp.conversations.some((item) => item.channelAddress === phone)) {
+      throw new Error("Le contact WhatsApp inconnu ne crée pas de conversation minimale.");
+    }
+
+    // Scénario A (mandat §13) : le pipeline IA tourne réellement via le
+    // vrai webhook HTTP (fixture déterministe, aucun ANTHROPIC_API_KEY
+    // dans cet environnement de smoke test — honnêteté documentée dans
+    // IMPLEMENTATION_LOG.md). La redélivrance ne doit jamais re-déclencher
+    // le pipeline (processingStatus reste "traitee", pas remis en attente).
+    if (matchingInteractions[0].intent !== "besoin") {
+      throw new Error(`Scénario A : l'intention attendue est "besoin", obtenue "${matchingInteractions[0].intent}".`);
+    }
+    if (matchingInteractions[0].processingStatus !== "traitee") {
+      throw new Error(`Scénario A : processingStatus attendu "traitee", obtenu "${matchingInteractions[0].processingStatus}".`);
+    }
+    if (matchingInteractions[0].evidenceStatus !== "declaree") {
+      throw new Error("Scénario A : le traitement IA n'a pas le droit de faire progresser evidenceStatus.");
+    }
+    if (matchingInteractions[0].interpretation?.territoryId !== "mbour") {
+      throw new Error("Scénario A : le territoire Mbour n'est pas résolu par l'interprétation.");
+    }
+
+    // Scénarios B (voix) et C (image) — mandat §13 : un acteur DÉJÀ
+    // onboardé (sinon ces messages seraient consommés comme réponses
+    // d'onboarding, D008) envoie une note vocale puis une photo.
+    const mediaPhone = "221700000098";
+    const mediaWamid = (suffix) => `wamid.smoke.media.${suffix}.${crypto.randomUUID()}`;
+    const onboardMessages = ["Bonjour", "Fatou", "2", "Mbour"];
+    for (const [index, text] of onboardMessages.entries()) {
+      const onboardBody = waPayload(text, mediaWamid(`onboard-${index}`)).replace(phone, mediaPhone);
+      const onboardSigned = sign(onboardBody);
+      const onboardResponse = await fetch(`${base}/api/webhooks/whatsapp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Hub-Signature-256": onboardSigned },
+        body: onboardBody
+      });
+      if (!onboardResponse.ok) throw new Error(`Onboarding WhatsApp (média) : le message "${text}" échoue.`);
+    }
+
+    const waMediaPayload = (type, mediaId, wamid) =>
+      JSON.stringify({
+        entry: [
+          {
+            changes: [
+              { value: { messages: [{ id: wamid, from: mediaPhone, timestamp: String(Math.floor(Date.now() / 1000)), type, [type]: { id: mediaId } }] } }
+            ]
+          }
+        ]
+      });
+
+    const audioWamid = mediaWamid("audio");
+    const audioBody = waMediaPayload("audio", "fixture-audio-besoin-glace", audioWamid);
+    const audioResponse = await fetch(`${base}/api/webhooks/whatsapp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Hub-Signature-256": sign(audioBody) },
+      body: audioBody
+    });
+    if (!audioResponse.ok) throw new Error("Scénario B : le webhook refuse le message audio.");
+
+    const imageWamid = mediaWamid("image");
+    const imageBody = waMediaPayload("image", "fixture-image-machine-glace-endommagee", imageWamid);
+    const imageResponse = await fetch(`${base}/api/webhooks/whatsapp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Hub-Signature-256": sign(imageBody) },
+      body: imageBody
+    });
+    if (!imageResponse.ok) throw new Error("Scénario C : le webhook refuse le message image.");
+
+    const mediaAdminLogin = await expectOk("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "administrateur@mbambulaan.sn", password: process.env.DEMO_ACCOUNT_PASSWORD ?? "demo-mbambulaan-2026" })
+    });
+    sessionCookie = mediaAdminLogin.headers.get("set-cookie").split(";")[0];
+    const stateAfterMedia = (await (await expectOk("/api/state")).json()).state;
+
+    const audioInteraction = stateAfterMedia.terrainInteractions.find((item) => item.externalMessageId === audioWamid);
+    if (!audioInteraction) throw new Error("Scénario B : l'interaction audio n'a pas été créée.");
+    if (audioInteraction.processingStatus !== "traitee" || !audioInteraction.transcription) {
+      throw new Error("Scénario B : la transcription (fixture) n'a pas été appliquée.");
+    }
+    if (audioInteraction.intent !== "besoin") throw new Error("Scénario B : l'intention dérivée de la transcription est incorrecte.");
+
+    const imageInteraction = stateAfterMedia.terrainInteractions.find((item) => item.externalMessageId === imageWamid);
+    if (!imageInteraction) throw new Error("Scénario C : l'interaction image n'a pas été créée.");
+    if (imageInteraction.processingStatus !== "traitee" || !imageInteraction.imageAnalysis) {
+      throw new Error("Scénario C : l'analyse d'image (fixture) n'a pas été appliquée.");
+    }
+    if (imageInteraction.evidenceStatus !== "declaree") {
+      throw new Error("Scénario C : une image ne doit jamais faire progresser evidenceStatus vers verifiee.");
+    }
+    if (imageInteraction.interpretation?.needsHumanReview !== true) {
+      throw new Error("Scénario C : une analyse d'image de confiance faible doit rester needsHumanReview=true.");
+    }
+
+    // Sprint T03 (mandat §16) : scénario d'acceptation complet "première
+    // boucle de valeur" — Awa (besoin de glace) + Froid Mbour (capacité de
+    // glace) → match → coordination → acceptation des deux côtés → issue.
+    // sessionCookie reste celui de l'administrateur (connecté ci-dessus).
+    const awaPhone = "221700000097";
+    const froidPhone = "221700000096";
+    const t03Wamid = (suffix) => `wamid.smoke.t03.${suffix}.${crypto.randomUUID()}`;
+
+    async function onboardAndSend(phone, name, roleChoice, territoryAnswer, finalMessage) {
+      // waPayload (scénario A, plus haut) ferme sur son propre numéro de
+      // téléphone constant — on reconstruit donc le payload directement
+      // avec le bon numéro plutôt que de dépendre de cette fermeture.
+      for (const [index, text] of ["Bonjour", name, roleChoice, territoryAnswer, finalMessage].entries()) {
+        const body = JSON.stringify({
+          entry: [{ changes: [{ value: { messages: [{ id: t03Wamid(`${phone}-${index}`), from: phone, timestamp: String(Math.floor(Date.now() / 1000)), type: "text", text: { body: text } }] } }] }]
+        });
+        const response = await fetch(`${base}/api/webhooks/whatsapp`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Hub-Signature-256": sign(body) },
+          body
+        });
+        if (!response.ok) throw new Error(`Sprint T03 : l'onboarding/message "${text}" échoue pour ${phone}.`);
+      }
+    }
+
+    await onboardAndSend(awaPhone, "Awa", "2", "Mbour", "J'ai besoin de glace aujourd'hui à Mbour.");
+    await onboardAndSend(froidPhone, "Froid Mbour", "4", "Mbour", "Nous avons de la glace disponible aujourd'hui à Mbour.");
+
+    demoState = (await (await expectOk("/api/state")).json()).state;
+    const awaActor = demoState.actors.find((item) => item.phone === awaPhone);
+    const froidActor = demoState.actors.find((item) => item.phone === froidPhone);
+    if (!awaActor || !froidActor) throw new Error("Sprint T03 : les deux acteurs (Awa, Froid Mbour) ne sont pas onboardés.");
+
+    const t03Need = demoState.terrainNeeds.find((item) => item.actorId === awaActor.id);
+    if (!t03Need) throw new Error("Sprint T03 : le besoin d'Awa n'a pas été promu automatiquement.");
+    const t03Capacity = demoState.terrainCapacities.find((item) => item.actorId === froidActor.id);
+    if (!t03Capacity) throw new Error("Sprint T03 : la capacité de Froid Mbour n'a pas été promue automatiquement.");
+
+    await action("refresh_terrain_matches", { needId: t03Need.id });
+    const t03Match = demoState.terrainMatches.find((item) => item.needId === t03Need.id && item.capacityId === t03Capacity.id && item.status === "propose");
+    if (!t03Match) throw new Error("Sprint T03 : aucun candidat identifié pour le besoin d'Awa (catégorie/territoire compatibles attendus).");
+    if (!t03Match.reasons.some((reason) => reason.includes("territoire"))) {
+      throw new Error("Sprint T03 : les raisons du match doivent mentionner la compatibilité de territoire.");
+    }
+
+    await action("initiate_terrain_coordination", {
+      matchId: t03Match.id,
+      requesterMessage: "Smoke test : message demandeur.",
+      providerMessage: "Smoke test : message fournisseur."
+    });
+    const t03Coordination = demoState.terrainCoordinations.find((item) => item.matchId === t03Match.id);
+    if (!t03Coordination) throw new Error("Sprint T03 : la coordination n'a pas été créée.");
+    if (t03Coordination.notifications.length !== 2) throw new Error("Sprint T03 : les deux notifications (demandeur/fournisseur) doivent être générées.");
+    if (!t03Coordination.sourceInteractionIds.length) throw new Error("Sprint T03 : les interactions d'origine doivent rester traçables.");
+
+    await action("initiate_terrain_coordination", {
+      matchId: t03Match.id,
+      requesterMessage: "Smoke test : message demandeur (rejoué).",
+      providerMessage: "Smoke test : message fournisseur (rejoué)."
+    });
+    if (demoState.terrainCoordinations.filter((item) => item.matchId === t03Match.id).length !== 1) {
+      throw new Error("Sprint T03 : une double initiation ne doit jamais créer une seconde coordination.");
+    }
+
+    await action("record_terrain_coordination_response", { coordinationId: t03Coordination.id, side: "demandeur", response: "acceptee" });
+    await action("record_terrain_coordination_response", { coordinationId: t03Coordination.id, side: "fournisseur", response: "acceptee" });
+    const connected = demoState.terrainCoordinations.find((item) => item.id === t03Coordination.id);
+    if (connected.status !== "connectee") throw new Error("Sprint T03 : la coordination doit être connectée après les deux acceptations.");
+
+    await action("update_terrain_coordination_status", { coordinationId: t03Coordination.id, status: "terminee", outcome: { fulfilled: true, note: "Besoin satisfait." } });
+    const completed = demoState.terrainCoordinations.find((item) => item.id === t03Coordination.id);
+    if (completed.status !== "terminee" || completed.outcome?.fulfilled !== true) {
+      throw new Error("Sprint T03 : l'issue satisfaite n'est pas enregistrée correctement.");
+    }
+    const satisfiedNeed = demoState.terrainNeeds.find((item) => item.id === t03Need.id);
+    if (satisfiedNeed.status !== "satisfaite") throw new Error("Sprint T03 : le besoin devrait être marqué satisfait après une issue réussie.");
+
+    // Sprint T04 (mandat §7/§11) — confirmation WhatsApp oui/non + opt-out
+    // STOP, exercés via le vrai webhook HTTP (signature réelle, pas de
+    // raccourci côté domaine). sessionCookie reste celui de
+    // l'administrateur (connecté ci-dessus).
+    const ousmanePhone = "221700000095";
+    const t04Wamid = (suffix) => `wamid.smoke.t04.${suffix}.${crypto.randomUUID()}`;
+
+    async function sendWhatsapp(phone, text, suffix) {
+      const body = JSON.stringify({
+        entry: [{ changes: [{ value: { messages: [{ id: t04Wamid(suffix), from: phone, timestamp: String(Math.floor(Date.now() / 1000)), type: "text", text: { body: text } }] } }] }]
+      });
+      const response = await fetch(`${base}/api/webhooks/whatsapp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Hub-Signature-256": sign(body) },
+        body
+      });
+      if (!response.ok) throw new Error(`Sprint T04 : le message "${text}" échoue pour ${phone}.`);
+    }
+
+    for (const [index, text] of ["Bonjour", "Ousmane", "4", "Mbour"].entries()) {
+      await sendWhatsapp(ousmanePhone, text, `onboard-${index}`);
+    }
+    // "en panne" → intent "signal" (fixture déterministe) → needsHumanReview
+    // toujours vrai pour un signal (mandat T02 §9) : déclenche la
+    // confirmation sans dépendre d'un fournisseur IA réel.
+    await sendWhatsapp(ousmanePhone, "La machine à glace est en panne à Mbour.", "signal");
+
+    let stateAfterSignal = (await (await expectOk("/api/state")).json()).state;
+    const ousmaneActor = stateAfterSignal.actors.find((item) => item.phone === ousmanePhone);
+    if (!ousmaneActor) throw new Error("Sprint T04 : Ousmane n'est pas onboardé.");
+    const ousmaneConversation = stateAfterSignal.conversations.find((item) => item.actorId === ousmaneActor.id);
+    const signalInteraction = stateAfterSignal.terrainInteractions.find((item) => item.actorId === ousmaneActor.id);
+    if (!signalInteraction || signalInteraction.interpretation?.needsHumanReview !== true) {
+      throw new Error("Sprint T04 : le signal attendu doit rester needsHumanReview=true.");
+    }
+    if (ousmaneConversation?.pendingConfirmationInteractionId !== signalInteraction.id) {
+      throw new Error("Sprint T04 : la confirmation en attente n'est pas posée sur la conversation.");
+    }
+
+    const interactionCountBeforeOui = stateAfterSignal.terrainInteractions.length;
+    await sendWhatsapp(ousmanePhone, "Oui", "confirm-oui");
+    let stateAfterOui = (await (await expectOk("/api/state")).json()).state;
+    if (stateAfterOui.terrainInteractions.length !== interactionCountBeforeOui) {
+      throw new Error("Sprint T04 : « Oui » ne doit jamais créer de nouvelle interaction.");
+    }
+    const confirmedInteraction = stateAfterOui.terrainInteractions.find((item) => item.id === signalInteraction.id);
+    if (confirmedInteraction.interpretation?.needsHumanReview !== false) {
+      throw new Error("Sprint T04 : « Oui » doit confirmer l'interprétation (needsHumanReview=false).");
+    }
+    const ousmaneConversationAfterOui = stateAfterOui.conversations.find((item) => item.actorId === ousmaneActor.id);
+    if (ousmaneConversationAfterOui.pendingConfirmationInteractionId !== undefined) {
+      throw new Error("Sprint T04 : la confirmation en attente doit être effacée après « Oui ».");
+    }
+
+    // STOP — mandat §11 : plus aucun traitement après désinscription.
+    await sendWhatsapp(ousmanePhone, "STOP", "stop");
+    let stateAfterStop = (await (await expectOk("/api/state")).json()).state;
+    const ousmaneConversationAfterStop = stateAfterStop.conversations.find((item) => item.actorId === ousmaneActor.id);
+    if (ousmaneConversationAfterStop?.optedOut !== true) {
+      throw new Error("Sprint T04 : STOP doit marquer la conversation comme désinscrite.");
+    }
+    const interactionCountBeforePostStop = stateAfterStop.terrainInteractions.length;
+    await sendWhatsapp(ousmanePhone, "J'ai encore besoin de glace à Mbour.", "post-stop");
+    const stateAfterPostStop = (await (await expectOk("/api/state")).json()).state;
+    if (stateAfterPostStop.terrainInteractions.length !== interactionCountBeforePostStop) {
+      throw new Error("Sprint T04 : aucun message ne doit plus être traité après STOP.");
+    }
+
+    await expectOk("/api/auth/logout", { method: "POST" });
+    sessionCookie = "";
+    await expectStatus("/api/state", 401);
+  }
+
+  console.log(`Smoke E2E: authentification réelle, /etat canonique (login, alias, deep links, rôles et gardes), APIs institutionnelles, Terrain mobile (entrée dédiée, retour, appel simulé, signalement), WhatsApp (webhook, signature, idempotence)${remoteBase ? " [webhook WhatsApp ignoré en mode distant]" : ""}, Public (contenus, Atlas, opportunités, demandes, contributions, analytics), infrastructure, pirogue, coordination, Community et rareté validés sur ${base}.`);
 } finally {
   server?.kill("SIGTERM");
 }

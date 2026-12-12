@@ -27,6 +27,22 @@ import { applyActorNetworkCommand } from "./actor-network";
 import { applyInitiativeLifecycleCommand } from "./initiative-lifecycle";
 import { applyActorRelationshipCommand } from "./actor-relationship";
 import { applyProgrammeMobilizationCommand } from "./programme-mobilization";
+import { applyCorrectTerrainInterpretation, applyReceiveChannelMessage, applySendChannelMessage, applyTerrainInterpretation } from "./channel-interaction";
+import {
+  applyInitiateTerrainCoordination,
+  applyPromoteTerrainInteraction,
+  applyRecordCoordinationNotificationResult,
+  applyRecordTerrainCoordinationResponse,
+  applyRefreshTerrainMatches,
+  applyRejectTerrainMatch,
+  applyUpdateTerrainCoordinationStatus
+} from "./terrain-matching";
+import {
+  applyMarkOperationalFailureResolved,
+  applyRecordCommercialResearch,
+  applyRecordOperationalFailure,
+  applyRetryCoordinationNotification
+} from "./pilot";
 
 // Le moteur de rapprochement Lot ↔ ServiceRequest (§5.11) ne concerne que
 // les intentions d'approvisionnement : une demande de formation ou de
@@ -113,6 +129,21 @@ const transitions: Record<
     | "update_organization_verification"
     | "create_programme_organization_engagement"
     | "update_programme_organization_engagement_status"
+    | "receive_channel_message"
+    | "send_channel_message"
+    | "apply_terrain_interpretation"
+    | "correct_terrain_interpretation"
+    | "promote_terrain_interaction"
+    | "refresh_terrain_matches"
+    | "reject_terrain_match"
+    | "initiate_terrain_coordination"
+    | "record_terrain_coordination_response"
+    | "update_terrain_coordination_status"
+    | "record_coordination_notification_result"
+    | "record_commercial_research"
+    | "record_operational_failure"
+    | "mark_operational_failure_resolved"
+    | "retry_coordination_notification"
   >,
   [SituationStatus, SituationStatus]
 > = {
@@ -976,6 +1007,66 @@ export function applyCommand(state: ProductState, command: Command): ProductStat
   if (command.type === "create_programme_organization_engagement" || command.type === "update_programme_organization_engagement_status") {
     return applyProgrammeMobilizationCommand(state, command);
   }
+  // receive_channel_message / send_channel_message (Sprint T01) — domaine
+  // fonctionnel distinct et canal-agnostique (channel-interaction.ts),
+  // jamais mêlé à Signal/IncomingMessage/Communication (voir commentaire
+  // de doctrine dans types.ts).
+  if (command.type === "receive_channel_message") {
+    return applyReceiveChannelMessage(state, command);
+  }
+  if (command.type === "send_channel_message") {
+    return applySendChannelMessage(state, command);
+  }
+  if (command.type === "apply_terrain_interpretation") {
+    return applyTerrainInterpretation(state, command);
+  }
+  if (command.type === "correct_terrain_interpretation") {
+    return applyCorrectTerrainInterpretation(state, command);
+  }
+  // promote_terrain_interaction / refresh_terrain_matches /
+  // reject_terrain_match / initiate_terrain_coordination /
+  // record_terrain_coordination_response / update_terrain_coordination_status /
+  // record_coordination_notification_result (Sprint T03) — domaine
+  // fonctionnel distinct (terrain-matching.ts), voir la doctrine complète
+  // dans types.ts sur pourquoi ServiceRequest/Capacity/Opportunity/
+  // CoordinationSpace ne conviennent pas.
+  if (command.type === "promote_terrain_interaction") {
+    return applyPromoteTerrainInteraction(state, command);
+  }
+  if (command.type === "refresh_terrain_matches") {
+    return applyRefreshTerrainMatches(state, command);
+  }
+  if (command.type === "reject_terrain_match") {
+    return applyRejectTerrainMatch(state, command);
+  }
+  if (command.type === "initiate_terrain_coordination") {
+    return applyInitiateTerrainCoordination(state, command);
+  }
+  if (command.type === "record_terrain_coordination_response") {
+    return applyRecordTerrainCoordinationResponse(state, command);
+  }
+  if (command.type === "update_terrain_coordination_status") {
+    return applyUpdateTerrainCoordinationStatus(state, command);
+  }
+  if (command.type === "record_coordination_notification_result") {
+    return applyRecordCoordinationNotificationResult(state, command);
+  }
+  // record_commercial_research / record_operational_failure /
+  // mark_operational_failure_resolved / retry_coordination_notification
+  // (Sprint T04) — domaine fonctionnel distinct (pilot.ts), voir la
+  // doctrine complète dans types.ts.
+  if (command.type === "record_commercial_research") {
+    return applyRecordCommercialResearch(state, command);
+  }
+  if (command.type === "record_operational_failure") {
+    return applyRecordOperationalFailure(state, command);
+  }
+  if (command.type === "mark_operational_failure_resolved") {
+    return applyMarkOperationalFailureResolved(state, command);
+  }
+  if (command.type === "retry_coordination_notification") {
+    return applyRetryCoordinationNotification(state, command);
+  }
   if (command.type === "announce_return" || command.type === "confirm_arrival" || command.type === "record_landing") {
     return applyTripCommand(state, command);
   }
@@ -1212,6 +1303,21 @@ export type WorkflowAction = Exclude<
   | "update_organization_verification"
   | "create_programme_organization_engagement"
   | "update_programme_organization_engagement_status"
+  | "receive_channel_message"
+  | "send_channel_message"
+  | "apply_terrain_interpretation"
+  | "correct_terrain_interpretation"
+  | "promote_terrain_interaction"
+  | "refresh_terrain_matches"
+  | "reject_terrain_match"
+  | "initiate_terrain_coordination"
+  | "record_terrain_coordination_response"
+  | "update_terrain_coordination_status"
+  | "record_coordination_notification_result"
+  | "record_commercial_research"
+  | "record_operational_failure"
+  | "mark_operational_failure_resolved"
+  | "retry_coordination_notification"
 >;
 
 export function availableAction(status: SituationStatus): WorkflowAction | undefined {

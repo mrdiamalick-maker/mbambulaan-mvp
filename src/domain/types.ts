@@ -43,7 +43,13 @@ export interface Actor {
   id: string;
   name: string;
   role: Role;
-  organizationId: string;
+  // organizationId rendu optionnel (Sprint T01, "WhatsApp Transport +
+  // Terrain Intake Foundation") : un acteur créé par onboarding WhatsApp
+  // n'a pas d'organisation réelle à rattacher — en inventer une pour
+  // satisfaire ce champ aurait fabriqué une donnée. Tous les usages
+  // existants (recherche via .find(), jamais un accès direct supposant
+  // la présence) tolèrent déjà une organisation absente/non trouvée.
+  organizationId?: string;
   territoryIds: string[];
   phone: string;
   verified: boolean;
@@ -584,6 +590,550 @@ export interface IncomingMessage {
   dismissedAt?: string;
   dismissedByActorId?: string;
   duplicateOfSignalId?: string;
+}
+
+// --- Channel Interaction — Sprint T01 ("WhatsApp Transport + Terrain -----
+// Intake Foundation", docs/product/CURRENT_SPRINT.md) -------------------
+//
+// Trois concepts distincts demandés par le mandat (§3) : canal, fil de
+// conversation/identité externe, message terrain. Après analyse du
+// domaine existant (mandat §2) :
+//   - CommunicationChannel/Communication (plus haut) modélisent des
+//     communications SIMULÉES liées à une Situation (Communication.
+//     simulated: true) — pas une conversation réelle bidirectionnelle.
+//   - Signal["channel"] modélise la provenance d'un Signal déjà qualifié,
+//     pas un canal d'échange vivant.
+//   - IncomingMessage modélise une file de messages SIMULÉE (commentaire
+//     ci-dessus, "pas une intégration WhatsApp/SMS/téléphonie réelle").
+// Aucun des trois ne convient : InteractionChannel est donc un nouveau
+// type, volontairement distinct de CommunicationChannel (documenté ici
+// plutôt que silencieusement superposé — mandat "documenter tout conflit
+// de domaine avant d'introduire un nouveau concept").
+export type InteractionChannel = "whatsapp" | "sms" | "telephone";
+
+// ConversationOnboardingStage — mandat §5 : "collecter progressivement"
+// prénom → rôle → site. "non_demarre" couvre le tout premier message d'un
+// contact inconnu : ce message est TOUJOURS préservé tel quel (mandat §5,
+// "l'acteur peut soumettre le message original avant la fin de
+// l'onboarding"), jamais interprété comme une réponse — il n'y a encore
+// rien à quoi répondre. La question d'onboarding n'est posée qu'APRÈS ce
+// premier message ; c'est seulement le message SUIVANT qui est interprété
+// comme réponse à la question qui vient d'être posée.
+export type ConversationOnboardingStage =
+  | "non_demarre"
+  | "prenom_demande"
+  | "role_demande"
+  | "site_demande"
+  | "complet";
+
+export interface ConversationMessage {
+  id: string;
+  direction: "inbound" | "outbound";
+  body: string;
+  occurredAt: string;
+}
+
+// Conversation — réalise le "minimal pending actor/contact record" du
+// mandat §5 : un contact existe dès le premier message (channel +
+// channelAddress + stade d'onboarding), AVANT qu'un Actor réel ne soit
+// créé. Délibérément pas d'entité ExternalContact séparée (nom suggéré par
+// le mandat §3) : pour une paire (channel, channelAddress), l'identité du
+// contact et le fil de conversation ont exactement le même cycle de vie et
+// la même clé — les séparer aurait dupliqué cette paire sans qu'aucun
+// besoin réel ne justifie deux cycles de vie distincts (mandat "ne pas
+// créer de doublon seulement pour satisfaire ce sprint").
+export interface Conversation {
+  id: string;
+  channel: InteractionChannel;
+  channelAddress: string;
+  // actorId reste absent tant que l'onboarding n'a pas produit un Actor
+  // réel (nom + rôle + territoire) — jamais un Actor à moitié rempli avec
+  // des champs requis fabriqués (mandat "ne pas fabriquer de donnée").
+  actorId?: string;
+  onboardingStage: ConversationOnboardingStage;
+  pendingName?: string;
+  pendingRole?: Role;
+  pendingTerritoryId?: string;
+  // pendingConfirmationInteractionId (Sprint T04, mandat §7) — état
+  // transitoire de coordination par conversation, pas une nouvelle entité
+  // ni un nouveau cycle de vie : juste "la prochaine réponse oui/non de ce
+  // contact concerne cette interaction précise". Posé uniquement par
+  // applyTerrainInterpretation quand needsHumanReview devient vrai ;
+  // effacé par le message SUIVANT quel qu'il soit (reconnu comme oui/non
+  // ou non) — jamais laissé traîner pour ne pas détourner l'interprétation
+  // d'un message sans rapport (mandat §7, "only treat yes/no as
+  // confirmation when a conversation has an explicit pending
+  // confirmation").
+  pendingConfirmationInteractionId?: string;
+  // optedOut / optedOutAt (Sprint T04, mandat §11) — un contact qui répond
+  // "STOP" cesse de recevoir toute communication ET tout traitement
+  // ultérieur (mandat "provide a simple mechanism/flag to stop pilot
+  // communications"). Absent = comportement normal (aucune migration des
+  // conversations déjà existantes, qui restent actives).
+  optedOut?: boolean;
+  optedOutAt?: string;
+  startedAt: string;
+  lastMessageAt: string;
+  messages: ConversationMessage[];
+}
+
+// TerrainInteractionMessageType — mandat §10 : le parsing ne doit jamais
+// planter sur audio/image/média non supporté. "texte" est le seul type
+// réellement traité en T01 (rawContent = contenu réel) ; les autres
+// préservent un repère factuel (jamais un contenu inventé/transcrit) pour
+// préparer T02 (mandat D003/§10).
+export type TerrainInteractionMessageType = "texte" | "audio" | "image" | "document" | "autre";
+
+export const terrainInteractionMessageTypeLabels: Record<TerrainInteractionMessageType, string> = {
+  texte: "Texte",
+  audio: "Message vocal",
+  image: "Image",
+  document: "Document",
+  autre: "Autre"
+};
+
+// TerrainInteractionProcessingStatus — mandat T02 §5/§11 : distincte de
+// evidenceStatus (fiabilité de l'affirmation) et de intent (classification
+// métier). T01 avait "recue"/"media_en_attente" (le pipeline IA
+// n'existait pas encore) ; T02 construit réellement ce pipeline, donc ces
+// deux statuts n'avaient plus de sens (un contenu reçu n'est jamais "fini"
+// tant qu'aucune interprétation n'a été tentée, texte compris). Remplacés
+// par le cycle réel : en_attente_traitement (créée, IA pas encore passée)
+// → traitee (une interprétation structurée valide existe) OU
+// echec_traitement (le pipeline a échoué à une étape — transcription,
+// vision, JSON invalide, timeout — mandat §11, "jamais perdre
+// l'interaction d'origine, toujours un état explicite + retry possible").
+export type TerrainInteractionProcessingStatus = "en_attente_traitement" | "traitee" | "echec_traitement";
+
+export const terrainInteractionProcessingStatusLabels: Record<TerrainInteractionProcessingStatus, string> = {
+  en_attente_traitement: "En attente de traitement IA",
+  traitee: "Traitée",
+  echec_traitement: "Échec de traitement (à revoir)"
+};
+
+// TerrainInteractionIntent — mandat PRODUCT_BASELINE §5 / CURRENT_SPRINT
+// T02 §5-§6. Cinq valeurs, jamais plus : les 4 intentions métier déclarées
+// par le mandat (SIGNAL/NEED/OBSERVATION/CAPACITY → signal/besoin/
+// observation/capacite, vocabulaire français pour rester cohérent avec le
+// reste du domaine) + non_classifie (UNCLASSIFIED), utilisé tant qu'aucune
+// interprétation n'existe encore ET quand l'IA elle-même ne peut pas
+// décider sans deviner (mandat §6, "never force one of the four business
+// intents").
+export type TerrainInteractionIntent = "signal" | "besoin" | "observation" | "capacite" | "non_classifie";
+
+export const terrainInteractionIntentLabels: Record<TerrainInteractionIntent, string> = {
+  signal: "Signal",
+  besoin: "Besoin",
+  observation: "Observation",
+  capacite: "Capacité",
+  non_classifie: "Non classé"
+};
+
+// InterpretationConfidence — mandat §5, "confidence or equivalent bounded
+// score/category". Catégorie bornée plutôt qu'un score numérique continu :
+// ni la fixture déterministe (T02, aucun fournisseur réel disponible dans
+// cet environnement) ni un futur vrai modèle ne peuvent honnêtement
+// prétendre à une précision numérique fine — une catégorie explicable
+// (mandat §7, doctrine de confiance) évite de fabriquer une fausse
+// précision.
+export type InterpretationConfidence = "haute" | "moyenne" | "faible";
+
+export const interpretationConfidenceLabels: Record<InterpretationConfidence, string> = {
+  haute: "Haute",
+  moyenne: "Moyenne",
+  faible: "Faible"
+};
+
+// TerrainInterpretation — mandat §5 : "extend TerrainInteraction or
+// introduce one tightly-linked interpretation object. Avoid duplicate
+// source-of-truth objects." Choix retenu : un objet imbriqué (jamais un
+// tableau ProductState séparé) — il n'existe que lié 1:1 à l'interaction
+// qui l'a produit, aucun cycle de vie propre. TerrainInteraction.intent
+// reste une projection TOUJOURS synchronisée par les mêmes commandes qui
+// touchent `interpretation.intent` (apply_terrain_interpretation,
+// correct_terrain_interpretation) — practique pour filtrer/afficher sans
+// descendre dans l'objet imbriqué, jamais une second vérité indépendante.
+export interface TerrainInterpretation {
+  intent: TerrainInteractionIntent;
+  summary: string;
+  language?: string;
+  subject?: string;
+  territoryId?: string;
+  siteId?: string;
+  quantity?: number;
+  unit?: string;
+  timeWindow?: string;
+  confidence: InterpretationConfidence;
+  needsHumanReview: boolean;
+  interpretedAt: string;
+  // Correction humaine (mandat §8, "human correction must remain
+  // auditable") — jamais une réécriture silencieuse : l'intention/les
+  // champs corrigés remplacent ceux de l'IA, mais la trace de la
+  // correction (qui, quand, depuis quelle intention) reste visible.
+  correctedByActorId?: string;
+  correctedAt?: string;
+  correctedFromIntent?: TerrainInteractionIntent;
+  correctionNote?: string;
+}
+
+// MediaReference — mandat §10 : référence durable au média fournisseur,
+// jamais le binaire lui-même dans le payload JSONB du tenant ("avoid
+// persisting binary media in the tenant JSON payload if architecture
+// makes that unsafe/heavy" — un blob JSONB partagé par tout le state
+// produit est exactement ce cas). Seule la métadonnée nécessaire pour re-
+// télécharger le média via l'API fournisseur au moment du traitement est
+// conservée.
+export interface MediaReference {
+  provider: "whatsapp";
+  mediaId: string;
+  mimeType?: string;
+  sha256?: string;
+}
+
+// TerrainInteraction — mandat T01 §6 + T02 §5. "actor/contact reference"
+// est réalisé par conversationId (toujours présent, dès le premier
+// message, même avant la création d'un Actor réel) + actorId optionnel
+// (renseigné une fois l'onboarding complet) — jamais un Actor fabriqué à
+// moitié rempli pour satisfaire ce champ plus tôt. evidenceStatus
+// réutilise VerificationStatus (déjà la grammaire "declaree/documentee/
+// verifiee" partagée par Organization/ActorRelationship, voir commentaire
+// plus haut) plutôt qu'un nouvel enum DECLARED/OBSERVED/VERIFIED ;
+// documenté ici comme mapping délibéré. Mandat §9 (T02) : le traitement
+// IA ne fait jamais progresser evidenceStatus — seul un geste humain
+// explicite le pourrait, et aucun n'existe encore pour ce chemin.
+export interface TerrainInteraction {
+  id: string;
+  // Identifiant du message côté fournisseur (ex. wamid WhatsApp) —
+  // optionnel : un futur canal sans identifiant fournisseur stable reste
+  // possible (mandat "canal-agnostique").
+  externalMessageId?: string;
+  conversationId: string;
+  actorId?: string;
+  channel: InteractionChannel;
+  messageType: TerrainInteractionMessageType;
+  // Contenu brut tel que reçu pour "texte" ; légende de caption réelle
+  // (mandat §4.3) pour image/document quand fournie, sinon un repère
+  // factuel non fabriqué (mandat §10) — jamais une transcription inventée.
+  rawContent: string;
+  receivedAt: string;
+  territoryId?: string;
+  evidenceStatus: VerificationStatus;
+  processingStatus: TerrainInteractionProcessingStatus;
+  intent: TerrainInteractionIntent;
+  // rawProviderEvent (mandat §4 T01, "raw provider event retained for
+  // debugging/audit") — le message fournisseur isolé (jamais l'enveloppe
+  // webhook entière avec d'autres contacts/messages), jamais journalisé en
+  // clair côté serveur (mandat §11 T01) : conservé uniquement dans l'état
+  // produit, visible seulement par un opérateur authentifié qui ouvre ce
+  // dossier précis. Optionnel : un canal de test/fixture peut ne pas en
+  // fournir.
+  rawProviderEvent?: unknown;
+  // mediaRef (mandat T02 §10) — référence durable, jamais le binaire.
+  mediaRef?: MediaReference;
+  // transcription (mandat §4.2) — préservée séparément de interpretation :
+  // c'est un ARTEFACT du traitement (ce que l'audio dit réellement),
+  // distinct de l'INTERPRÉTATION qui en est dérivée.
+  transcription?: { text: string; language?: string };
+  // imageAnalysis (mandat §4.3) — même distinction : la description brute
+  // produite par la vision, séparée de l'interprétation terrain qui la
+  // combine avec une éventuelle légende.
+  imageAnalysis?: { description: string; confidence: InterpretationConfidence };
+  interpretation?: TerrainInterpretation;
+  // processingFailureReason (mandat §11) — raison explicite d'un
+  // echec_traitement, jamais un message générique qui masquerait la cause
+  // réelle (transcription/vision/JSON invalide/timeout).
+  processingFailureReason?: string;
+}
+
+// --- Need/Capacity Matching + First Coordination Loop — Sprint T03 ------
+// (docs/product/CURRENT_SPRINT.md) ----------------------------------------
+//
+// Mandat §3 : "inspect the current domain... before creating new objects."
+// Analyse faite avant tout code :
+//   - ServiceRequest (plus haut) porte déjà "Need", mais structurellement
+//     pour le sourcing de LOTS DE POISSON (speciesId, quantityKg, quality
+//     obligatoires, ServiceRequestIntent fixe sans "glace"/"transport"
+//     générique) — un besoin de glace/froid/transport/acheteur déclaré par
+//     un contact WhatsApp n'a ni espèce, ni qualité, ni quantité en kg de
+//     poisson. Le réutiliser aurait fabriqué ces champs.
+//   - Capacity (plus haut) exige un infrastructureId réel — une capacité
+//     terrain ad hoc ("j'ai 2 tonnes de froid dispo aujourd'hui") n'est pas
+//     rattachée à une Infrastructure déjà enregistrée, et le mandat §4
+//     interdit explicitement de la traiter comme une entrée de catalogue
+//     permanente. Infrastructure elle-même est un actif PERMANENT du
+//     territoire (theoreticalCapacity, organizationId, status) — l'inverse
+//     exact de "mon camion est libre aujourd'hui".
+//   - Opportunity est structurellement lotId+serviceRequestId — le
+//     rapprochement lot de poisson ↔ acheteur, pas besoin ↔ capacité
+//     générique.
+//   - CoordinationSpace n'a AUCUN champ de statut (juste objectif/décision
+//     texte libre + commitments), et exige un situationId OU un
+//     opportunityId — aucun des deux n'existe pour un besoin/capacité
+//     terrain. Le cycle proposé/accepté-demandeur/accepté-fournisseur/
+//     connecté/terminé/échoué du mandat §10 n'a nulle part où vivre dedans
+//     sans la dénaturer pour tous ses autres usages (Situations).
+//   - ProgrammeOrganizationEngagement a un statut (considered/contacted/
+//     engaged/declined) mais à SENS UNIQUE (mobiliser une organisation
+//     pour un programme) — pas de double acceptation demandeur+fournisseur.
+// Conclusion documentée ici (mandat §3/§18, "document why existing domain
+// objects are insufficient") : quatre objets nouveaux, délibérément
+// étroits (mandat §5, "matching quality matters more than breadth — do
+// not implement a generic ontology engine").
+
+// TerrainMatchCategory — mandat §5, exactement les 3 catégories
+// commerciales initiales, jamais une taxonomie générique.
+export type TerrainMatchCategory = "glace_froid" | "transport" | "acheteur_debouche";
+
+export const terrainMatchCategoryLabels: Record<TerrainMatchCategory, string> = {
+  glace_froid: "Glace / froid",
+  transport: "Transport",
+  acheteur_debouche: "Acheteur / débouché"
+};
+
+export type TerrainNeedStatus = "active" | "en_coordination" | "satisfaite" | "annulee";
+
+export const terrainNeedStatusLabels: Record<TerrainNeedStatus, string> = {
+  active: "Actif",
+  en_coordination: "En coordination",
+  satisfaite: "Satisfait",
+  annulee: "Annulé"
+};
+
+// TerrainNeed — mandat §4 "NEED". sourceInteractionId est la seule preuve
+// de provenance conservée (jamais un evidenceStatus dupliqué ici : la
+// TerrainInteraction d'origine porte déjà la sienne — mandat §5
+// "provenance/evidence link", lu comme un LIEN, pas une seconde vérité).
+export interface TerrainNeed {
+  id: string;
+  sourceInteractionId: string;
+  actorId: string;
+  organizationId?: string;
+  territoryId: string;
+  category: TerrainMatchCategory;
+  subject?: string;
+  quantity?: number;
+  unit?: string;
+  requiredTimeWindow?: string;
+  createdAt: string;
+  status: TerrainNeedStatus;
+}
+
+// TerrainCapacityStatus — "expiree" existe précisément parce que le
+// mandat §4 interdit de traiter une capacité comme un catalogue permanent
+// ("mon camion est libre aujourd'hui" est borné dans le temps) ;
+// "engagee" est posé dès qu'une coordination est initiée sur elle (jamais
+// proposée deux fois en parallèle).
+export type TerrainCapacityStatus = "active" | "engagee" | "expiree" | "annulee";
+
+export const terrainCapacityStatusLabels: Record<TerrainCapacityStatus, string> = {
+  active: "Active",
+  engagee: "Engagée",
+  expiree: "Expirée",
+  annulee: "Annulée"
+};
+
+export interface TerrainCapacity {
+  id: string;
+  sourceInteractionId: string;
+  actorId: string;
+  organizationId?: string;
+  territoryId: string;
+  category: TerrainMatchCategory;
+  subject?: string;
+  quantity?: number;
+  unit?: string;
+  availabilityWindow?: string;
+  createdAt: string;
+  status: TerrainCapacityStatus;
+}
+
+// TerrainMatchStatus — mandat §6. "propose" = candidat affiché à un
+// opérateur (pas seulement calculé en mémoire — mandat §12, "matches
+// proposed" doit rester une preuve dénombrable) ; "rejete" = écarté
+// explicitement par un humain (jamais ré-affiché) ; "converti" = devenu
+// une TerrainCoordination ; "perime" = la capacité visée n'est plus
+// active au moment d'un rafraîchissement (mandat "expired capacity does
+// not match", y compris pour un match déjà proposé).
+export type TerrainMatchStatus = "propose" | "rejete" | "converti" | "perime";
+
+export const terrainMatchStatusLabels: Record<TerrainMatchStatus, string> = {
+  propose: "Proposé",
+  rejete: "Rejeté",
+  converti: "Converti en coordination",
+  perime: "Périmé"
+};
+
+// TerrainMatchPriority — mandat §6 : "optional simple priority level...
+// do not invent a pseudo-scientific 0-100 score." Dérivée uniquement de
+// la présence d'avertissements (aucun warning = haute, au moins un =
+// moyenne) — jamais un calcul pondéré opaque.
+export type TerrainMatchPriority = "haute" | "moyenne";
+
+export interface TerrainMatch {
+  id: string;
+  needId: string;
+  capacityId: string;
+  status: TerrainMatchStatus;
+  reasons: string[];
+  warnings: string[];
+  priority: TerrainMatchPriority;
+  createdAt: string;
+  rejectedByActorId?: string;
+  rejectedAt?: string;
+  rejectionNote?: string;
+}
+
+// TerrainCoordinationStatus — mandat §10 : "reuse existing statuses if
+// available" (vérifié : aucun objet existant ne couvre ce cycle à double
+// acceptation, voir le commentaire de doctrine plus haut). Un champ de
+// statut UNIQUE ne peut pas représenter fidèlement "demandeur accepté" ET
+// "fournisseur accepté" comme deux faits INDÉPENDANTS (ils arrivent en
+// réalité dans un ordre quelconque, parfois aucun des deux) — voir
+// requesterResponse/providerResponse ci-dessous, qui portent ces deux
+// faits séparément. status ne retient donc que les 4 phases majeures ;
+// "requester/provider accepted/declined" (mandat §10) sont les
+// équivalents sémantiques de requesterResponse/providerResponse, pas une
+// cinquième et sixième valeur de status.
+export type TerrainCoordinationStatus = "proposee" | "connectee" | "terminee" | "echouee";
+
+export const terrainCoordinationStatusLabels: Record<TerrainCoordinationStatus, string> = {
+  proposee: "Proposée",
+  connectee: "Connectée",
+  terminee: "Terminée",
+  echouee: "Échouée"
+};
+
+export type TerrainCoordinationResponse = "acceptee" | "refusee";
+
+export const terrainCoordinationResponseLabels: Record<TerrainCoordinationResponse, string> = {
+  acceptee: "Acceptée",
+  refusee: "Refusée"
+};
+
+export type TerrainCoordinationNotificationTarget = "demandeur" | "fournisseur";
+export type TerrainCoordinationNotificationStatus = "a_envoyer" | "envoyee" | "echec";
+
+// TerrainCoordinationNotification — mandat §9 : "provider failure must
+// not lose the coordination object." L'intention de notification est
+// toujours créée de façon synchrone (applyInitiateTerrainCoordination,
+// pur) ; l'envoi réel (E/S) est une étape séparée (src/server/
+// coordination-notifications.ts) qui ne fait jamais disparaître la
+// Coordination si elle échoue — seul ce statut change.
+export interface TerrainCoordinationNotification {
+  target: TerrainCoordinationNotificationTarget;
+  channel: InteractionChannel;
+  status: TerrainCoordinationNotificationStatus;
+  body: string;
+  preparedAt: string;
+  sentAt?: string;
+  failureReason?: string;
+}
+
+// TerrainCoordinationOutcome — mandat §11. "fulfilled" reste le seul fait
+// obligatoire ; tout le reste n'est renseigné que si réellement connu
+// (mandat "do not force transaction value when unknown").
+export interface TerrainCoordinationOutcome {
+  fulfilled: boolean;
+  note?: string;
+  quantity?: number;
+  unit?: string;
+  failureReason?: string;
+  recordedByActorId: string;
+  recordedAt: string;
+}
+
+export interface TerrainCoordination {
+  id: string;
+  matchId: string;
+  needId: string;
+  capacityId: string;
+  requesterActorId: string;
+  providerActorId: string;
+  requesterOrganizationId?: string;
+  providerOrganizationId?: string;
+  territoryId: string;
+  // sourceInteractionIds (mandat §14, "every coordination must be
+  // traceable back to... original interactions") — les deux interactions
+  // d'origine (besoin + capacité), jamais recalculées depuis need/capacity
+  // (qui peuvent en théorie être corrigés plus tard).
+  sourceInteractionIds: string[];
+  status: TerrainCoordinationStatus;
+  // requesterResponse / providerResponse — mandat §10, deux faits
+  // indépendants (voir commentaire de doctrine sur TerrainCoordinationStatus) :
+  // absents tant que ce côté n'a pas répondu, jamais déduits l'un de
+  // l'autre.
+  requesterResponse?: TerrainCoordinationResponse;
+  providerResponse?: TerrainCoordinationResponse;
+  notifications: TerrainCoordinationNotification[];
+  outcome?: TerrainCoordinationOutcome;
+  createdAt: string;
+  createdByActorId: string;
+}
+
+// --- Live Pilot Readiness + Commercial Validation — Sprint T04 ----------
+// (docs/product/CURRENT_SPRINT.md) --------------------------------------
+//
+// CommercialResearchRecord — mandat §10. Analyse faite avant tout code :
+// Organization (plus haut) et Actor ne portent aujourd'hui aucune notion
+// de "sollicitation pilote" ni de "disposition à payer" — les y ajouter
+// aurait mélangé un état opérationnel (qui est cet acteur/cette
+// organisation) avec une preuve de recherche commerciale temporaire,
+// jamais nettoyée ni auditée de la même façon (mandat "research evidence,
+// not a subscription system"). Objet adjacent et volontairement isolé :
+// aucune facture, aucun abonnement, aucun effet sur
+// Organization/Actor/Capacity — seulement une fiche de recherche
+// rattachée par référence (organizationId quand connu, sinon actorId pour
+// un fournisseur-acteur sans organisation réelle, cf. T01 "ne pas
+// fabriquer d'organisation"). Mandat D013 : "willingness-to-pay must be
+// validated with real actors before automating billing" — ce record EST
+// cette validation, rien de plus.
+export type WillingnessToPayResponse = "oui" | "non" | "peut_etre";
+
+export const willingnessToPayResponseLabels: Record<WillingnessToPayResponse, string> = {
+  oui: "Oui",
+  non: "Non",
+  peut_etre: "Peut-être"
+};
+
+export interface CommercialResearchRecord {
+  id: string;
+  organizationId?: string;
+  // actorId — utilisé uniquement quand ce fournisseur n'a pas
+  // d'organisation réelle connue (cf. Actor.organizationId ci-dessus,
+  // optionnel pour la même raison depuis T01).
+  actorId?: string;
+  contactedForPilot: boolean;
+  pilotParticipationAccepted?: boolean;
+  willingnessToPayAsked: boolean;
+  willingnessToPayResponse?: WillingnessToPayResponse;
+  indicativeAmountFcfa?: number;
+  note?: string;
+  updatedAt: string;
+  updatedByActorId: string;
+}
+
+// OperationalFailure — mandat §12. Analyse faite avant tout code : un
+// échec de traitement IA (TerrainInteraction.processingStatus ===
+// "echec_traitement") et un échec d'envoi de notification de coordination
+// (TerrainCoordinationNotification.status === "echec") sont déjà
+// entièrement visibles dans l'état existant — les dupliquer ici créerait
+// une seconde vérité désynchronisable. Le seul angle mort réel (mandat
+// §2, "operational error visibility for pilot support") : un échec
+// INATTENDU dans le traitement d'un message entrant côté pont webhook
+// (erreur de parsing, exception du pipeline IA qui échappe à son propre
+// try/catch, échec d'envoi d'une réponse conversationnelle ordinaire —
+// PAS une notification de coordination, déjà tracée) n'était auparavant
+// visible que dans les logs serveur (console.error), inaccessibles à un
+// administrateur sans accès shell. Ce tableau comble UNIQUEMENT cet
+// angle mort — jamais un système d'observabilité générique (mandat "do
+// not build a full observability platform").
+export interface OperationalFailure {
+  id: string;
+  occurredAt: string;
+  channel: InteractionChannel;
+  channelAddress: string;
+  reason: string;
+  resolved: boolean;
 }
 
 export interface Situation {
@@ -1596,6 +2146,26 @@ export interface ProductState {
   subscriptions: Subscription[];
   notifications: Notification[];
   audit: AuditEntry[];
+  // conversations / terrainInteractions (Sprint T01) — additifs, même
+  // discipline que findings/collectiveNeeds/programOpportunities plus
+  // haut : aucune migration des tableaux existants, aucune donnée de
+  // démonstration fabriquée pour ce sprint (createDemoState() les laisse
+  // vides, seules de vraies commandes receive_channel_message/
+  // send_channel_message les peuplent).
+  conversations: Conversation[];
+  terrainInteractions: TerrainInteraction[];
+  // terrainNeeds / terrainCapacities / terrainMatches / terrainCoordinations
+  // (Sprint T03) — mêmes discipline : additifs, vides à la création
+  // (createDemoState()), peuplés uniquement par de vraies commandes.
+  terrainNeeds: TerrainNeed[];
+  terrainCapacities: TerrainCapacity[];
+  terrainMatches: TerrainMatch[];
+  terrainCoordinations: TerrainCoordination[];
+  // commercialResearchRecords / operationalFailures (Sprint T04) — mêmes
+  // discipline : additifs, vides à la création (createDemoState()),
+  // peuplés uniquement par de vraies commandes.
+  commercialResearchRecords: CommercialResearchRecord[];
+  operationalFailures: OperationalFailure[];
 }
 
 export type Command =
@@ -2049,7 +2619,140 @@ export type Command =
   // contacted → engaged/declined) vérifiée par le domaine
   // (programme-mobilization.ts), pas par ce type.
   | { type: "update_programme_organization_engagement_status"; actorId: string; engagementId: string; status: Exclude<ProgrammeOrganizationEngagementStatus, "considered">; note?: string }
-  | { type: "reset_demo"; actorId: string };
+  | { type: "reset_demo"; actorId: string }
+  // receive_channel_message / send_channel_message (Sprint T01) —
+  // délibérément SANS actorId : un numéro inconnu n'a pas encore d'Actor
+  // (CommandInput, plus bas, exclut automatiquement de /api/actions toute
+  // commande sans actorId — ces deux commandes ne peuvent transiter que
+  // par le pont webhook dédié, jamais par une session humaine). Elles ne
+  // sont volontairement ajoutées à aucune liste de permissions.ts : aucun
+  // rôle humain ne peut les déclencher, même via /api/actions.
+  | {
+      type: "receive_channel_message";
+      channel: InteractionChannel;
+      channelAddress: string;
+      messageType: TerrainInteractionMessageType;
+      rawContent: string;
+      receivedAt: string;
+      externalMessageId?: string;
+      rawProviderEvent?: unknown;
+      mediaRef?: MediaReference;
+    }
+  | { type: "send_channel_message"; channel: InteractionChannel; channelAddress: string; body: string; sentAt: string }
+  // apply_terrain_interpretation (Sprint T02) — même discipline que
+  // receive_channel_message : SANS actorId, webhook uniquement (le
+  // pipeline IA tourne côté pont de canal, pas dans une session humaine).
+  // "echec" ne retire jamais l'interaction d'origine (mandat §11) : seul
+  // processingStatus/processingFailureReason change.
+  | {
+      type: "apply_terrain_interpretation";
+      interactionId: string;
+      outcome: "succes" | "echec";
+      transcription?: { text: string; language?: string };
+      imageAnalysis?: { description: string; confidence: InterpretationConfidence };
+      interpretation?: Omit<TerrainInterpretation, "interpretedAt">;
+      failureReason?: string;
+    }
+  // correct_terrain_interpretation (Sprint T02, mandat §8) — AVEC
+  // actorId : geste humain d'un opérateur autorisé (jamais le pont
+  // webhook), donc soumis au même contrôle de permissions que toute autre
+  // commande (permissions.ts). "Confirmer" = appeler cette commande sans
+  // changer aucun champ et markForReview=false ; "marquer à revoir" =
+  // markForReview=true sans autre changement.
+  | {
+      type: "correct_terrain_interpretation";
+      actorId: string;
+      interactionId: string;
+      intent?: TerrainInteractionIntent;
+      subject?: string;
+      territoryId?: string;
+      quantity?: number;
+      unit?: string;
+      timeWindow?: string;
+      note?: string;
+      markForReview?: boolean;
+    }
+  // --- Sprint T03 — Need/Capacity Matching + First Coordination Loop ----
+  //
+  // promote_terrain_interaction / refresh_terrain_matches /
+  // reject_terrain_match / initiate_terrain_coordination /
+  // update_terrain_coordination_status — toutes AVEC actorId (geste
+  // humain d'un opérateur autorisé, permissions.ts) OU, pour
+  // promote_terrain_interaction uniquement, déclenchées directement par
+  // le pont webhook via dispatch() avec actorId = l'acteur réel auteur du
+  // message (jamais un "acteur système" fabriqué — promouvoir son propre
+  // besoin/capacité déclaré est honnêtement attribuable à cet acteur).
+  // dispatch() ne vérifie jamais les permissions (seul /api/actions le
+  // fait) : les deux chemins coexistent sans conflit, aucune astuce
+  // actorId-optionnel nécessaire ici (mandat T01, pattern différent de
+  // receive_channel_message/apply_terrain_interpretation).
+  | { type: "promote_terrain_interaction"; actorId: string; interactionId: string }
+  | { type: "refresh_terrain_matches"; actorId: string; needId: string }
+  | { type: "reject_terrain_match"; actorId: string; matchId: string; note?: string }
+  // requesterMessage/providerMessage : texte déjà rendu par l'appelant
+  // (src/channels/message-templates.ts), jamais construit ici — même
+  // discipline que send_channel_message.body (mandat T01 §8, "keep
+  // message templates/configuration outside core domain logic").
+  | { type: "initiate_terrain_coordination"; actorId: string; matchId: string; requesterMessage: string; providerMessage: string }
+  // record_terrain_coordination_response — un seul côté à la fois (mandat
+  // §10, "requester accepted/declined" et "provider accepted/declined"
+  // sont deux faits indépendants, cf. types ci-dessus). Un refus clôt la
+  // coordination (echouee) ; une acceptation ne connecte QUE si l'autre
+  // côté a déjà accepté — jamais devinée, toujours vérifiée par le
+  // domaine (terrain-matching.ts).
+  | { type: "record_terrain_coordination_response"; actorId: string; coordinationId: string; side: "demandeur" | "fournisseur"; response: TerrainCoordinationResponse }
+  | {
+      type: "update_terrain_coordination_status";
+      actorId: string;
+      coordinationId: string;
+      status: Extract<TerrainCoordinationStatus, "terminee" | "echouee">;
+      outcome?: { fulfilled: boolean; note?: string; quantity?: number; unit?: string; failureReason?: string };
+    }
+  // record_coordination_notification_result — SANS actorId, même
+  // discipline que apply_terrain_interpretation : seule l'orchestration
+  // serveur (src/server/coordination-notifications.ts, jamais une session
+  // humaine) constate le résultat réel d'un envoi (E/S), jamais un fait
+  // attribuable à un acteur.
+  | {
+      type: "record_coordination_notification_result";
+      coordinationId: string;
+      target: TerrainCoordinationNotificationTarget;
+      status: Extract<TerrainCoordinationNotificationStatus, "envoyee" | "echec">;
+      failureReason?: string;
+    }
+  // --- Sprint T04 — Live Pilot Readiness + Commercial Validation --------
+  //
+  // record_commercial_research — AVEC actorId (geste humain d'un
+  // administrateur qui mène la recherche commerciale, jamais le pont
+  // webhook). Upsert : identifié par organizationId OU actorId (jamais
+  // les deux — un seul référent par fiche), implémenté dans
+  // src/domain/pilot.ts.
+  | {
+      type: "record_commercial_research";
+      actorId: string;
+      organizationId?: string;
+      providerActorId?: string;
+      contactedForPilot: boolean;
+      pilotParticipationAccepted?: boolean;
+      willingnessToPayAsked: boolean;
+      willingnessToPayResponse?: WillingnessToPayResponse;
+      indicativeAmountFcfa?: number;
+      note?: string;
+    }
+  // record_operational_failure — SANS actorId, même discipline que
+  // apply_terrain_interpretation : seul le pont webhook constate un échec
+  // inattendu de traitement, jamais attribuable à un acteur.
+  | { type: "record_operational_failure"; channel: InteractionChannel; channelAddress: string; reason: string }
+  // mark_operational_failure_resolved — AVEC actorId (geste humain d'un
+  // administrateur qui a traité/vérifié l'échec).
+  | { type: "mark_operational_failure_resolved"; actorId: string; failureId: string }
+  // retry_coordination_notification — AVEC actorId. Remet UNIQUEMENT la
+  // notification visée (coordinationId + target) en "a_envoyer" ; ne
+  // retente jamais l'envoi elle-même (mandat "allow retry where
+  // technically safe" — le domaine reste pur/synchrone, l'envoi réel est
+  // retenté par l'appelant serveur via attemptCoordinationNotifications,
+  // même discipline qu'initiate_terrain_coordination).
+  | { type: "retry_coordination_notification"; actorId: string; coordinationId: string; target: TerrainCoordinationNotificationTarget };
 
 export type CommandInput = Command extends infer Item
   ? Item extends { actorId: string }
