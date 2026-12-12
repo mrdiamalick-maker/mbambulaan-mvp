@@ -488,3 +488,11 @@ Ajouté après l'acceptation de T04, pour permettre une démonstration crédible
 ## 2026-12-12 — Mise en ligne de démonstration (Dakar)
 
 Déploiement Vercel connecté au dépôt GitHub pour obtenir un lien partageable. La branche `main` (espace État/webapp public) est déjà en production et vérifiée accessible. Ce commit déclenche le premier déploiement de prévisualisation Vercel pour `product/whatsapp-revenue-mvp` (espace État + Terrain WhatsApp + simulateur, le tout connecté), sans modifier la branche `main`.
+
+## 2026-12-12 — Page de lancement « startup produit » (branche `produit/lancement-startup`)
+
+- Nouvel accueil `/` (src/components/launch/*) : récit produit centré sur WhatsApp → qualification → mise en relation → résultat tracé, Charte Mbàmbulaan (Poppins + Inter, bleu nuit / bleu / ciel). L'ancien accueil éditorial Public V2 est remplacé ; /decouvrir, /atlas, /mbambulaan restent accessibles (pied de page).
+- Démo live publique `POST /api/demo/essai` : vrai moteur de qualification déterministe (fixture-adapter), LECTURE SEULE (aucun dispatch, aucune donnée écrite), jamais de fournisseur IA payant, 280 caractères max, 20 essais/min/IP. Seuls renvoyés : l'interprétation et un compte de contreparties sur le même sujet.
+- Aucun chiffre inventé : la seule série chiffrée (30/30/26/15/13) est étiquetée « Jeu de démonstration ».
+- `src/app/layout.tsx` : Newsreader et Instrument Sans passent de next/font/google à next/font/local (fragilité de build signalée le même jour). Plus aucun appel Google Fonts au build.
+- Vérifié : typecheck, lint des nouveaux fichiers, build de production, 670 tests verts, rendu desktop 1440 et mobile 390 (aucun débordement horizontal, aucune erreur console).

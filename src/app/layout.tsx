@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
-import { Newsreader, Instrument_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { PwaRegistration } from "@/components/providers/PwaRegistration";
 import { PublicAnalyticsTracker } from "@/components/public/PublicAnalyticsTracker";
 import "./globals.css";
@@ -59,8 +59,13 @@ export const viewport: Viewport = {
 // seule fois pour tout le site public, exposées en variables CSS et
 // référencées directement par leur nom (fontFamily: 'var(--font-newsreader)…')
 // dans les composants Public V2, sans dépendre d'une classe utilitaire.
-const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-newsreader", style: ["normal", "italic"], display: "swap" });
-const instrumentSans = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument-sans", display: "swap" });
+// 2026-12-12 — passage à next/font/local : next/font/google téléchargeait
+// ces polices PENDANT le build, appel réseau qui échoue de façon
+// intermittente (Vercel, environnements sans accès Google Fonts). Mêmes
+// familles, fichiers auto-hébergés (public/private-v3-fonts pour
+// Newsreader, public/fonts/launch pour Instrument Sans, licence OFL).
+const newsreader = localFont({ src: "../../public/private-v3-fonts/newsreader-variable-latin.woff2", weight: "200 800", style: "normal", variable: "--font-newsreader", display: "swap" });
+const instrumentSans = localFont({ src: "../../public/fonts/launch/instrument-sans-latin-wght-normal.woff2", weight: "400 700", style: "normal", variable: "--font-instrument-sans", display: "swap" });
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
