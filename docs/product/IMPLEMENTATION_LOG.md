@@ -484,3 +484,7 @@ Ajouté après l'acceptation de T04, pour permettre une démonstration crédible
 - **Limite assumée** : seuls les messages texte sont simulables (pas d'envoi de vraie voix/image depuis cette page) — annoncé explicitement sur la page elle-même, jamais caché.
 - **Vérifié de bout en bout** (scripts HTTP ad hoc, hors suite npm test) : la séquence Awa + Froid Mbour produit bien un `TerrainMatch` identique à celui du scénario T03 de `scripts/smoke.mjs` ; la séquence Ousmane (signal → confirmation "Oui") efface correctement `needsHumanReview` sans créer de deuxième `TerrainInteraction`.
 - **Ne change rien au statut T04.** Ce simulateur est un outil de présentation, pas une activation de credentials réels — le statut **CODE COMPLETE / NOT LIVE ACCEPTED** ci-dessus reste exact et inchangé.
+
+## 2026-12-12 — Mise en ligne de démonstration (Dakar)
+
+Déploiement Vercel connecté au dépôt GitHub pour obtenir un lien partageable. La branche `main` (espace État/webapp public) est déjà en production et vérifiée accessible. Ce commit déclenche le premier déploiement de prévisualisation Vercel pour `product/whatsapp-revenue-mvp` (espace État + Terrain WhatsApp + simulateur, le tout connecté), sans modifier la branche `main`.
