@@ -23,16 +23,15 @@
 }
 
 body {
-  background:
-    radial-gradient(circle at 88% 2%, rgba(47, 157, 145, .10), transparent 30rem),
-    linear-gradient(180deg, #fbf8f1 0%, var(--mb-ivory) 100%);
+  background: #ffffff;
   color: var(--mb-ink);
-  font-family: var(--mb-font-body);
+  font-family: var(--font-launch-ui), "Segoe UI", Arial, sans-serif;
 }
 
+/* Charte Mbàmbulaan (décembre 2026) : Poppins pour les titres, interlettrage 0. */
 h1, h2, h3, .brand-wordmark {
-  font-family: var(--mb-font-display);
-  letter-spacing: -.035em;
+  font-family: var(--font-launch-display), "Segoe UI", Arial, sans-serif;
+  letter-spacing: 0;
 }
 
 /* P2.DESIGN-0 (§4) — .surface-quiet / .public-atlas-experience / .btn-accent /

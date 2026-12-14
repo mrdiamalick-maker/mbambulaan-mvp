@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import localFont from "next/font/local";
 import { PwaRegistration } from "@/components/providers/PwaRegistration";
 import { PublicAnalyticsTracker } from "@/components/public/PublicAnalyticsTracker";
+import { fontVars } from "@/components/site/font-vars";
 import "./globals.css";
 import "./brand.css";
 import "./public-design-system.css";
@@ -69,7 +70,7 @@ const instrumentSans = localFont({ src: "../../public/fonts/launch/instrument-sa
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" data-scroll-behavior="smooth" className={`${newsreader.variable} ${instrumentSans.variable}`}>
+    <html lang="fr" data-scroll-behavior="smooth" className={`${newsreader.variable} ${instrumentSans.variable} ${fontVars}`}>
       <body>
         <PwaRegistration />
         <PublicAnalyticsTracker />

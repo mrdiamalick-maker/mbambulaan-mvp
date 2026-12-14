@@ -6,9 +6,9 @@
  * l'espace /app.
  *
  * Palette Mbàmbulaan verrouillée :
- * - marine #0b1a2a = structure, autorité, fonds institutionnels ;
- * - terre-cuite #b6522f = signal, action, point clé ;
- * - crème #f7f3e9 = surface principale ;
+ * - nuit #042442 = structure, autorité, fonds institutionnels ;
+ * - bleu ciel #009bd1 = signal, action, point clé (Charte Mbàmbulaan) ;
+ * - gris clair #f6f6f6 = surfaces secondaires ;
  * - neutres dérivés uniquement pour texte, bordures et profondeur.
  *
  * Principe : sophistication derrière, simplicité devant — un système
@@ -21,22 +21,22 @@
 
 :root {
   /* Marine Mbàmbulaan — structure, autorité, fonds sombres */
-  --pub-deep-900: #0b1a2a;
-  --pub-deep-800: #13263a;
-  --pub-deep-700: #1d3449;
-  --pub-deep-600: #30485f;
+  --pub-deep-900: #042442;
+  --pub-deep-800: #0a2f55;
+  --pub-deep-700: #0d3560;
+  --pub-deep-600: #1e4670;
 
   /* Terre-cuite Mbàmbulaan — signal, action, repère clé */
-  --pub-turquoise-500: #b6522f;
-  --pub-turquoise-400: #c56745;
-  --pub-turquoise-300: #d98a6d;
+  --pub-turquoise-500: #006f9a;
+  --pub-turquoise-400: #009bd1;
+  --pub-turquoise-300: #9fd6f2;
 
   /* Crème Mbàmbulaan — surfaces claires et nuances dérivées */
-  --pub-ivory-100: #f7f3e9;
-  --pub-ivory-200: #eee8dc;
-  --pub-sand-300: #d8cec0;
-  --pub-sand-500: #8c7869;
-  --pub-gold-300: #d6a089;
+  --pub-ivory-100: #f6f6f6;
+  --pub-ivory-200: #eef2f6;
+  --pub-sand-300: #dce3ea;
+  --pub-sand-500: #69727d;
+  --pub-gold-300: #9fd6f2;
 
   /* Surface des blocs/cartes — hiérarchie fond/bloc (arbitrage CEO
      13/08/2026) : les blocs doivent se détacher du fond crème plutôt que
@@ -45,19 +45,19 @@
   --pub-surface: #ffffff;
 
   /* Neutres dérivés du marine et du crème */
-  --pub-stone-900: #172331;
-  --pub-stone-700: #3f4b58;
-  --pub-stone-500: #6f7983;
-  --pub-stone-300: #b9b8b2;
-  --pub-stone-150: #dedbd3;
+  --pub-stone-900: #042442;
+  --pub-stone-700: #4a5561;
+  --pub-stone-500: #69727d;
+  --pub-stone-300: #b5bec8;
+  --pub-stone-150: #dce3ea;
 
   --pub-radius-sm: 12px;
   --pub-radius-md: 20px;
   --pub-radius-lg: 30px;
-  --pub-shadow-card: 0 1px 2px rgba(11, 26, 42, .04), 0 18px 40px rgba(11, 26, 42, .07);
-  --pub-shadow-deep: 0 30px 90px rgba(7, 18, 30, .28);
+  --pub-shadow-card: 0 1px 2px rgba(4, 36, 66, .06), 0 8px 24px rgba(4, 36, 66, .06);
+  --pub-shadow-deep: 0 1px 2px rgba(4, 36, 66, .06), 0 8px 24px rgba(4, 36, 66, .06);
 
-  --pub-font-display: ui-serif, Iowan Old Style, Apple Garamond, Baskerville, "Palatino Linotype", "URW Palladio", P052, serif;
+  --pub-font-display: var(--font-launch-display), "Segoe UI", Arial, sans-serif;
   --pub-ease: cubic-bezier(.22, .8, .28, 1);
 }
 
@@ -65,10 +65,9 @@
   .pub-scope {
     position: relative;
     isolation: isolate;
-    background:
-      radial-gradient(circle at 100% 0%, rgba(182, 82, 47, .045), transparent 46rem),
-      var(--pub-ivory-100);
+    background: #ffffff;
     color: var(--pub-stone-900);
+    font-family: var(--font-launch-ui), "Segoe UI", Arial, sans-serif;
     font-feature-settings: "cv02", "cv03", "cv11";
   }
 
@@ -77,9 +76,7 @@
     position: fixed;
     inset: 0;
     z-index: 0;
-    background-image:
-      linear-gradient(rgba(11, 26, 42, .035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(11, 26, 42, .035) 1px, transparent 1px);
+    background-image: none;
     background-size: 46px 46px;
     background-position: center;
     content: "";
@@ -95,15 +92,15 @@
 
   .pub-display {
     font-family: var(--pub-font-display);
-    font-weight: 500;
-    letter-spacing: -.015em;
-    line-height: .98;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.1;
     text-wrap: balance;
   }
 
   .pub-display em,
   .pub-serif-accent {
-    font-style: italic;
+    font-style: normal;
     color: var(--pub-turquoise-400);
   }
 
@@ -113,8 +110,8 @@
     gap: .5rem;
     color: var(--pub-turquoise-500);
     font-size: .72rem;
-    font-weight: 800;
-    letter-spacing: .16em;
+    font-weight: 600;
+    letter-spacing: 0;
     text-transform: uppercase;
   }
 
@@ -150,7 +147,7 @@
     position: absolute;
     inset: 0 0 auto 0;
     height: 2px;
-    background: linear-gradient(90deg, var(--pub-turquoise-500), transparent 65%);
+    background: var(--pub-turquoise-400);
     content: "";
     opacity: .5;
   }
@@ -173,8 +170,7 @@
     border: 1px solid rgba(217, 138, 109, .16);
     border-radius: var(--pub-radius-lg);
     background:
-      radial-gradient(circle at 82% 10%, rgba(182, 82, 47, .14), transparent 30%),
-      linear-gradient(160deg, var(--pub-deep-700), var(--pub-deep-900) 78%);
+      var(--pub-deep-900);
     box-shadow: var(--pub-shadow-deep);
     color: var(--pub-ivory-100);
   }
@@ -199,9 +195,9 @@
     border: 1px solid var(--pub-turquoise-500);
     background: var(--pub-turquoise-500);
     color: #fffaf5;
-    box-shadow: 0 14px 30px rgba(182, 82, 47, .22);
+    box-shadow: none;
   }
-  .pub-btn-primary:hover { background: var(--pub-turquoise-400); transform: translateY(-1px); box-shadow: 0 18px 36px rgba(182, 82, 47, .28); }
+  .pub-btn-primary:hover { background: var(--pub-turquoise-400); transform: translateY(-1px); box-shadow: none; }
 
   .pub-btn-dark {
     border: 1px solid var(--pub-deep-800);
@@ -215,7 +211,7 @@
     background: transparent;
     color: var(--pub-deep-800);
   }
-  .pub-btn-outline:hover { border-color: var(--pub-turquoise-500); background: rgba(182, 82, 47, .055); }
+  .pub-btn-outline:hover { border-color: var(--pub-turquoise-500); background: rgba(0, 155, 209, .055); }
 
   .pub-btn-on-dark {
     border: 1px solid rgba(247, 243, 233, .22);
@@ -230,11 +226,8 @@
   .pub-hero {
     position: relative;
     overflow: hidden;
-    background:
-      radial-gradient(circle at 85% 8%, rgba(182, 82, 47, .16), transparent 32%),
-      radial-gradient(circle at 10% 95%, rgba(247, 243, 233, .07), transparent 40%),
-      linear-gradient(170deg, var(--pub-deep-700) 0%, var(--pub-deep-900) 68%);
-    color: var(--pub-ivory-100);
+    background: var(--pub-deep-900);
+    color: #ffffff;
   }
 
   .pub-hero > * { position: relative; z-index: 1; }
@@ -243,7 +236,7 @@
   .pub-tideline {
     position: relative;
     height: 1px;
-    background: linear-gradient(90deg, transparent, var(--pub-turquoise-500) 18%, var(--pub-turquoise-500) 82%, transparent);
+    background: var(--pub-sand-300);
     opacity: .45;
   }
 
@@ -318,7 +311,7 @@
 
   .pub-chain-index {
     font-family: var(--pub-font-display);
-    font-style: italic;
+    font-style: normal;
     font-size: .78rem;
     color: var(--pub-turquoise-500);
   }
@@ -477,7 +470,7 @@
   .pub-loop-number {
     display: block;
     font-family: var(--pub-font-display);
-    font-style: italic;
+    font-style: normal;
     font-size: .72rem;
     color: var(--pub-turquoise-500);
   }
@@ -524,7 +517,7 @@
     font-family: var(--pub-font-display);
     font-size: .8rem;
     color: var(--pub-turquoise-500);
-    font-style: italic;
+    font-style: normal;
   }
 }
 
@@ -541,7 +534,7 @@
 }
 .pv2-atlas-map .leaflet-tooltip.mb-tip {
   background: #0B1A2A;
-  color: #F7F3E9;
+  color: #FFFFFF;
   border: none;
   border-radius: 2px;
   font: 600 13px "Instrument Sans", sans-serif;

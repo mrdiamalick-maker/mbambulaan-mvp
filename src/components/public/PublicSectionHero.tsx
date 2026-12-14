@@ -20,7 +20,7 @@ export function PublicSectionHero({
   return (
     <section className="pub-hero relative overflow-hidden px-5 pb-14 pt-12 md:px-10 md:pb-20 md:pt-16">
       {backgroundImage && <HeroBackgroundImage src={backgroundImage} alt={backgroundAlt ?? ""} />}
-      <div className="relative mx-auto max-w-[1500px]">
+      <div className="relative mx-auto max-w-[1136px]">
         <p className="pub-eyebrow pub-eyebrow--dark">{eyebrow}</p>
         <h1 className="pub-display mt-5 max-w-4xl text-[2.6rem] not-italic leading-[1.02] tracking-[-.01em] md:text-[4.2rem]">{title}</h1>
         <p className="mt-6 max-w-2xl text-base leading-7 text-white/64 md:text-lg md:leading-8">{description}</p>

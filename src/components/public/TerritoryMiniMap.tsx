@@ -25,7 +25,7 @@ export function TerritoryMiniMap({ lat, lon, name }: { lat: number; lon: number;
       L.marker([lat, lon], {
         icon: L.divIcon({
           className: "pv2-atlas-marker",
-          html: `<span style="display:block;width:16px;height:16px;border-radius:50%;background:#B6522F;border:2px solid #F7F3E9;box-shadow:0 1px 4px rgba(11,26,42,.4)"></span>`,
+          html: `<span style="display:block;width:16px;height:16px;border-radius:50%;background:#009BD1;border:2px solid #F6F6F6;box-shadow:0 1px 4px rgba(4,36,66,.4)"></span>`,
           iconSize: [16, 16],
           iconAnchor: [8, 8]
         })

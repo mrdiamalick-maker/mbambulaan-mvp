@@ -68,7 +68,7 @@ export default async function SolutionsPage({ searchParams }: { searchParams: Pr
           la taxonomie technique (Signal/Finding/Situation/CollectiveNeed
           restent invisibles ici, cf. mandat §10). */}
       <section className="border-t border-[var(--pub-stone-150)] bg-white px-5 py-14 md:px-10 md:py-18">
-        <div className="mx-auto max-w-[1500px]">
+        <div className="mx-auto max-w-[1136px]">
           <p className="pub-eyebrow">Un même moteur, plusieurs canaux</p>
           <h2 className="mt-3 max-w-3xl text-3xl font-[740] tracking-[-.04em] text-[var(--pub-deep-900)] md:text-4xl">Quel que soit le canal, Mbàmbulaan conserve le contexte, qualifie ce qui est remonté, puis organise la suite adaptée.</h2>
           <p className="mt-4 max-w-3xl text-sm leading-7 text-[var(--pub-stone-700)]">Le site n’impose pas un parcours numérique unique. Chaque remontée est conservée avec son contexte, qualifiée par l’équipe, puis orientée vers la suite adaptée — jamais un chemin unique promis d’avance.</p>

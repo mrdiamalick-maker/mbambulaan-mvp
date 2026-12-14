@@ -26,7 +26,7 @@ export default function OpportunitiesPage() {
         actions={<><Link href="/solutions" className="pub-btn pub-btn-primary">Être accompagné <ArrowRight size={16}/></Link><Link href="/contact?intent=organisation" className="pub-btn pub-btn-on-dark">Proposer une opportunité</Link></>}
       />
 
-      <section className="mx-auto max-w-[1500px] px-5 py-14 md:px-10 md:py-20">
+      <section className="mx-auto max-w-[1136px] px-5 py-14 md:px-10 md:py-20">
         <OpportunitiesExplorer types={types} announcements={publicAnnouncements} />
       </section>
       <PublicFooter />

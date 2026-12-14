@@ -16,7 +16,7 @@ const TILE_ATTRIBUTION = "© Esri · OpenStreetMap";
 function markerIcon(L: typeof import("leaflet"), active: boolean): DivIcon {
   return L.divIcon({
     className: "pv2-atlas-marker",
-    html: `<span style="display:block;width:${active ? 18 : 13}px;height:${active ? 18 : 13}px;border-radius:50%;background:${active ? "#B6522F" : "#0B1A2A"};border:2px solid #F7F3E9;box-shadow:0 1px 4px rgba(11,26,42,.4)"></span>`,
+    html: `<span style="display:block;width:${active ? 18 : 13}px;height:${active ? 18 : 13}px;border-radius:50%;background:${active ? "#009BD1" : "#042442"};border:2px solid #F6F6F6;box-shadow:0 1px 4px rgba(4,36,66,.4)"></span>`,
     iconSize: [active ? 18 : 13, active ? 18 : 13],
     iconAnchor: [active ? 9 : 6.5, active ? 9 : 6.5]
   });

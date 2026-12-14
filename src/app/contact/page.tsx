@@ -1,6 +1,6 @@
 "use client";
 
-// Contact — Public V2, écran "08 Contact". Remplace entièrement le
+// Contact — Charte Mbàmbulaan (refonte décembre 2026). Anciennement Public V2, écran "08 Contact". Remplace entièrement le
 // sélecteur V1 (Agir/Construire avec Mbàmbulaan/Échanger + bloc omnicanal)
 // par le sélecteur de profil à 6 entrées du HTML, avec champs conditionnels
 // selon le profil choisi. Branché sur le même backend réel que /partager
@@ -9,8 +9,8 @@
 import { FormEvent, Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { PublicHeader } from "@/components/public/PublicHeader";
-import { PublicFooter } from "@/components/public/PublicFooter";
+import { Building2, Check, HelpCircle, Lightbulb, Mail, MapPin, MessageCircle, Megaphone, Users } from "lucide-react";
+import { SitePage, SiteHero, site as s } from "@/components/site/SitePage";
 import { CONTACT_FIELDS, CONTACT_MSG_LABEL, CONTACT_PROFILES, TERRITORIES, type ContactProfileKey } from "@/data/public-v2-content";
 import type { PublicRequestActorType, PublicRequestIntent } from "@/domain/public/request";
 
@@ -111,136 +111,123 @@ function ContactForm() {
     setNom(""); setEmail(""); setTel(""); setMsg(""); setError(false); setReference(null);
   }
 
+  const PROFILE_ICONS: Record<ContactProfileKey, React.ReactNode> = {
+    pro: <Users size={20} />,
+    organisation: <Building2 size={20} />,
+    signaler: <Megaphone size={20} />,
+    collaboration: <Lightbulb size={20} />,
+    info: <HelpCircle size={20} />,
+    autre: <MessageCircle size={20} />
+  };
+  const select = (value: string, set: (v: string) => void, options: string[], label: string) => (
+    <label className={s.field}>{label}
+      <select className={s.select} value={value} onChange={(e) => set(e.target.value)}>
+        <option value="">Choisir…</option>
+        {options.map((o) => <option key={o}>{o}</option>)}
+      </select>
+    </label>
+  );
+
   return (
-    <main style={{ fontFamily: "var(--font-instrument-sans), system-ui, sans-serif", color: "#1E2A38", background: "#fff" }}>
-      <PublicHeader />
-
-      <div style={{ maxWidth: 1280, margin: "0 auto", padding: "clamp(40px,5vw,72px) clamp(20px,4vw,48px) clamp(56px,7vw,96px)", display: "flex", flexWrap: "wrap", gap: "clamp(32px,5vw,80px)", alignItems: "flex-start" }}>
-        <aside style={{ flex: "1 1 300px", display: "flex", flexDirection: "column", gap: 20 }}>
-          <h1 style={{ margin: 0, fontFamily: "var(--font-newsreader), serif", fontWeight: 400, fontSize: "clamp(40px,4.8vw,64px)", lineHeight: 1, letterSpacing: "-.02em" }}>Nous contacter</h1>
-          <p style={{ margin: 0, fontSize: 17.5, lineHeight: 1.6, color: "#3A4556" }}>Dites-nous qui vous êtes : votre message sera orienté vers la bonne personne.</p>
-          <div style={{ display: "flex", flexDirection: "column", gap: 4, paddingTop: 18, borderTop: "1px solid rgba(11,26,42,.15)", fontSize: 15, color: "#3A4556" }}>
-            <a href="mailto:contact@mbambulaan.sn" style={{ fontWeight: 600, textDecoration: "none", color: "#3A4556" }}>contact@mbambulaan.sn</a>
-            <span>Dakar, Sénégal</span>
-          </div>
-        </aside>
-
-        <div style={{ flex: "2 1 520px", display: "flex", flexDirection: "column", gap: 32, minWidth: 0 }}>
-          {reference ? (
-            <div style={{ background: "#F7F3E9", padding: "clamp(24px,4vw,48px)", display: "flex", flexDirection: "column", gap: 18 }}>
-              <span style={{ width: 52, height: 52, borderRadius: "50%", background: "#0B1A2A", color: "#E8A07F", display: "grid", placeItems: "center", fontSize: 22 }}>✓</span>
-              <h2 style={{ margin: 0, fontFamily: "var(--font-newsreader), serif", fontWeight: 400, fontSize: "clamp(30px,3.4vw,42px)", lineHeight: 1.1 }}>Merci, votre message est bien parti.</h2>
-              <p style={{ margin: 0, fontSize: 17, lineHeight: 1.6, color: "#3A4556" }}>Nous vous répondrons dans les meilleurs délais. Référence : <strong style={{ color: "#0B1A2A" }}>{reference}</strong></p>
-              <button type="button" onClick={reset} style={{ alignSelf: "flex-start", minHeight: 48, padding: "0 20px", background: "#0B1A2A", color: "#fff", border: 0, borderRadius: 2, font: "600 15px var(--font-instrument-sans), sans-serif", cursor: "pointer" }}>Nouveau message</button>
+    <SitePage>
+      <SiteHero
+        over="Contact"
+        title="Parlons de votre quai, de votre territoire ou de votre programme"
+        lead="Dites-nous qui vous êtes : votre message arrive directement à l'équipe Mbàmbulaan, qui vous répond et oriente la suite."
+      />
+      <section className={s.section}>
+        <div className={`${s.wrap} ${s.formLayout}`}>
+          <aside className={s.aside}>
+            <div className={`${s.card} ${s.cardNight}`}>
+              <h2 className={s.h3}>Une démonstration pour votre institution ?</h2>
+              <p className={s.text}>Nous présentons Mbàmbulaan Terrain, Hub et État en 30 minutes, sur les quais qui vous concernent.</p>
+              <ul className={s.list} style={{ color: "#fff" }}>
+                {["Vue nationale et Atlas du littoral", "Remontées WhatsApp en direct", "Projets à financer, étayés par le terrain"].map((t) => (
+                  <li key={t} style={{ color: "#fff" }}><Check size={18} />{t}</li>
+                ))}
+              </ul>
             </div>
-          ) : (
-            <>
-              <fieldset style={{ border: 0, margin: 0, padding: 0 }}>
-                <legend style={{ padding: 0, marginBottom: 14, fontWeight: 600, fontSize: 15 }}>Vous êtes…</legend>
-                <div style={{ display: "flex", flexDirection: "column", borderTop: "1px solid rgba(11,26,42,.14)" }}>
+            <div className={`${s.card} ${s.cardFlat}`}>
+              <a href="mailto:contact@mbambulaan.sn" className={s.contactLine}><Mail size={20} />contact@mbambulaan.sn</a>
+              <span className={s.contactLine}><MapPin size={20} />Dakar, Sénégal</span>
+              <span className={s.hint}>Vos coordonnées servent uniquement à vous répondre.</span>
+            </div>
+          </aside>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 28, minWidth: 0 }}>
+            {reference ? (
+              <div className={s.success} role="status">
+                <span className={s.successIcon}><Check size={28} /></span>
+                <h2 className={s.h2}>Merci, votre message est bien parti.</h2>
+                <p className={s.text}>Nous vous répondons dans les meilleurs délais. Votre référence : <strong style={{ color: "#042442" }}>{reference}</strong></p>
+                <button type="button" onClick={reset} className={`${s.btn} ${s.btnBlue}`} style={{ alignSelf: "flex-start" }}>Écrire un autre message</button>
+              </div>
+            ) : (
+              <>
+                <fieldset className={s.choices}>
+                  <legend className={s.legend}>Vous êtes…</legend>
                   {CONTACT_PROFILES.map(([key, label, hint]) => {
                     const active = profile === key;
                     return (
-                      <button key={key} type="button" onClick={() => setProfile(key)} aria-pressed={active} style={{ display: "flex", alignItems: "center", gap: 16, minHeight: 64, padding: "12px 16px", background: active ? "#F7F3E9" : "transparent", color: "#0B1A2A", border: 0, borderBottom: "1px solid rgba(11,26,42,.14)", textAlign: "left", cursor: "pointer", font: "inherit" }}>
-                        <span style={{ flex: "none", width: 18, height: 18, borderRadius: "50%", border: `1.5px solid ${active ? "#B6522F" : "rgba(11,26,42,.4)"}`, display: "grid", placeItems: "center" }}>
-                          <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#B6522F", opacity: active ? 1 : 0 }} />
-                        </span>
-                        <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                          <span style={{ fontFamily: "var(--font-newsreader), serif", fontSize: 22, lineHeight: 1.2 }}>{label}</span>
-                          {hint && <span style={{ fontSize: 14, opacity: 0.75 }}>{hint}</span>}
+                      <button key={key} type="button" onClick={() => setProfile(key)} aria-pressed={active} className={`${s.choice} ${active ? s.choiceOn : ""}`}>
+                        <span className={s.choiceIcon}>{PROFILE_ICONS[key]}</span>
+                        <span className={s.choiceText}>
+                          <span className={s.choiceTitle}>{label}</span>
+                          {hint && <span className={s.choiceHint}>{hint}</span>}
                         </span>
                       </button>
                     );
                   })}
-                </div>
-              </fieldset>
+                </fieldset>
 
-              {profile === "signaler" && (
-                <div style={{ background: "#F7F3E9", padding: 28, display: "flex", flexDirection: "column", gap: 14 }}>
-                  <p style={{ margin: 0, fontSize: 17, lineHeight: 1.55 }}>Pour signaler une situation, utilisez le formulaire dédié : il vous guide en quelques étapes simples.</p>
-                  <Link href="/partager" style={{ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", minHeight: 50, padding: "0 24px", background: "#B6522F", color: "#fff", fontWeight: 600, fontSize: 15, textDecoration: "none", borderRadius: 2 }}>Partager une information →</Link>
-                </div>
-              )}
+                {profile === "signaler" && (
+                  <div className={s.form}>
+                    <p className={s.text} style={{ color: "#042442" }}>Pour signaler une situation, le formulaire dédié vous guide en quelques étapes simples. L&apos;équipe Mbàmbulaan reçoit votre information et l&apos;oriente.</p>
+                    <Link href="/partager" className={`${s.btn} ${s.btnSky}`} style={{ alignSelf: "flex-start" }}>Partager une information</Link>
+                  </div>
+                )}
 
-              {profile && profile !== "signaler" && (
-                <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 18, background: "#F7F3E9", padding: "clamp(22px,3vw,36px)" }}>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,220px),1fr))", gap: 16 }}>
-                    {fields.includes("metier") && (
-                      <label style={{ display: "flex", flexDirection: "column", gap: 8, fontWeight: 600, fontSize: 15 }}>Votre métier
-                        <select value={metier} onChange={(e) => setMetier(e.target.value)} style={{ minHeight: 50, padding: "0 12px", border: "1px solid rgba(11,26,42,.3)", borderRadius: 2, background: "#fff", font: "400 16px var(--font-instrument-sans), sans-serif" }}>
-                          <option value="">—</option>
-                          <option>Pêcheur</option><option>Mareyeur·se</option><option>Transformatrice·teur</option><option>Commerçant·e</option><option>Propriétaire de pirogue</option><option>Autre métier</option>
-                        </select>
-                      </label>
+                {profile && profile !== "signaler" && (
+                  <form onSubmit={submit} className={s.form}>
+                    {fields.length > 0 && (
+                      <div className={s.fields}>
+                        {fields.includes("metier") && select(metier, setMetier, ["Pêcheur", "Mareyeur·se", "Transformatrice·teur", "Commerçant·e", "Propriétaire de pirogue", "Autre métier"], "Votre métier")}
+                        {fields.includes("terr") && (
+                          <label className={s.field}>Territoire
+                            <select className={s.select} value={terr} onChange={(e) => setTerr(e.target.value)}>
+                              <option value="">Choisir…</option>
+                              {TERRITORIES.map((t) => <option key={t.slug} value={t.slug}>{t.name}</option>)}
+                              <option value="autre">Autre</option>
+                            </select>
+                          </label>
+                        )}
+                        {fields.includes("org") && <label className={s.field}>Organisation<input className={s.input} value={org} onChange={(e) => setOrg(e.target.value)} /></label>}
+                        {fields.includes("orgType") && select(orgType, setOrgType, ["Institution publique", "Collectivité territoriale", "Organisation professionnelle", "ONG / association", "Entreprise", "Partenaire technique ou financier", "Recherche / université"], "Type d’organisation")}
+                        {fields.includes("fonction") && <label className={s.field}>Votre fonction<input className={s.input} value={fonction} onChange={(e) => setFonction(e.target.value)} /></label>}
+                        {fields.includes("collab") && select(collab, setCollab, ["Projet territorial", "Formation", "Recherche / connaissance", "Contenus / médias", "Financement", "Autre"], "Nature de la collaboration")}
+                        {fields.includes("sujet") && select(sujet, setSujet, ["Le programme Mbàmbulaan", "L’Atlas", "Les contenus", "Presse", "Autre"], "Sujet")}
+                      </div>
                     )}
-                    {fields.includes("terr") && (
-                      <label style={{ display: "flex", flexDirection: "column", gap: 8, fontWeight: 600, fontSize: 15 }}>Territoire
-                        <select value={terr} onChange={(e) => setTerr(e.target.value)} style={{ minHeight: 50, padding: "0 12px", border: "1px solid rgba(11,26,42,.3)", borderRadius: 2, background: "#fff", font: "400 16px var(--font-instrument-sans), sans-serif" }}>
-                          <option value="">—</option>
-                          {TERRITORIES.map((t) => <option key={t.slug} value={t.slug}>{t.name}</option>)}
-                          <option value="autre">Autre</option>
-                        </select>
-                      </label>
-                    )}
-                    {fields.includes("org") && (
-                      <label style={{ display: "flex", flexDirection: "column", gap: 8, fontWeight: 600, fontSize: 15 }}>Organisation
-                        <input value={org} onChange={(e) => setOrg(e.target.value)} style={{ minHeight: 50, padding: "0 14px", border: "1px solid rgba(11,26,42,.3)", borderRadius: 2, font: "400 16px var(--font-instrument-sans), sans-serif" }} />
-                      </label>
-                    )}
-                    {fields.includes("orgType") && (
-                      <label style={{ display: "flex", flexDirection: "column", gap: 8, fontWeight: 600, fontSize: 15 }}>Type d’organisation
-                        <select value={orgType} onChange={(e) => setOrgType(e.target.value)} style={{ minHeight: 50, padding: "0 12px", border: "1px solid rgba(11,26,42,.3)", borderRadius: 2, background: "#fff", font: "400 16px var(--font-instrument-sans), sans-serif" }}>
-                          <option value="">—</option>
-                          <option>Institution publique</option><option>Collectivité territoriale</option><option>Organisation professionnelle</option><option>ONG / association</option><option>Entreprise</option><option>Partenaire technique ou financier</option><option>Recherche / université</option>
-                        </select>
-                      </label>
-                    )}
-                    {fields.includes("fonction") && (
-                      <label style={{ display: "flex", flexDirection: "column", gap: 8, fontWeight: 600, fontSize: 15 }}>Votre fonction
-                        <input value={fonction} onChange={(e) => setFonction(e.target.value)} style={{ minHeight: 50, padding: "0 14px", border: "1px solid rgba(11,26,42,.3)", borderRadius: 2, font: "400 16px var(--font-instrument-sans), sans-serif" }} />
-                      </label>
-                    )}
-                    {fields.includes("collab") && (
-                      <label style={{ display: "flex", flexDirection: "column", gap: 8, fontWeight: 600, fontSize: 15 }}>Nature de la collaboration
-                        <select value={collab} onChange={(e) => setCollab(e.target.value)} style={{ minHeight: 50, padding: "0 12px", border: "1px solid rgba(11,26,42,.3)", borderRadius: 2, background: "#fff", font: "400 16px var(--font-instrument-sans), sans-serif" }}>
-                          <option value="">—</option>
-                          <option>Projet territorial</option><option>Formation</option><option>Recherche / connaissance</option><option>Contenus / médias</option><option>Financement</option><option>Autre</option>
-                        </select>
-                      </label>
-                    )}
-                    {fields.includes("sujet") && (
-                      <label style={{ display: "flex", flexDirection: "column", gap: 8, fontWeight: 600, fontSize: 15 }}>Sujet
-                        <select value={sujet} onChange={(e) => setSujet(e.target.value)} style={{ minHeight: 50, padding: "0 12px", border: "1px solid rgba(11,26,42,.3)", borderRadius: 2, background: "#fff", font: "400 16px var(--font-instrument-sans), sans-serif" }}>
-                          <option value="">—</option>
-                          <option>Le programme Mbàmbulaan</option><option>L’Atlas</option><option>Les contenus</option><option>Presse</option><option>Autre</option>
-                        </select>
-                      </label>
-                    )}
-                  </div>
-
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,200px),1fr))", gap: 16 }}>
-                    <label style={{ display: "flex", flexDirection: "column", gap: 8, fontWeight: 600, fontSize: 15 }}>Nom<input value={nom} onChange={(e) => setNom(e.target.value)} style={{ minHeight: 50, padding: "0 14px", border: "1px solid rgba(11,26,42,.3)", borderRadius: 2, font: "400 16px var(--font-instrument-sans), sans-serif" }} /></label>
-                    <label style={{ display: "flex", flexDirection: "column", gap: 8, fontWeight: 600, fontSize: 15 }}>E-mail<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} style={{ minHeight: 50, padding: "0 14px", border: "1px solid rgba(11,26,42,.3)", borderRadius: 2, font: "400 16px var(--font-instrument-sans), sans-serif" }} /></label>
-                    <label style={{ display: "flex", flexDirection: "column", gap: 8, fontWeight: 600, fontSize: 15 }}>Téléphone<input value={tel} onChange={(e) => setTel(e.target.value)} placeholder="+221" style={{ minHeight: 50, padding: "0 14px", border: "1px solid rgba(11,26,42,.3)", borderRadius: 2, font: "400 16px var(--font-instrument-sans), sans-serif" }} /></label>
-                  </div>
-                  <label style={{ display: "flex", flexDirection: "column", gap: 8, fontWeight: 600, fontSize: 15 }}>{CONTACT_MSG_LABEL[profile]}
-                    <textarea value={msg} onChange={(e) => setMsg(e.target.value)} rows={5} style={{ padding: "12px 14px", border: "1px solid rgba(11,26,42,.3)", borderRadius: 2, font: "400 16px/1.5 var(--font-instrument-sans), sans-serif", resize: "vertical" }} />
-                  </label>
-                  {error && <p role="alert" style={{ margin: 0, fontSize: 14.5, fontWeight: 600, color: "#B3261E" }}>Merci d’indiquer votre nom, un moyen de contact (e-mail ou téléphone) et votre message.</p>}
-                  <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
-                    <span style={{ fontSize: 13.5, color: "#4C5566", maxWidth: 380 }}>Vos coordonnées servent uniquement à vous répondre.</span>
-                    <button type="submit" disabled={pending} className="pv2-btn-rust" style={{ minHeight: 52, padding: "0 26px", background: "#B6522F", color: "#fff", border: 0, borderRadius: 2, font: "600 15.5px var(--font-instrument-sans), sans-serif", cursor: pending ? "default" : "pointer", opacity: pending ? 0.7 : 1 }}>{pending ? "Envoi…" : "Envoyer"}</button>
-                  </div>
-                </form>
-              )}
-            </>
-          )}
+                    <div className={s.fields}>
+                      <label className={s.field}>Nom<input className={s.input} value={nom} onChange={(e) => setNom(e.target.value)} autoComplete="name" /></label>
+                      <label className={s.field}>E-mail<input className={s.input} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
+                      <label className={s.field}>Téléphone <small>WhatsApp de préférence</small><input className={s.input} value={tel} onChange={(e) => setTel(e.target.value)} placeholder="+221" autoComplete="tel" inputMode="tel" /></label>
+                    </div>
+                    <label className={s.field}>{CONTACT_MSG_LABEL[profile]}
+                      <textarea className={s.textarea} value={msg} onChange={(e) => setMsg(e.target.value)} rows={5} />
+                    </label>
+                    {error && <p role="alert" className={s.error}>Merci d’indiquer votre nom, un moyen de contact (e-mail ou téléphone) et votre message.</p>}
+                    <div className={s.formFoot}>
+                      <span className={s.hint}>Vos coordonnées servent uniquement à vous répondre.</span>
+                      <button type="submit" disabled={pending} className={`${s.btn} ${s.btnSky}`}>{pending ? "Envoi…" : "Envoyer"}</button>
+                    </div>
+                  </form>
+                )}
+              </>
+            )}
+          </div>
         </div>
-      </div>
-
-      <PublicFooter />
-
-      <style>{`.pv2-btn-rust:hover { background: #9E431F; }`}</style>
-    </main>
+      </section>
+    </SitePage>
   );
 }

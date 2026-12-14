@@ -47,7 +47,7 @@ export default async function OpportunityDetailPage({ params }: { params: Promis
       <PublicHeader dark />
 
       <section className="pub-hero px-5 pb-14 pt-10 md:px-10 md:pb-20 md:pt-14">
-        <div className="mx-auto max-w-[1500px]">
+        <div className="mx-auto max-w-[1136px]">
           <Link href="/opportunites" className="inline-flex items-center gap-2 text-sm font-bold text-white/64 hover:text-white"><ArrowLeft size={15} /> Opportunités</Link>
           <div className="mt-6 flex flex-wrap items-center gap-2 text-[10px] font-black uppercase tracking-[.12em] text-[var(--pub-turquoise-300)]">
             <span>{item.type}</span><span className="text-white/30">·</span><span>{item.status}</span><span className="text-white/30">·</span><span className="text-white/50">Démonstration</span>
@@ -57,7 +57,7 @@ export default async function OpportunityDetailPage({ params }: { params: Promis
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1500px] px-5 py-14 md:px-10 md:py-18">
+      <section className="mx-auto max-w-[1136px] px-5 py-14 md:px-10 md:py-18">
         <div className="grid gap-8 lg:grid-cols-[1.2fr_.8fr] lg:items-start">
           <div>
             {/* Couleurs legacy hors palette --pub-* (#324b4f, #d9e3e3,

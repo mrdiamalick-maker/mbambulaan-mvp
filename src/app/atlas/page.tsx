@@ -31,39 +31,39 @@ export default function AtlasPage() {
   const selected = selectedSlug ? TERRITORIES.find((t) => t.slug === selectedSlug) ?? null : null;
 
   return (
-    <main style={{ fontFamily: "var(--font-instrument-sans), system-ui, sans-serif", color: "#1E2A38", background: "#fff" }}>
+    <main style={{ fontFamily: "var(--font-launch-ui), system-ui, sans-serif", color: "#042442", background: "#fff" }}>
       <PublicHeader />
 
       <section style={{ maxWidth: 1280, margin: "0 auto", padding: "clamp(40px,5vw,72px) clamp(20px,4vw,48px) 32px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: 20 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 14, maxWidth: 680 }}>
-          <h1 style={{ margin: 0, fontFamily: "var(--font-newsreader), serif", fontWeight: 400, fontSize: "clamp(40px,5.2vw,68px)", lineHeight: 1, letterSpacing: "-.02em" }}>Atlas des territoires maritimes</h1>
-          <p style={{ margin: 0, fontSize: 18.5, lineHeight: 1.55, color: "#3A4556" }}>Du fleuve Sénégal à la Casamance, découvrez les territoires qui font vivre la pêche artisanale. Sélectionnez un territoire sur la carte.</p>
+          <h1 style={{ margin: 0, fontFamily: "var(--font-launch-display), sans-serif", fontWeight: 600, fontSize: "clamp(40px,5.2vw,68px)", lineHeight: 1, letterSpacing: 0 }}>Atlas des territoires maritimes</h1>
+          <p style={{ margin: 0, fontSize: 18.5, lineHeight: 1.55, color: "#4A5561" }}>Du fleuve Sénégal à la Casamance, découvrez les territoires qui font vivre la pêche artisanale. Sélectionnez un territoire sur la carte.</p>
         </div>
       </section>
 
-      <section style={{ maxWidth: 1280, margin: "0 auto", padding: "0 clamp(20px,4vw,48px) clamp(48px,6vw,80px)", display: "flex", flexWrap: "wrap", borderTop: "1px solid rgba(11,26,42,.12)" }}>
+      <section style={{ maxWidth: 1280, margin: "0 auto", padding: "0 clamp(20px,4vw,48px) clamp(48px,6vw,80px)", display: "flex", flexWrap: "wrap", borderTop: "1px solid rgba(4,36,66,.12)" }}>
         <div style={{ flex: "3 1 520px", minHeight: "clamp(420px,70vh,720px)", position: "relative", background: "#EFE7D6" }}>
           <AtlasMap territories={TERRITORIES} selectedSlug={selectedSlug} onSelect={setSelectedSlug} />
         </div>
 
-        <aside style={{ flex: "2 1 340px", background: "#F7F3E9", display: "flex", flexDirection: "column", minHeight: 420 }}>
+        <aside style={{ flex: "2 1 340px", background: "#F6F6F6", display: "flex", flexDirection: "column", minHeight: 420 }}>
           {!selected ? (
             <div style={{ padding: "28px clamp(20px,3vw,32px)", display: "flex", flexDirection: "column", gap: 6 }}>
               {facades.map((f) => (
                 <div key={f.zone} style={{ display: "flex", flexDirection: "column", padding: "10px 0 6px" }}>
-                  <span style={{ fontSize: 12.5, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "#4C5566", paddingBottom: 4 }}>{f.zone}</span>
+                  <span style={{ fontSize: 12.5, fontWeight: 600, letterSpacing: 0, textTransform: "uppercase", color: "#69727D", paddingBottom: 4 }}>{f.zone}</span>
                   {f.items.map((t) => (
                     <button
                       key={t.slug}
                       onClick={() => setSelectedSlug(t.slug)}
                       className="pv2-card"
-                      style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, padding: "12px 0", background: "none", border: 0, borderBottom: "1px solid rgba(11,26,42,.12)", textAlign: "left", cursor: "pointer", color: "#0B1A2A", font: "inherit" }}
+                      style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, padding: "12px 0", background: "none", border: 0, borderBottom: "1px solid rgba(4,36,66,.12)", textAlign: "left", cursor: "pointer", color: "#042442", font: "inherit" }}
                     >
                       <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                        <span style={{ fontFamily: "var(--font-newsreader), serif", fontSize: 22, lineHeight: 1.2 }}>{t.name}</span>
-                        <span style={{ fontSize: 14, color: "#4C5566" }}>{t.dominant}</span>
+                        <span style={{ fontFamily: "var(--font-launch-display), sans-serif", fontWeight: 600, fontSize: 22, lineHeight: 1.2 }}>{t.name}</span>
+                        <span style={{ fontSize: 14, color: "#69727D" }}>{t.dominant}</span>
                       </span>
-                      <span style={{ color: "#B6522F" }}>→</span>
+                      <span style={{ color: "#009BD1" }}>→</span>
                     </button>
                   ))}
                 </div>
@@ -71,30 +71,30 @@ export default function AtlasPage() {
             </div>
           ) : (
             <div style={{ display: "flex", flexDirection: "column" }}>
-              <div style={{ aspectRatio: "16/9", overflow: "hidden", background: "#12263A", position: "relative" }}>
+              <div style={{ aspectRatio: "16/9", overflow: "hidden", background: "#0A2F55", position: "relative" }}>
                 <Image src={PHOTOS[selected.img]} alt="" fill sizes="(min-width: 900px) 40vw, 100vw" style={{ objectFit: "cover" }} />
               </div>
               <div style={{ padding: "24px clamp(20px,3vw,32px) 32px", display: "flex", flexDirection: "column", gap: 16 }}>
-                <button onClick={() => setSelectedSlug(null)} style={{ alignSelf: "flex-start", background: "none", border: 0, padding: 0, font: "600 14px var(--font-instrument-sans), sans-serif", color: "#4C5566", cursor: "pointer" }}>
+                <button onClick={() => setSelectedSlug(null)} style={{ alignSelf: "flex-start", background: "none", border: 0, padding: 0, font: "600 14px var(--font-launch-ui), sans-serif", color: "#69727D", cursor: "pointer" }}>
                   ← Tous les territoires
                 </button>
                 <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                  <span style={{ fontSize: 13.5, fontWeight: 600, color: "#B6522F" }}>{selected.zone}</span>
-                  <h2 style={{ margin: 0, fontFamily: "var(--font-newsreader), serif", fontWeight: 400, fontSize: 38, lineHeight: 1.05 }}>{selected.name}</h2>
-                  <span style={{ fontSize: 14.5, color: "#4C5566" }}>{selected.place}</span>
+                  <span style={{ fontSize: 13.5, fontWeight: 600, color: "#009BD1" }}>{selected.zone}</span>
+                  <h2 style={{ margin: 0, fontFamily: "var(--font-launch-display), sans-serif", fontWeight: 600, fontSize: 38, lineHeight: 1.05 }}>{selected.name}</h2>
+                  <span style={{ fontSize: 14.5, color: "#69727D" }}>{selected.place}</span>
                 </div>
-                <p style={{ margin: 0, fontSize: 16.5, lineHeight: 1.55, color: "#1E2A38" }}>{selected.intro}</p>
+                <p style={{ margin: 0, fontSize: 16.5, lineHeight: 1.55, color: "#042442" }}>{selected.intro}</p>
                 <dl style={{ margin: 0, display: "flex", flexDirection: "column", gap: 12, fontSize: 15 }}>
                   <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                     <dt style={{ fontWeight: 600 }}>Activité dominante</dt>
-                    <dd style={{ margin: 0, color: "#3A4556" }}>{selected.dominant}</dd>
+                    <dd style={{ margin: 0, color: "#4A5561" }}>{selected.dominant}</dd>
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                     <dt style={{ fontWeight: 600 }}>Espèces représentatives</dt>
-                    <dd style={{ margin: 0, color: "#3A4556" }}>{selected.species.map((s) => s.n).join(", ")}</dd>
+                    <dd style={{ margin: 0, color: "#4A5561" }}>{selected.species.map((s) => s.n).join(", ")}</dd>
                   </div>
                 </dl>
-                <Link href={`/atlas/${selected.slug}`} className="pv2-btn-cta" style={{ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", minHeight: 48, padding: "0 22px", background: "#0B1A2A", color: "#fff", fontWeight: 600, fontSize: 15, textDecoration: "none", borderRadius: 2, marginTop: 4 }}>
+                <Link href={`/atlas/${selected.slug}`} className="pv2-btn-cta" style={{ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", minHeight: 48, padding: "0 22px", background: "#042442", color: "#fff", fontWeight: 600, fontSize: 15, textDecoration: "none", borderRadius: 12, marginTop: 4 }}>
                   Découvrir le territoire →
                 </Link>
               </div>
@@ -103,18 +103,18 @@ export default function AtlasPage() {
         </aside>
       </section>
 
-      <section style={{ background: "#F7F3E9" }}>
-        <div style={{ maxWidth: 1280, margin: "0 auto", padding: "28px clamp(20px,4vw,48px)", display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "12px 24px", fontSize: 15, color: "#3A4556" }}>
+      <section style={{ background: "#F6F6F6" }}>
+        <div style={{ maxWidth: 1280, margin: "0 auto", padding: "28px clamp(20px,4vw,48px)", display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "12px 24px", fontSize: 15, color: "#4A5561" }}>
           <span>L’Atlas présente des informations publiques et pédagogiques. Il s’enrichit progressivement.</span>
-          <Link href="/partager" style={{ fontWeight: 600, color: "#B6522F", textDecoration: "none" }}>Signaler une information sur un territoire →</Link>
+          <Link href="/partager" style={{ fontWeight: 600, color: "#009BD1", textDecoration: "none" }}>Signaler une information sur un territoire →</Link>
         </div>
       </section>
 
       <PublicFooter />
 
       <style>{`
-        .pv2-card:hover { color: #9E431F; }
-        .pv2-btn-cta:hover { background: #B6522F; }
+        .pv2-card:hover { color: #0089BA; }
+        .pv2-btn-cta:hover { background: #009BD1; }
       `}</style>
     </main>
   );

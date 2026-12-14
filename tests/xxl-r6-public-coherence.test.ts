@@ -96,14 +96,14 @@ test("TEST E — l'Atlas public affiche un marqueur pour chaque territoire de la
   }
 });
 
-// TEST F — palette verrouillée (mandat §13) : aucune teinte hors marine/
-// terre-cuite/crème n'est introduite dans le CSS public — les variables
-// --pub-turquoise-*/--pub-gold-* historiquement mal nommées restent, en
-// valeur, des teintes marine/terre-cuite/crème (aucune vraie couleur
-// turquoise ou or n'est ajoutée par ce lot).
-test("TEST F — la palette publique reste strictement marine/terre-cuite/crème (aucune teinte parallèle)", () => {
+// TEST F — palette verrouillée, mise à jour décembre 2026 : la Charte
+// Mbàmbulaan remplace l'ancienne palette marine/terre-cuite/crème (plus de
+// terre-cuite ni de crème). Les variables --pub-* historiques portent
+// désormais les valeurs de la charte.
+test("TEST F — la palette publique suit la Charte Mbàmbulaan (nuit, bleu ciel, gris clair ; ni terre-cuite ni crème)", () => {
   const cssSource = readSource("../src/app/public-design-system.css");
-  assert.ok(cssSource.includes("--pub-deep-900: #0b1a2a;"), "la marine verrouillée doit rester #0b1a2a");
-  assert.ok(cssSource.includes("--pub-turquoise-500: #b6522f;"), "l'accent verrouillé doit rester la terre-cuite #b6522f (variable historiquement mal nommée, valeur inchangée)");
-  assert.ok(cssSource.includes("--pub-ivory-100: #f7f3e9;"), "la crème verrouillée doit rester #f7f3e9");
+  assert.ok(cssSource.includes("--pub-deep-900: #042442;"), "la nuit de la charte doit être #042442");
+  assert.ok(cssSource.includes("--pub-turquoise-400: #009bd1;"), "l'accent doit être le bleu ciel de la charte #009bd1");
+  assert.ok(cssSource.includes("--pub-ivory-100: #f6f6f6;"), "la surface claire doit être le gris de la charte #f6f6f6");
+  assert.ok(!/#b6522f|#f7f3e9/i.test(cssSource), "ni terre-cuite ni crème");
 });
