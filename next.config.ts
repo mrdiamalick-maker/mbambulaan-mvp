@@ -25,7 +25,8 @@ const nextConfig: NextConfig = {
     DEMO_MODE: process.env.DEMO_MODE ?? "true",
     // Mode de la plateforme, connu au moment du build : « beta » dès qu'une
     // base de données est branchée (lien officiel), « demo » sinon.
-    MBAMBULAAN_PLATFORM_MODE: process.env.DATABASE_URL || process.env.MBAMBULAAN_MODE === "beta" ? "beta" : "demo"
+    MBAMBULAAN_PLATFORM_MODE:
+      process.env.DATABASE_URL || process.env.POSTGRES_URL_NON_POOLING || process.env.POSTGRES_URL || process.env.MBAMBULAAN_MODE === "beta" ? "beta" : "demo"
   }
 };
 

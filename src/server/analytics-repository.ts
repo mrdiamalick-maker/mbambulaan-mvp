@@ -2,6 +2,7 @@ import "server-only";
 
 import postgres from "postgres";
 import type { PublicAnalyticsInput } from "@/domain/public/analytics";
+import { databaseUrl } from "@/server/database-url";
 
 // Persistance des événements analytics Public, isolée du store du Produit
 // professionnel et des tables de demandes/contributions. Un enregistrement
@@ -10,8 +11,8 @@ import type { PublicAnalyticsInput } from "@/domain/public/analytics";
 let sql: ReturnType<typeof postgres> | undefined;
 
 function database() {
-  if (!process.env.DATABASE_URL) return undefined;
-  sql ??= postgres(process.env.DATABASE_URL, {
+  if (!databaseUrl()) return undefined;
+  sql ??= postgres(databaseUrl()!, {
     max: 2,
     ssl: process.env.NODE_ENV === "production" ? "require" : false
   });

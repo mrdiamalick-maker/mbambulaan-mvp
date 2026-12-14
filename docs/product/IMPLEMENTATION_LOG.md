@@ -530,3 +530,9 @@ Nouvelle plateforme sous `/espace`, dans la Charte Mbàmbulaan (Poppins/Inter au
 - Terrain en bêta : page « Ce que Mbàmbulaan apporte aux acteurs » ; le poste de quai crée directement des signaux suivis. Le simulateur WhatsApp est désactivé en bêta.
 - Guide d'utilisation intégré (`/espace/guide`).
 - Vérifié : 684 tests, build, parcours bêta complet en local (connexion admin d'amorçage, capture WhatsApp et appel, mise en relation, situation jusqu'à « Réglée », création d'un compte institution puis connexion de celui-ci), parcours démo inchangé.
+
+## 2026-12-14 (soir) — Correctif de mise en ligne de la bêta
+
+- Cause 1 : l'intégration Neon de Vercel a créé `POSTGRES_URL` / `POSTGRES_URL_NON_POOLING`, pas `DATABASE_URL` → le site restait en mode démonstration. `src/server/database-url.ts` accepte les trois noms (connexion directe en priorité), utilisé par tous les dépôts, `platform-mode` et `next.config`.
+- Cause 2 : l'amorçage du compte administrateur n'était pas branché dans le chemin base de données de `findStoredByEmail`. Corrigé.
+- Vérifié sur un vrai PostgreSQL local : connexion de l'administrateur d'amorçage, capture, mise en relation, situation jusqu'au résultat, création et connexion d'un compte institution ; état persistant en base (`mbambulaan_tenant_state`, `mbambulaan_accounts`).

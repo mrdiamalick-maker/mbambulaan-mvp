@@ -10,6 +10,7 @@ import type { MbambulaanEvent } from "@/domain/events";
 import type { Command, ProductState } from "@/domain/types";
 import { applyCommand } from "@/domain/rules";
 import { applyEvent } from "@/runtime/event-engine";
+import { databaseUrl } from "@/server/database-url";
 
 // seedTenantState (G2.1, mandat "Vision territoriale" §4/§7) — le tenant
 // de démonstration réellement servi par l'application inclut désormais
@@ -26,7 +27,7 @@ import { applyEvent } from "@/runtime/event-engine";
 // vrai pipeline, cf. demo-terrain-scenarios.ts) : uniquement en mode
 // démonstration, jamais quand une vraie base de données est branchée.
 function demoScenariosAllowed() {
-  return !process.env.DATABASE_URL && (process.env.NODE_ENV !== "production" || process.env.DEMO_MODE === "true") && process.env.MBAMBULAAN_DEMO_SCENARIOS !== "off";
+  return !databaseUrl() && (process.env.NODE_ENV !== "production" || process.env.DEMO_MODE === "true") && process.env.MBAMBULAAN_DEMO_SCENARIOS !== "off";
 }
 
 function seedTenantState(): ProductState {
@@ -50,8 +51,8 @@ globalThis.mbambulaanEvents = memoryEvents;
 let sql: ReturnType<typeof postgres> | undefined;
 
 function database() {
-  if (!process.env.DATABASE_URL) return undefined;
-  sql ??= postgres(process.env.DATABASE_URL, {
+  if (!databaseUrl()) return undefined;
+  sql ??= postgres(databaseUrl()!, {
     max: 4,
     ssl: process.env.NODE_ENV === "production" ? "require" : false
   });
@@ -189,5 +190,5 @@ export async function dispatchEvent(event: MbambulaanEvent) {
 }
 
 export function persistenceMode() {
-  return process.env.DATABASE_URL ? "postgresql" : "memoire_locale_demo";
+  return databaseUrl() ? "postgresql" : "memoire_locale_demo";
 }

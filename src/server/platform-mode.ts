@@ -6,10 +6,12 @@
 //   et scénarios terrain rejoués, réinitialisés à chaque redémarrage.
 // MBAMBULAAN_MODE=beta force la bêta sans base (tests locaux uniquement :
 // les données restent alors en mémoire).
+import { databaseUrl } from "@/server/database-url";
+
 export type PlatformMode = "beta" | "demo";
 
 export function platformMode(): PlatformMode {
-  if (process.env.MBAMBULAAN_MODE === "beta" || process.env.DATABASE_URL) return "beta";
+  if (process.env.MBAMBULAAN_MODE === "beta" || databaseUrl()) return "beta";
   return "demo";
 }
 

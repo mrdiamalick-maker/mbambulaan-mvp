@@ -6,6 +6,7 @@ import type { PublicContribution, PublicContributionInput } from "@/domain/publi
 import { dispatch, getState } from "@/server/repository";
 import { attemptPublicRequestSignalSync } from "@/domain/public-request-signal-bridge";
 import { attemptPublicContributionSignalSync } from "@/domain/public-contribution-signal-bridge";
+import { databaseUrl } from "@/server/database-url";
 
 // Persistance des demandes et contributions publiques, volontairement isolée
 // du store du Produit professionnel (src/server/repository.ts). Aucune table
@@ -48,8 +49,8 @@ globalThis.mbambulaanPublicContributions = memoryContributions;
 let sql: ReturnType<typeof postgres> | undefined;
 
 function database() {
-  if (!process.env.DATABASE_URL) return undefined;
-  sql ??= postgres(process.env.DATABASE_URL, {
+  if (!databaseUrl()) return undefined;
+  sql ??= postgres(databaseUrl()!, {
     max: 2,
     ssl: process.env.NODE_ENV === "production" ? "require" : false
   });
@@ -483,5 +484,5 @@ export async function markPublicRequestInStudy(id: string): Promise<void> {
 }
 
 export function publicPersistenceMode() {
-  return process.env.DATABASE_URL ? "postgresql" : "memoire_locale_demo";
+  return databaseUrl() ? "postgresql" : "memoire_locale_demo";
 }

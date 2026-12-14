@@ -3,6 +3,7 @@ import "server-only";
 import postgres from "postgres";
 import type { Role } from "@/domain/types";
 import { hashPassword, verifyPassword } from "@/server/password";
+import { databaseUrl } from "@/server/database-url";
 
 // Comptes d'accès Produit — isolé du store métier (src/server/repository.ts)
 // et du store Public (src/server/public-repository.ts), pour les mêmes
@@ -37,8 +38,8 @@ globalThis.mbambulaanAccounts = memoryAccounts;
 let sql: ReturnType<typeof postgres> | undefined;
 
 function database() {
-  if (!process.env.DATABASE_URL) return undefined;
-  sql ??= postgres(process.env.DATABASE_URL, {
+  if (!databaseUrl()) return undefined;
+  sql ??= postgres(databaseUrl()!, {
     max: 2,
     ssl: process.env.NODE_ENV === "production" ? "require" : false
   });
@@ -218,7 +219,17 @@ async function findStoredByEmail(email: string): Promise<StoredAccount | null> {
     last_login_at: string | null; failed_attempts: number; locked_until: string | null;
   }>>`select * from mbambulaan_accounts where email = ${normalized} limit 1`;
   const row = rows[0];
-  if (!row) return null;
+  if (!row) {
+    // Premier accès de l'administrateur de la bêta : son compte est créé à
+    // partir des variables d'environnement, une seule fois.
+    const bootstrap = process.env.MBAMBULAAN_ADMIN_EMAIL?.trim().toLowerCase();
+    if (bootstrap && bootstrap === normalized && process.env.MBAMBULAAN_ADMIN_PASSWORD) {
+      await ensureBootstrapAdmin(normalized);
+      const created = await db<Array<{ id: string }>>`select id from mbambulaan_accounts where email = ${normalized} limit 1`;
+      if (created[0]) return findStoredByEmail(normalized);
+    }
+    return null;
+  }
   return {
     id: row.id, tenantId: row.tenant_id, email: row.email, passwordHash: row.password_hash, role: row.role,
     actorId: row.actor_id, organizationId: row.organization_id, fullName: row.full_name, status: row.status,
@@ -307,5 +318,5 @@ export async function setAccountStatus(id: string, status: Account["status"]): P
 }
 
 export function accountsPersistenceMode() {
-  return process.env.DATABASE_URL ? "postgresql" : "memoire_locale_demo";
+  return databaseUrl() ? "postgresql" : "memoire_locale_demo";
 }

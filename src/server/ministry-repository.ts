@@ -4,6 +4,7 @@ import postgres from "postgres";
 import { fieldVisitObjectiveLabels, type FieldVisit, type FieldVisitInput, type FieldVisitStatus } from "@/domain/ministry/field-visit";
 import { vigilanceCategoryLabels, type VigilanceCase, type VigilanceCaseInput, type VigilanceStatus } from "@/domain/ministry/vigilance";
 import { dispatch } from "@/server/repository";
+import { databaseUrl } from "@/server/database-url";
 
 // Persistance de l'espace Ministère (rencontres terrain, vigilance) : le
 // vocabulaire et le cycle de vie restent propres au ministère (statuts,
@@ -29,8 +30,8 @@ globalThis.mbambulaanVigilanceCases = memoryVigilance;
 let sql: ReturnType<typeof postgres> | undefined;
 
 function database() {
-  if (!process.env.DATABASE_URL) return undefined;
-  sql ??= postgres(process.env.DATABASE_URL, {
+  if (!databaseUrl()) return undefined;
+  sql ??= postgres(databaseUrl()!, {
     max: 2,
     ssl: process.env.NODE_ENV === "production" ? "require" : false
   });
@@ -299,5 +300,5 @@ export async function updateVigilanceStatus(id: string, status: VigilanceStatus)
 }
 
 export function ministryPersistenceMode() {
-  return process.env.DATABASE_URL ? "postgresql" : "memoire_locale_demo";
+  return databaseUrl() ? "postgresql" : "memoire_locale_demo";
 }
