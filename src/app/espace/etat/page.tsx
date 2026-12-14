@@ -5,7 +5,7 @@ import { Bar, Card, HealthPill, PageHead, Pill, Stat, pf } from "@/components/pl
 import { AtlasPro } from "@/components/plateforme/AtlasPro";
 import { Spark } from "@/components/plateforme/EtatCharts";
 import { atlasData } from "@/domain/plateforme-atlas";
-import { kpis } from "@/domain/plateforme-analytics";
+import { kpis, priorityViews } from "@/domain/plateforme-analytics";
 import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
 import {
@@ -39,6 +39,7 @@ export default async function EtatVueNationale() {
   const promise = promiseProof(state);
   const atlas = atlasData(state);
   const indicators = kpis(state);
+  const priorities = priorityViews(state);
 
   const critical = territories.filter((t) => t.health === "critique").length;
   const vigilance = territories.filter((t) => t.health === "vigilance").length;
@@ -128,6 +129,25 @@ export default async function EtatVueNationale() {
             </Link>
           ))}
         </div>
+
+        <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12, flexWrap: "wrap" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <span className={pf.over}>Priorités nationales</span>
+              <h2 style={{ margin: 0, fontSize: 22, lineHeight: "30px", color: "#004C93" }}>Ce que le terrain dit des priorités de l&apos;État</h2>
+            </div>
+            <Link href="/espace/etat/priorites" className={pf.link}>Voir le détail <ArrowRight size={16} /></Link>
+          </div>
+          <div className={`${pf.grid} ${pf.g3}`}>
+            {priorities.map((v) => (
+              <Link key={v.key} href="/espace/etat/priorites" className={pf.card} style={{ gap: 8, textDecoration: "none", color: "inherit" }}>
+                <span style={{ fontWeight: 600, fontSize: 15.5, color: "#042442", lineHeight: 1.35 }}>{v.title}</span>
+                <span style={{ fontSize: 13.5, color: "#69727D" }}>{v.voices} remontées · {v.open} situation{v.open > 1 ? "s" : ""} ouverte{v.open > 1 ? "s" : ""} · {v.settled} réglée{v.settled > 1 ? "s" : ""}</span>
+                <Spark values={v.trend} height={30} />
+              </Link>
+            ))}
+          </div>
+        </section>
 
         <div className={`${pf.grid} ${pf.g2}`}>
             <Card title="Territoires sous attention" sub="Classés par état, puis par situations ouvertes.">

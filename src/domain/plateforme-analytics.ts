@@ -3,7 +3,7 @@
 // WhatsApp, signaux, situations (leur historique daté), mises en relation.
 // Aucune valeur saisie à la main, aucune extrapolation.
 
-import type { ProductState, Situation, TerrainInteraction } from "@/domain/types";
+import type { ProductState, Signal, Situation, TerrainInteraction } from "@/domain/types";
 import { terrainMatchCategoryLabels } from "@/domain/types";
 import { isOpenSituation } from "@/domain/plateforme";
 
@@ -40,6 +40,39 @@ export function situationResolvedAt(s: Situation): string | undefined {
 
 const isVoice = (i: TerrainInteraction) => i.intent !== "non_classifie";
 
+// Une remontée du terrain, quel que soit son canal : un message compris
+// (WhatsApp), ou un signal saisi depuis un appel, un relais, un poste de
+// quai ou l'espace public. Un signal tiré d'un message n'est pas compté deux
+// fois.
+export interface Voice {
+  at: string;
+  territoryId?: string;
+  actorId?: string;
+  channel: string;
+  text: string;
+}
+
+export function voices(state: ProductState): Voice[] {
+  const fromMessages: Voice[] = state.terrainInteractions.filter(isVoice).map((i) => ({ at: i.receivedAt, territoryId: i.territoryId, actorId: i.actorId, channel: "whatsapp", text: i.rawContent }));
+  const fromSignals: Voice[] = state.signals
+    .filter((sg) => sg.sourceRef?.objectType !== "terrain_interaction")
+    .map((sg) => ({ at: sg.createdAt, territoryId: sg.territoryId, actorId: sg.reportedByActorId, channel: sg.channel === "whatsapp_structure" ? "whatsapp" : sg.channel, text: `${sg.title} ${sg.description}` }));
+  return [...fromMessages, ...fromSignals];
+}
+
+export const CHANNELS: Array<{ key: string; label: string }> = [
+  { key: "telephone", label: "Appel au Hub" },
+  { key: "terrain", label: "Relais terrain" },
+  { key: "poste_quai", label: "Poste de quai" },
+  { key: "whatsapp", label: "Message (WhatsApp)" },
+  { key: "espace_public", label: "Site public" }
+];
+
+export function channelBreakdown(state: ProductState, territoryId?: string) {
+  const all = voices(state).filter((v) => !territoryId || v.territoryId === territoryId);
+  return CHANNELS.map((c) => ({ key: c.key, label: c.label, value: all.filter((v) => v.channel === c.key).length })).filter((c) => c.value > 0 || c.key !== "espace_public");
+}
+
 export interface WeeklyRow extends WeekPoint {
   remontees: number;
   besoins: number;
@@ -56,14 +89,19 @@ export function weeklySeries(state: ProductState, weeks = 12, now = Date.now(), 
   const actorsPerWeek = starts.map(() => new Set<string>());
   const inScope = (t?: string) => !territoryId || t === territoryId;
 
+  for (const v of voices(state)) {
+    if (!inScope(v.territoryId)) continue;
+    const b = bucket(starts, v.at);
+    if (b < 0) continue;
+    rows[b].remontees += 1;
+    if (v.actorId) actorsPerWeek[b].add(v.actorId);
+  }
   for (const i of state.terrainInteractions) {
     if (!isVoice(i) || !inScope(i.territoryId)) continue;
     const b = bucket(starts, i.receivedAt);
     if (b < 0) continue;
-    rows[b].remontees += 1;
     if (i.intent === "besoin") rows[b].besoins += 1;
     if (i.intent === "signal") rows[b].signaux += 1;
-    if (i.actorId) actorsPerWeek[b].add(i.actorId);
   }
   for (const s of state.situations) {
     if (!inScope(s.territoryId)) continue;
@@ -121,17 +159,17 @@ export function resolutionDelays(state: ProductState) {
 
 export function kpis(state: ProductState, now = Date.now()): Kpi[] {
   const weekly = weeklySeries(state, 12, now);
-  const voices = weekly.map((w) => w.remontees);
+  const voiceTrend = weekly.map((w) => w.remontees);
   const actors = weekly.map((w) => w.acteurs);
   const solved = weekly.map((w) => w.reglees);
   const relations = weekly.map((w) => w.relations);
   const delays = resolutionDelays(state);
   const talking = new Set(state.terrainInteractions.filter(isVoice).map((i) => i.actorId).filter(Boolean)).size;
   return [
-    { key: "remontees", label: "Remontées du terrain", value: voices.reduce((a, b) => a + b, 0), detail: "Messages compris, 12 dernières semaines", trend: voices, delta: delta(voices) },
-    { key: "acteurs", label: "Acteurs qui écrivent", value: talking, detail: `${actors[actors.length - 1] ?? 0} actifs cette semaine`, trend: actors, delta: delta(actors) },
+    { key: "remontees", label: "Remontées du terrain", value: voiceTrend.reduce((a, b) => a + b, 0), detail: "Tous canaux, 12 dernières semaines", trend: voiceTrend, delta: delta(voiceTrend) },
+    { key: "acteurs", label: "Acteurs identifiés", value: talking, detail: `${actors[actors.length - 1] ?? 0} actifs cette semaine`, trend: actors, delta: delta(actors) },
     { key: "reglees", label: "Situations réglées", value: solved.reduce((a, b) => a + b, 0), detail: delays.median !== undefined ? `Délai médian ${delays.median.toFixed(1).replace(".", ",")} jours` : "Délai non mesuré", trend: solved, delta: delta(solved) },
-    { key: "relations", label: "Mises en relation", value: relations.reduce((a, b) => a + b, 0), detail: `${state.terrainCoordinations.filter((c) => c.status === "terminee").length} échanges aboutis`, trend: relations, delta: delta(relations) }
+    { key: "relations", label: "Besoins pris en charge", value: relations.reduce((a, b) => a + b, 0), detail: `${state.terrainCoordinations.filter((c) => c.status === "terminee").length} échanges aboutis`, trend: relations, delta: delta(relations) }
   ];
 }
 
@@ -173,9 +211,9 @@ export function themeOf(text: string): string {
 
 export function themeBreakdown(state: ProductState, territoryId?: string) {
   const counts = new Map<string, number>();
-  for (const i of state.terrainInteractions) {
-    if (!isVoice(i) || (territoryId && i.territoryId !== territoryId)) continue;
-    const label = themeOf(i.rawContent);
+  for (const v of voices(state)) {
+    if (territoryId && v.territoryId !== territoryId) continue;
+    const label = themeOf(v.text);
     counts.set(label, (counts.get(label) ?? 0) + 1);
   }
   return [...counts.entries()].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
@@ -186,7 +224,7 @@ export function matchingFunnel(state: ProductState) {
   return [
     { label: "Besoins exprimés", value: state.terrainNeeds.length },
     { label: "Correspondances trouvées", value: new Set(state.terrainMatches.map((m) => m.needId)).size },
-    { label: "Mises en relation", value: coords.length },
+    { label: "Capacités proposées", value: coords.length },
     { label: "Acceptées des deux côtés", value: coords.filter((c) => c.requesterResponse === "acceptee" && c.providerResponse === "acceptee").length },
     { label: "Échanges aboutis", value: coords.filter((c) => c.status === "terminee").length }
   ];
@@ -221,6 +259,7 @@ export interface TerritoryActivity {
 }
 
 export function territoryActivity(state: ProductState, now = Date.now()): TerritoryActivity[] {
+  const allVoices = voices(state);
   return state.territories.map((t) => {
     const situations = state.situations.filter((s) => s.territoryId === t.id);
     const open = situations.filter(isOpenSituation);
@@ -232,7 +271,7 @@ export function territoryActivity(state: ProductState, now = Date.now()): Territ
       region: t.region,
       latitude: t.latitude,
       longitude: t.longitude,
-      voices: state.terrainInteractions.filter((i) => isVoice(i) && i.territoryId === t.id).length,
+      voices: allVoices.filter((v) => v.territoryId === t.id).length,
       openSituations: open.length,
       critical: open.filter((s) => s.priority === "critique" || s.priority === "haute").length,
       settled: situations.length - open.length,
@@ -245,5 +284,125 @@ export function territoryActivity(state: ProductState, now = Date.now()): Territ
       topTheme: themes[0]?.label,
       themes: themes.slice(0, 4)
     };
+  });
+}
+
+// ---------- Priorités nationales ----------
+// Les priorités publiquement affichées par l'État pour la pêche (Conseils
+// des ministres de novembre 2025 et janvier 2026, Lettre de politique
+// sectorielle 2025-2029, budget 2027 du ministère), et les remontées du
+// terrain qui s'y rattachent. Le rattachement se fait par le sujet des
+// remontées et la catégorie des situations : il est calculé, jamais saisi.
+
+export interface PriorityView {
+  key: string;
+  title: string;
+  stateAsk: string; // ce que l'État a demandé ou affiché
+  answer: string; // ce que Mbàmbulaan apporte
+  voices: number;
+  trend: number[];
+  open: number;
+  urgent: number;
+  settled: number;
+  territories: Array<{ id: string; name: string; value: number }>;
+  latest: Array<{ at: string; text: string; territory: string }>;
+  extra?: Array<{ label: string; value: string }>;
+}
+
+const PRIORITY_DEFS: Array<{ key: string; title: string; stateAsk: string; answer: string; themes: string[]; categories: Signal["category"][] }> = [
+  {
+    key: "securite",
+    title: "Sécurité en mer",
+    stateAsk: "Renforcer la prévention des risques en mer, après les naufrages de novembre 2026.",
+    answer: "Une alerte qui part du quai — pirogue sans nouvelles, chavirement — ouvre une situation suivie jusqu'au retour.",
+    themes: ["Sécurité en mer"],
+    categories: ["securite"]
+  },
+  {
+    key: "infrastructures",
+    title: "Infrastructures de débarquement, de froid et de transformation",
+    stateAsk: "Établir la carte des infrastructures de débarquement, de conservation, de transformation et de commercialisation.",
+    answer: "L'état réel de chaque équipement, signalé par ceux qui l'utilisent, et les pannes suivies jusqu'à la réparation.",
+    themes: ["Glace et froid", "Érosion et houle"],
+    categories: ["infrastructure"]
+  },
+  {
+    key: "transformation",
+    title: "Transformatrices et transformation artisanale",
+    stateAsk: "Moderniser la pêche artisanale et ses aires de transformation ; centres de fumage prévus à Kafountine, Kayar, Diogué, Niodior.",
+    answer: "Les besoins des sites de transformation — bois, fumoirs, poisson — rendus visibles et portés en projets.",
+    themes: ["Transformation et fumage"],
+    categories: []
+  },
+  {
+    key: "marche",
+    title: "Approvisionnement du marché et souveraineté alimentaire",
+    stateAsk: "Améliorer l'approvisionnement du marché national en produits accessibles.",
+    answer: "Débarquements, prix et débouchés observés quai par quai, pour voir les tensions avant qu'elles ne s'installent.",
+    themes: ["Prix et marché", "Débarquements", "Débouchés et acheteurs", "Transport"],
+    categories: ["marche"]
+  },
+  {
+    key: "production",
+    title: "Moyens de production des pêcheurs",
+    stateAsk: "Redynamiser la pêche artisanale : équipement, modernisation des embarcations, carburant.",
+    answer: "Moteurs en panne, carburant, filets : les blocages qui empêchent de sortir, et leur règlement.",
+    themes: ["Moteurs et matériel", "Carburant"],
+    categories: ["production"]
+  },
+  {
+    key: "environnement",
+    title: "Littoral, hygiène et environnement",
+    stateAsk: "Restaurer les habitats, assainir les sites de débarquement, s'adapter au changement climatique.",
+    answer: "Érosion, eaux usées, déchets : ce que vivent les quais, daté et localisé.",
+    themes: ["Hygiène et assainissement", "Érosion et houle"],
+    categories: ["qualite"]
+  }
+];
+
+export function priorityViews(state: ProductState, now = Date.now()): PriorityView[] {
+  const starts = weekStarts(12, now);
+  const all = voices(state).map((v) => ({ ...v, theme: themeOf(v.text) }));
+  const names = new Map(state.territories.map((t) => [t.id, t.name]));
+  const signalCategory = new Map(state.signals.map((sg) => [sg.id, sg.category]));
+  const categoryOf = (s: Situation) => signalCategory.get(s.signalIds[0] ?? "");
+  return PRIORITY_DEFS.map((def) => {
+    const mine = all.filter((v) => def.themes.includes(v.theme));
+    const trend = starts.map(() => 0);
+    for (const v of mine) {
+      const b = bucket(starts, v.at);
+      if (b >= 0) trend[b] += 1;
+    }
+    const situations = state.situations.filter((s) => {
+      const theme = themeOf(`${s.title} ${s.description}`);
+      if (theme !== "Autres sujets") return def.themes.includes(theme);
+      const category = categoryOf(s);
+      return category !== undefined && def.categories.includes(category);
+    });
+    const open = situations.filter(isOpenSituation);
+    const byTerritory = new Map<string, number>();
+    for (const v of mine) if (v.territoryId) byTerritory.set(v.territoryId, (byTerritory.get(v.territoryId) ?? 0) + 1);
+    const view: PriorityView = {
+      key: def.key,
+      title: def.title,
+      stateAsk: def.stateAsk,
+      answer: def.answer,
+      voices: trend.reduce((a, b) => a + b, 0),
+      trend,
+      open: open.length,
+      urgent: open.filter((s) => s.priority === "critique" || s.priority === "haute").length,
+      settled: situations.filter((s) => s.status === "reglee" || s.status === "resultat").length,
+      territories: [...byTerritory.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, value]) => ({ id, name: names.get(id) ?? id, value })),
+      latest: [...mine].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 2).map((v) => ({ at: v.at, text: v.text.replace(/^.*?« (.*) »$/, "$1"), territory: names.get(v.territoryId ?? "") ?? "" }))
+    };
+    if (def.key === "infrastructures") {
+      const infra = state.infrastructures;
+      view.extra = [
+        { label: "Équipements suivis", value: String(infra.length) },
+        { label: "À l'arrêt", value: String(infra.filter((i) => i.status === "indisponible").length) },
+        { label: "Fragiles", value: String(infra.filter((i) => i.status === "fragile").length) }
+      ];
+    }
+    return view;
   });
 }

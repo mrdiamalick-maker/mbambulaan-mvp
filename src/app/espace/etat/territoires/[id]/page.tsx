@@ -104,7 +104,7 @@ export default async function TerritoirePage({ params }: { params: Promise<{ id:
             </Card>
 
             {relations.length > 0 && (
-              <Card title="Mises en relation sur ce territoire">
+              <Card title="Besoins pris en charge sur ce territoire">
                 <div className={pf.list}>
                   {relations.map((r) => (
                     <div key={r.id} className={pf.item}>

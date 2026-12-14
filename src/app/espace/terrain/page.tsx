@@ -27,9 +27,9 @@ export default async function TerrainPage() {
     <Shell space="terrain" active="whatsapp" ctx={ctx}>
       <div className={pf.page}>
         <PageHead
-          over="Mbàmbulaan Terrain · WhatsApp"
+          over="Mbàmbulaan Terrain · Canal message"
           title="Le quai parle, Mbàmbulaan comprend"
-          lead="Pas d'application à installer : les acteurs écrivent sur WhatsApp comme d'habitude. Choisissez un téléphone et jouez le parcours d'un acteur, de l'inscription à la mise en relation."
+          lead="Le message n'est qu'un des canaux du terrain, avec l'appel, le relais et le poste de quai : tous arrivent au même Hub. Ici, choisissez un téléphone et jouez le parcours d'un acteur qui écrit, de l'inscription à la prise en charge de son besoin."
           aside={<span className={pf.demoTag}>Ligne WhatsApp simulée</span>}
         />
         <TerrainPhone />

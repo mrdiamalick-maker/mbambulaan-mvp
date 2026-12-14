@@ -7,6 +7,7 @@ import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
 import { decisionQueue } from "@/domain/plateforme";
 import {
+  channelBreakdown,
   kpis,
   matchingFunnel,
   needsByCategory,
@@ -45,6 +46,7 @@ export default async function TableauxPage() {
   const funnel = situationFunnel(state);
   const priorities = priorityMix(state);
   const themes = themeBreakdown(state);
+  const channels = channelBreakdown(state);
   const matching = matchingFunnel(state);
   const needs = needsByCategory(state);
   const territories = territoryActivity(state).sort((a, b) => b.voices - a.voices);
@@ -87,10 +89,10 @@ export default async function TableauxPage() {
         ) : (
           <>
             <div className={pf.split}>
-              <Card title="Remontées du terrain par semaine" sub="Messages compris par Mbàmbulaan, tous canaux.">
+              <Card title="Remontées du terrain par semaine" sub="Appels, relais, postes de quai et messages, après vérification par le Hub.">
                 <WeeklyBars data={rows} dataKey="remontees" name="Remontées" height={260} />
               </Card>
-              <Card title="Acteurs qui écrivent" sub="Personnes distinctes ayant écrit dans la semaine : l'adoption.">
+              <Card title="Acteurs identifiés" sub="Personnes distinctes à l'origine d'une remontée dans la semaine : l'adoption.">
                 <WeeklyBars data={rows} dataKey="acteurs" name="Acteurs actifs" height={260} />
               </Card>
             </div>
@@ -106,7 +108,10 @@ export default async function TableauxPage() {
           </>
         )}
 
-        <div className={`${pf.grid} ${pf.g3}`}>
+        <div className={`${pf.grid} ${pf.g2}`}>
+          <Card title="Par où arrivent les signaux" sub="Le canal compte moins que l'information : chacun signale comme il sait le faire.">
+            <HBars rows={channels} tone="#009BD1" />
+          </Card>
           <Card title="Où en sont les situations" sub={`${state.situations.length} situations suivies`}>
             <HBars rows={funnel} />
           </Card>
@@ -122,7 +127,7 @@ export default async function TableauxPage() {
           <Card title="De quoi parle le terrain" sub="Sujets des messages compris, tous territoires.">
             <HBars rows={themes} tone="#009BD1" />
           </Card>
-          <Card tone="night" title="Mise en relation" sub="Du besoin exprimé à l'échange réalisé.">
+          <Card tone="night" title="Réponse aux besoins du terrain" sub="Du besoin exprimé à la capacité mobilisée sur le réseau.">
             <div className={d.funnel}>
               {matching.map((m, i) => (
                 <div key={m.label} className={d.fstep}>

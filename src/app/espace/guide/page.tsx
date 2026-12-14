@@ -14,7 +14,7 @@ const GUIDE = [
     steps: [
       ["Un acteur écrit sur WhatsApp", "Un besoin, une offre ou un problème, en quelques mots. Pendant le pilote, l'équipe Mbàmbulaan reçoit ces messages et les saisit."],
       ["Le relais déclare depuis le poste de quai", "Panne, besoin, offre, débarquement ou pirogue en retard : un formulaire simple, sur téléphone."],
-      ["L'acteur reçoit une réponse", "Une mise en relation, une solution ou un suivi : il voit ce que Mbàmbulaan lui apporte."]
+      ["L'acteur reçoit une réponse", "Une intervention, une capacité mobilisée ou un suivi : il voit ce que Mbàmbulaan lui apporte."]
     ]
   },
   {
@@ -22,7 +22,7 @@ const GUIDE = [
     who: "L'équipe Mbàmbulaan, qui opère la plateforme",
     steps: [
       ["Capter un signal", "Menu « Capter un signal » : recopiez un message WhatsApp reçu ou décrivez un appel, une visite. Mbàmbulaan le qualifie."],
-      ["Relier besoins et offres", "Menu « Mises en relation » : cherchez des correspondances, validez, puis enregistrez la réponse des acteurs."],
+      ["Répondre aux besoins", "Menu « Besoins et capacités » : cherchez une capacité du réseau, validez, puis enregistrez la réponse des acteurs."],
       ["Suivre les situations", "Ouvrez une situation depuis le flux. Faites-la avancer étape par étape, enregistrez les décisions, puis le résultat."],
       ["Gérer les accès", "Menu « Équipe et accès » (administration) : créez les comptes de l'équipe, des institutions et des partenaires."]
     ]

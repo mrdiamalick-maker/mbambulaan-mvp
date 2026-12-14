@@ -767,7 +767,7 @@ export function promiseProof(state: ProductState) {
       { label: "Messages WhatsApp qualifiés", value: `${voices.length}` }
     ],
     agir: [
-      { label: "Mises en relation abouties", value: `${done}` },
+      { label: "Besoins réglés par le réseau", value: `${done}` },
       { label: "Besoins satisfaits", value: `${satisfied}` },
       { label: "Alertes critiques à anticiper", value: `${computeSignalCrossingAlerts(state).filter((a) => a.attentionLevel === "critique").length}` }
     ],

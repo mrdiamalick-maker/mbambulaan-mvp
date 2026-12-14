@@ -7,7 +7,7 @@ import { LaunchPage } from "@/components/launch/LaunchPage";
 export const metadata: Metadata = {
   title: "Mbàmbulaan — Du quai à la décision, en un message",
   description:
-    "Mbàmbulaan transforme les messages WhatsApp des acteurs de la pêche artisanale en mises en relation concrètes et en données fiables pour piloter la filière."
+    "Mbàmbulaan, programme de développement de la pêche artisanale et de l'économie maritime au Sénégal : les signaux de chaque quai, suivis jusqu'au résultat, au service de l'État et de ses partenaires."
 };
 
 export default function HomePage() {

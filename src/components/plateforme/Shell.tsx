@@ -19,6 +19,7 @@ import {
   Snowflake,
   Waypoints,
   Map as MapIcon,
+  Target,
   ChartColumn
 } from "lucide-react";
 import s from "./pf.module.css";
@@ -42,6 +43,7 @@ const ICON = { size: 18, strokeWidth: 1.9 } as const;
 export const NAV: Record<Space, NavItem[]> = {
   etat: [
     { key: "vue", label: "Vue nationale", href: "/espace/etat", icon: <Landmark {...ICON} /> },
+    { key: "priorites", label: "Priorités nationales", href: "/espace/etat/priorites", icon: <Target {...ICON} /> },
     { key: "atlas", label: "Atlas du littoral", href: "/espace/etat/atlas", icon: <MapIcon {...ICON} /> },
     { key: "tableaux", label: "Tableaux de bord", href: "/espace/etat/tableaux", icon: <ChartColumn {...ICON} /> },
     { key: "territoires", label: "Quais et territoires", href: "/espace/etat/territoires", icon: <MapPinned {...ICON} /> },
@@ -55,7 +57,7 @@ export const NAV: Record<Space, NavItem[]> = {
   hub: [
     { key: "tour", label: "Tour de contrôle", href: "/espace/hub", icon: <Gauge {...ICON} /> },
     { key: "capter", label: "Capter un signal", href: "/espace/hub/capter", icon: <ClipboardPen {...ICON} /> },
-    { key: "relations", label: "Mises en relation", href: "/espace/hub/relations", icon: <ArrowLeftRight {...ICON} /> },
+    { key: "relations", label: "Besoins et capacités", href: "/espace/hub/relations", icon: <ArrowLeftRight {...ICON} /> },
     { key: "situations", label: "Situations", href: "/espace/hub/situations", icon: <Waypoints {...ICON} /> },
     { key: "reseau", label: "Réseau et relais", href: "/espace/hub/reseau", icon: <Network {...ICON} /> },
     { key: "equipe", label: "Équipe et accès", href: "/espace/hub/equipe", icon: <UsersRound {...ICON} /> }

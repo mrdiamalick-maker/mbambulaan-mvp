@@ -306,7 +306,7 @@ export function AtlasPro({ points, totals }: { points: AtlasPoint[]; totals: { v
                 <div><b>{current.voices}</b><span>remontées</span></div>
                 <div><b>{current.openSituations}</b><span>situations ouvertes</span></div>
                 <div><b>{current.settled}</b><span>réglées</span></div>
-                <div><b>{current.relations}</b><span>mises en relation</span></div>
+                <div><b>{current.relations}</b><span>besoins pris en charge</span></div>
               </div>
               <div className={styles.block}>
                 <span className={styles.blockTitle}>Remontées par semaine · 12 semaines</span>

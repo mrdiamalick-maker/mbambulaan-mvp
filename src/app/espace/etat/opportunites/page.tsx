@@ -133,7 +133,7 @@ export default async function OpportunitesPage() {
               </table>
             </div>
           )}
-          <p className={pf.note}>Chaque rapprochement est une proposition : une validation humaine est requise avant toute mise en relation.</p>
+          <p className={pf.note}>Chaque rapprochement est une proposition : une validation humaine est requise avant de mobiliser un acteur.</p>
         </Card>
       </div>
     </Shell>

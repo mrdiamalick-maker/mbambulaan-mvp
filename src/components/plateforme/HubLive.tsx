@@ -72,7 +72,7 @@ export function HubCounters({ initial }: { initial: HubLiveData }) {
     { label: "Messages WhatsApp traités", value: c.messages, detail: `${c.contacts} contact${c.contacts > 1 ? "s" : ""} inscrit${c.contacts > 1 ? "s" : ""}` },
     { label: "Besoins actifs", value: c.needs, detail: "Reçus du terrain" },
     { label: "Offres actives", value: c.offers, detail: "Glace, transport, acheteurs" },
-    { label: "Mises en relation à traiter", value: c.toProcess, detail: `${c.coordinations} déjà lancée${c.coordinations > 1 ? "s" : ""}`, blue: true }
+    { label: "Besoins à traiter", value: c.toProcess, detail: `${c.coordinations} déjà lancée${c.coordinations > 1 ? "s" : ""}`, blue: true }
   ];
   return (
     <div className={`${s.grid} ${s.g4}`}>
@@ -133,7 +133,7 @@ export function HubRelations({ initial, compact }: { initial: HubLiveData; compa
     <section className={s.card}>
       <div className={s.cardHead}>
         <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-          <h2 className={s.cardTitle}>Mises en relation</h2>
+          <h2 className={s.cardTitle}>Besoins et capacités</h2>
           <p className={s.cardSub}>Le moteur propose, un coordinateur valide avant tout contact.</p>
         </div>
         <button type="button" className={`${s.btn} ${s.btnLine}`} onClick={() => act("refresh")} disabled={busy !== null}>
@@ -143,7 +143,7 @@ export function HubRelations({ initial, compact }: { initial: HubLiveData; compa
       {error && <p className={s.note} style={{ color: "#C0362C" }}>{error}</p>}
       {relations.length === 0 ? (
         <div className={s.empty}>
-          Aucune mise en relation pour le moment. Envoyez un besoin et une offre compatibles depuis Mbàmbulaan Terrain, puis cherchez des correspondances.
+          Aucun besoin à traiter pour le moment. Envoyez un besoin et une offre compatibles depuis Mbàmbulaan Terrain, puis cherchez des correspondances.
         </div>
       ) : (
         <div className={s.list}>

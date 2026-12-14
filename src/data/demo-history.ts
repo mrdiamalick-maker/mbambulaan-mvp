@@ -32,46 +32,46 @@ interface Theme {
 }
 
 const THEMES: Record<string, Theme> = {
-  glace_besoin: { key: "glace_besoin", role: "2", texts: ["J'ai besoin de glace demain a {T}", "Je cherche de la glace a {T} pour ce soir", "Besoin de glace aujourd'hui a {T}, {n} caisses"] },
-  glace_offre: { key: "glace_offre", role: "4", texts: ["Glace disponible a {T} ce matin, {n} tonnes", "J'ai de la glace disponible demain a {T}"] },
-  acheteur_besoin: { key: "acheteur_besoin", role: "1", texts: ["Je cherche un acheteur pour {n} kg de sardinelle a {T}", "Je cherche un client pour {n} kg de poisson a {T} demain"] },
-  acheteur_offre: { key: "acheteur_offre", role: "2", texts: ["Acheteur disponible a {T}, je peux prendre {n} kg", "Client disponible a {T} pour {n} kg demain"] },
-  transport_besoin: { key: "transport_besoin", role: "2", texts: ["Je cherche un camion demain depuis {T}", "Je cherche un camion frigorifique ce soir a {T}"] },
-  transport_offre: { key: "transport_offre", role: "4", texts: ["Camion disponible demain a {T}", "Transport disponible a {T} ce soir, {n} tonnes"] },
+  glace_besoin: { key: "glace_besoin", role: "2", texts: ["J'ai besoin de glace demain à {T}", "Je cherche de la glace à {T} pour ce soir", "Besoin de glace aujourd'hui à {T}, {n} caisses"] },
+  glace_offre: { key: "glace_offre", role: "4", texts: ["Glace disponible à {T} ce matin, {n} tonnes", "J'ai de la glace disponible demain à {T}"] },
+  acheteur_besoin: { key: "acheteur_besoin", role: "1", texts: ["Je cherche un acheteur pour {n} kg de sardinelle à {T}", "Je cherche un client pour {n} kg de poisson à {T} demain"] },
+  acheteur_offre: { key: "acheteur_offre", role: "2", texts: ["Acheteur disponible à {T}, je peux prendre {n} kg", "Client disponible à {T} pour {n} kg demain"] },
+  transport_besoin: { key: "transport_besoin", role: "2", texts: ["Je cherche un camion demain depuis {T}", "Je cherche un camion frigorifique ce soir à {T}"] },
+  transport_offre: { key: "transport_offre", role: "4", texts: ["Camion disponible demain à {T}", "Transport disponible à {T} ce soir, {n} tonnes"] },
   machine: {
-    key: "machine", role: "4", texts: ["La machine a glace est en panne a {T}", "La machine a glace ne fonctionne pas a {T} depuis hier"],
+    key: "machine", role: "4", texts: ["La machine a glace est en panne à {T}", "La machine a glace ne fonctionne pas à {T} depuis hier"],
     situation: { category: "infrastructure", priority: "haute", decision: "mobiliser_capacite", result: "Machine à glace réparée, production reprise.", confirmation: "Confirmé par le poste de quai." }
   },
   froid: {
-    key: "froid", role: "2", texts: ["La chambre froide ne marche pas a {T}", "Chambre froide en panne a {T}, le poisson risque de se perdre"],
+    key: "froid", role: "2", texts: ["La chambre froide ne marche pas à {T}", "Chambre froide en panne à {T}, le poisson risque de se perdre"],
     situation: { category: "infrastructure", priority: "haute", decision: "lancer_intervention", result: "Chambre froide remise en service par le frigoriste.", confirmation: "Confirmé par le responsable du quai." }
   },
   moteur: {
-    key: "moteur", role: "1", texts: ["Moteur en panne a {T}, la pirogue ne peut pas sortir", "Mon moteur est casse a {T}, je cherche un mecanicien"],
+    key: "moteur", role: "1", texts: ["Moteur en panne à {T}, la pirogue ne peut pas sortir", "Mon moteur est cassé à {T}, je cherche un mécanicien"],
     situation: { category: "production", priority: "moyenne", decision: "mobiliser_capacite", result: "Moteur réparé par un mécanicien du réseau.", confirmation: "Confirmé par le capitaine." }
   },
-  carburant: { key: "carburant", role: "1", texts: ["Besoin de carburant a {T} pour la sortie de demain", "On manque de carburant a {T}"] },
+  carburant: { key: "carburant", role: "1", texts: ["Besoin de carburant à {T} pour la sortie de demain", "On manque de carburant à {T}"] },
   securite: {
-    key: "securite", role: "1", texts: ["Une pirogue partie depuis 3 jours, pas de nouvelles a {T}", "Pirogue a chavire pres de {T}, l'equipage est sauf"],
+    key: "securite", role: "1", texts: ["Une pirogue partie depuis 3 jours, pas de nouvelles à {T}", "Pirogue a chaviré près de {T}, l'équipage est sauf"],
     situation: { category: "securite", priority: "critique", decision: "escalader", result: "Pirogue et équipage retrouvés, retour au quai.", confirmation: "Confirmé par le relais et les familles." }
   },
-  prix: { key: "prix", role: "2", texts: ["Le prix du poisson a augmente a {T} cette semaine", "Le prix de la sardinelle a baisse a {T}"] },
-  debarquement: { key: "debarquement", role: "5", texts: ["Beaucoup de sardinelles sont rentrees a {T} ce matin", "Beaucoup de pirogues sont rentrees a {T} aujourd'hui"] },
-  bois: { key: "bois", role: "3", texts: ["J'ai besoin de bois de fumage a {T}", "On manque de bois de fumage a {T}, le prix monte"] },
+  prix: { key: "prix", role: "2", texts: ["Le prix du poisson a augmenté à {T} cette semaine", "Le prix de la sardinelle a baissé à {T}"] },
+  debarquement: { key: "debarquement", role: "5", texts: ["Beaucoup de sardinelles sont rentrées à {T} ce matin", "Beaucoup de pirogues sont rentrées à {T} aujourd'hui"] },
+  bois: { key: "bois", role: "3", texts: ["J'ai besoin de bois de fumage à {T}", "On manque de bois de fumage à {T}, le prix monte"] },
   fumoir: {
-    key: "fumoir", role: "3", texts: ["Le fumoir collectif est casse a {T}"],
+    key: "fumoir", role: "3", texts: ["Le fumoir collectif est cassé à {T}"],
     situation: { category: "infrastructure", priority: "haute", decision: "ouvrir_coordination", result: "Fumoir réparé avec le GIE des transformatrices.", confirmation: "Confirmé par la présidente du GIE." }
   },
   erosion: {
-    key: "erosion", role: "5", texts: ["L'erosion a detruit une partie du quai a {T}", "La houle a endommage des pirogues a {T} cette nuit"],
+    key: "erosion", role: "5", texts: ["L'érosion a détruit une partie du quai à {T}", "La houle a endommagé des pirogues à {T} cette nuit"],
     situation: { category: "infrastructure", priority: "haute", decision: "escalader", result: "Signalement transmis aux services compétents, protection provisoire installée.", confirmation: "Constaté par le relais." }
   },
   assainissement: {
-    key: "assainissement", role: "2", texts: ["Les eaux usees debordent pres du marche de {T}"],
+    key: "assainissement", role: "2", texts: ["Les eaux usées débordent près du marché de {T}"],
     situation: { category: "qualite", priority: "moyenne", decision: "informer", result: "Curage réalisé par la commune.", confirmation: "Constaté par les mareyeuses." }
   },
   filets: {
-    key: "filets", role: "1", texts: ["Filets abimes par les rochers a {T}"],
+    key: "filets", role: "1", texts: ["Filets abîmés par les rochers à {T}"],
     situation: { category: "production", priority: "faible", decision: "informer", result: "Filets réparés lors d'un atelier collectif.", confirmation: "Confirmé par les pêcheurs." }
   }
 };
@@ -96,6 +96,26 @@ const TERRITORY_THEMES: Record<string, string[]> = {
   kafountine: ["bois", "fumoir", "transport_besoin", "transport_offre", "bois", "acheteur_besoin", "acheteur_offre"],
   elinkine: ["glace_besoin", "glace_offre", "moteur", "transport_besoin"],
   "cap-skirring": ["acheteur_besoin", "acheteur_offre", "glace_besoin", "glace_offre"]
+};
+
+const CHANNEL_PREFIX: Record<string, string> = {
+  whatsapp_structure: "Message WhatsApp",
+  telephone: "Appel reçu au Hub",
+  terrain: "Rapporté par le relais terrain",
+  poste_quai: "Déclaré au poste de quai"
+};
+
+const THEME_CATEGORY: Record<string, Signal["category"]> = {
+  glace_besoin: "production",
+  glace_offre: "production",
+  acheteur_besoin: "marche",
+  acheteur_offre: "marche",
+  transport_besoin: "marche",
+  transport_offre: "marche",
+  carburant: "production",
+  prix: "marche",
+  debarquement: "production",
+  bois: "production"
 };
 
 const FIRST = ["Abdou", "Aminata", "Babacar", "Coumba", "Daouda", "Fatou", "Ibrahima", "Khady", "Lamine", "Mame", "Modou", "Ndeye", "Ousmane", "Penda", "Saliou", "Seynabou", "Souleymane", "Yacine", "Alioune", "Astou", "Cheikh", "Dieynaba", "El Hadji", "Maimouna", "Pape", "Rokhaya", "Serigne", "Awa", "Mamadou", "Bineta"];
@@ -186,35 +206,50 @@ export function applyDemoHistory(state: ProductState, now = Date.now()): Product
     let messageIndex = 0;
     for (const event of events) {
       const territory = next.territories.find((t) => t.id === event.territoryId)!;
-      const address = ensureActor(territory.id, territory.name, event.theme.role, event.at);
       const template = event.theme.texts[Math.floor(rand() * event.theme.texts.length)];
-      const quantity = [2, 3, 5, 40, 150, 200, 300, 500][Math.floor(rand() * 8)];
+      const scale = template.includes("kg") ? [150, 200, 300, 500] : template.includes("caisses") ? [20, 40, 60] : [2, 3, 5];
+      const quantity = scale[Math.floor(rand() * scale.length)];
       const text = template.replace("{T}", territory.name).replace("{n}", String(quantity));
       messageIndex += 1;
-      const interaction = receive(address, text, event.at, `hist:m${messageIndex}`);
-      // L'acteur confirme ce que Mbàmbulaan a compris quand on le lui demande.
-      if (next.conversations.find((c) => c.channelAddress === address)?.pendingConfirmationInteractionId) {
-        receive(address, "Oui", event.at + 5 * 60_000, `hist:m${messageIndex}:ok`);
+      const plan = event.theme.situation;
+      // Tous les canaux du terrain : le message n'en est qu'un. Les appels,
+      // les relais et les postes de quai sont saisis par le Hub comme
+      // signaux, avec la parole de l'acteur en description.
+      const draw = rand();
+      const channel: Signal["channel"] = draw < 0.42 ? "whatsapp_structure" : draw < 0.68 ? "telephone" : draw < 0.86 ? "terrain" : "poste_quai";
+      const understood = interpretTerrainMessageSync({ text, knownTerritories: knownTerritories() });
+      const title = (isValidInterpretation(understood) ? understood.summary : text).replace(/^./, (c) => c.toUpperCase()).replace(/\.$/, "");
+      let sourceRef: Signal["sourceRef"] | undefined;
+
+      if (channel === "whatsapp_structure") {
+        const address = ensureActor(territory.id, territory.name, event.theme.role, event.at);
+        const interaction = receive(address, text, event.at, `hist:m${messageIndex}`);
+        // L'acteur confirme ce que Mbàmbulaan a compris quand on le lui demande.
+        if (next.conversations.find((c) => c.channelAddress === address)?.pendingConfirmationInteractionId) {
+          receive(address, "Oui", event.at + 5 * 60_000, `hist:m${messageIndex}:ok`);
+        }
+        if (!plan || !interaction) continue;
+        sourceRef = { objectType: "terrain_interaction", objectId: interaction.id };
       }
 
-      // 2. Les signaux qui demandent une suite deviennent des situations.
-      const plan = event.theme.situation;
-      if (plan && interaction) {
+      // 2. Le signal est enregistré ; s'il demande une suite, il devient une
+      // situation suivie.
+      {
         const age = (now - event.at) / DAY;
-        clock = event.at + 3_600_000;
+        clock = channel === "whatsapp_structure" ? event.at + 3_600_000 : event.at;
         const before = new Set(next.signals.map((s) => s.id));
         next = applyCommand(next, {
           type: "create_signal",
           actorId: COORDINATOR,
           territoryId: territory.id,
-          title: (interaction.interpretation?.summary ?? text).replace(/^./, (c) => c.toUpperCase()).replace(/\.$/, ""),
-          description: `Message WhatsApp : « ${text} »`,
-          channel: "whatsapp_structure",
-          category: plan.category,
-          sourceRef: { objectType: "terrain_interaction", objectId: interaction.id }
+          title,
+          description: `${CHANNEL_PREFIX[channel]} : « ${text} »`,
+          channel,
+          category: plan?.category ?? THEME_CATEGORY[event.theme.key] ?? "autre",
+          sourceRef
         });
         const signal = next.signals.find((s) => !before.has(s.id));
-        if (!signal) continue;
+        if (!signal || !plan) continue;
         const beforeSituations = new Set(next.situations.map((s) => s.id));
         next = applyCommand(next, { type: "promote_signal_to_situation", actorId: COORDINATOR, signalId: signal.id, priority: plan.priority });
         const situation = next.situations.find((s) => !beforeSituations.has(s.id));

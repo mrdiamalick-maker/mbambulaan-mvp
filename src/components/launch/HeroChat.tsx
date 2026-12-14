@@ -31,7 +31,7 @@ export function HeroChat() {
   }, [step, reduced]);
 
   return (
-    <div className={s.phone} aria-label="Exemple de conversation WhatsApp avec Mbàmbulaan" role="img">
+    <div className={s.phone} aria-label="Exemple de signalement par message à Mbàmbulaan" role="img">
       <div className={s.screen}>
         <div className={s.chatHead}>
           <div className={s.avatar}>M</div>
@@ -41,7 +41,7 @@ export function HeroChat() {
           </div>
         </div>
         <div className={s.chatBody} aria-hidden="true">
-          {step >= 1 && <div className={s.bubbleOut}>Besoin de glace demain à Kayar, 2 tonnes.</div>}
+          {step >= 1 && <div className={s.bubbleOut}>La chambre froide du quai de Kayar est en panne depuis hier.</div>}
           {step === 2 && (
             <div className={s.typing}>
               <span />
@@ -52,21 +52,21 @@ export function HeroChat() {
           {step >= 3 && (
             <div className={s.qualCard}>
               <div className={s.qualTop}>
-                <span className={s.overSm}>Besoin qualifié</span>
-                <span className={s.qualTitle}>Glace · 2 tonnes</span>
+                <span className={s.overSm}>Signal qualifié</span>
+                <span className={s.qualTitle}>Chambre froide en panne</span>
               </div>
               <div className={s.qualRows}>
                 <div className={s.qualRow}><span>Où</span><span>Kayar</span></div>
-                <div className={s.qualRow}><span>Quand</span><span>demain</span></div>
+                <div className={s.qualRow}><span>Urgence</span><span>haute</span></div>
               </div>
             </div>
           )}
-          {step >= 4 && <div className={s.bubbleIn}>Une offre de glace correspond. Je vous mets en relation ?</div>}
+          {step >= 4 && <div className={s.bubbleIn}>Merci. Le Hub ouvre une situation et prévient le service concerné. Un frigoriste du réseau peut passer demain, d’accord ?</div>}
           {step >= 5 && <div className={s.bubbleOut}>Oui</div>}
           {step >= 6 && (
             <div className={s.matched}>
               <Check size={16} color="#1A7346" />
-              Mise en relation effectuée
+              Situation suivie, visible par l’État
             </div>
           )}
         </div>

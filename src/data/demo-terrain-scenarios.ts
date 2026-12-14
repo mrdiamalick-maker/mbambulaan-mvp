@@ -49,7 +49,7 @@ const ACTORS: ScenarioActor[] = [
   // Fass Boye — carburant, suivi des pirogues
   { key: "fb-ousmane", name: "Ousmane Ndiaye", role: "1", territory: "Fass Boye", messages: [
     { text: "Besoin de carburant pour la sortie de demain a Fass Boye, 200 litres", daysAgo: 5, confirm: true },
-    { text: "Une pirogue partie depuis 4 jours, pas de nouvelles a Fass Boye", daysAgo: 2, confirm: true }
+    { text: "Une pirogue partie depuis 4 jours, pas de nouvelles à Fass Boye", daysAgo: 2, confirm: true }
   ] },
   { key: "fb-seynabou", name: "Seynabou Mbaye", role: "2", territory: "Fass Boye", messages: [
     { text: "Je cherche de la glace a Fass Boye pour demain", daysAgo: 1 }

@@ -4,7 +4,7 @@
 
 import { projectLonLat } from "@/domain/geo/mercator";
 import { alertsWithNames, territorySummaries } from "@/domain/plateforme";
-import { territoryActivity } from "@/domain/plateforme-analytics";
+import { territoryActivity, voices } from "@/domain/plateforme-analytics";
 import { liveFeed } from "@/domain/plateforme-live";
 import type { ProductState } from "@/domain/types";
 import type { AtlasPoint } from "@/components/plateforme/AtlasPro";
@@ -12,6 +12,7 @@ import type { AtlasPoint } from "@/components/plateforme/AtlasPro";
 export function atlasData(state: ProductState, now = Date.now()) {
   const summaries = new Map(territorySummaries(state, alertsWithNames(state)).map((t) => [t.id, t]));
   const recentSince = now - 48 * 3_600_000;
+  const allVoices = voices(state);
   const points: AtlasPoint[] = territoryActivity(state, now).map((t) => {
     const [x, y] = projectLonLat(t.longitude, t.latitude);
     const summary = summaries.get(t.id);
@@ -24,7 +25,7 @@ export function atlasData(state: ProductState, now = Date.now()) {
       health: summary?.health ?? "stable",
       quais: summary?.quais ?? 0,
       voices: t.voices,
-      recent: state.terrainInteractions.filter((i) => i.territoryId === t.id && i.intent !== "non_classifie" && new Date(i.receivedAt).getTime() >= recentSince).length,
+      recent: allVoices.filter((v) => v.territoryId === t.id && new Date(v.at).getTime() >= recentSince).length,
       openSituations: t.openSituations,
       critical: t.critical,
       settled: t.settled,

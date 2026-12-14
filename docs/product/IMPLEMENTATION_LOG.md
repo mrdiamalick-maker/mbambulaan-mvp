@@ -536,3 +536,12 @@ Nouvelle plateforme sous `/espace`, dans la Charte Mbàmbulaan (Poppins/Inter au
 - Cause 1 : l'intégration Neon de Vercel a créé `POSTGRES_URL` / `POSTGRES_URL_NON_POOLING`, pas `DATABASE_URL` → le site restait en mode démonstration. `src/server/database-url.ts` accepte les trois noms (connexion directe en priorité), utilisé par tous les dépôts, `platform-mode` et `next.config`.
 - Cause 2 : l'amorçage du compte administrateur n'était pas branché dans le chemin base de données de `findStoredByEmail`. Corrigé.
 - Vérifié sur un vrai PostgreSQL local : connexion de l'administrateur d'amorçage, capture, mise en relation, situation jusqu'au résultat, création et connexion d'un compte institution ; état persistant en base (`mbambulaan_tenant_state`, `mbambulaan_accounts`).
+
+## 2026-12-14 (soir) — Repositionnement : programme de développement, le signal d'abord
+
+- Note de positionnement (Docs) : priorités de l'État en décembre 2026 et réponse de Mbàmbulaan.
+- Accueil : programme de développement de la filière ; tous les canaux à égalité (appel, relais, poste de quai, message) ; nouvelles sections « priorités nationales » et « ce que chacun y gagne » ; récit d'accueil centré sur un signal d'infrastructure, plus sur une mise en relation.
+- « Mises en relation » devient « Besoins et capacités » : un moyen d'action du Hub parmi d'autres.
+- Espace État : nouvel écran **Priorités nationales** (sécurité en mer, infrastructures, transformation, marché, moyens de production, littoral), bandeau sur la vue nationale ; carte « Par où arrivent les signaux ».
+- Indicateurs : les remontées comptent tous les canaux (`voices()` dans `plateforme-analytics.ts`), sans double compte des signaux tirés d'un message.
+- Démo : environ 58 % des remontées arrivent par appel, relais ou poste de quai ; messages accentués, quantités réalistes.

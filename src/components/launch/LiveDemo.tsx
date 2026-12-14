@@ -22,10 +22,10 @@ interface Result {
 }
 
 const EXAMPLES = [
-  "J'ai besoin de glace demain à Kayar",
-  "J'ai 3 tonnes de glace disponibles à Mbour",
+  "Une pirogue partie depuis 3 jours, pas de nouvelles à Saint-Louis",
   "La chambre froide de Hann est en panne",
-  "Je cherche un camion pour Saint-Louis ce soir"
+  "L'érosion a détruit une partie du quai à Rufisque",
+  "J'ai besoin de glace demain à Kayar"
 ];
 
 const INTENTS: Record<Intent, { label: string; bg: string; fg: string }> = {
@@ -45,12 +45,12 @@ function nextStep(result: Result) {
   const n = result.counterpartCount;
   if (intent === "besoin") {
     return n > 0
-      ? { icon: "match", text: `${n} offre${n > 1 ? "s" : ""} sur ce sujet déjà dans le réseau de démonstration. Mbàmbulaan propose la mise en relation.` }
+      ? { icon: "match", text: `${n} offre${n > 1 ? "s" : ""} sur ce sujet déjà dans le réseau de démonstration. le Hub peut mobiliser cette capacité.` }
       : { icon: "search", text: "Mbàmbulaan cherche une offre compatible dans le réseau et prévient l'acteur dès qu'elle apparaît." };
   }
   if (intent === "capacite") {
     return n > 0
-      ? { icon: "match", text: `${n} besoin${n > 1 ? "s" : ""} sur ce sujet déjà dans le réseau de démonstration. Mbàmbulaan propose la mise en relation.` }
+      ? { icon: "match", text: `${n} besoin${n > 1 ? "s" : ""} sur ce sujet déjà dans le réseau de démonstration. le Hub peut mobiliser cette capacité.` }
       : { icon: "search", text: "L'offre est enregistrée : elle sera proposée au prochain besoin compatible." };
   }
   if (intent === "signal") return { icon: "review", text: "Signalement transmis à un coordinateur, qui le vérifie avant toute décision." };
@@ -103,7 +103,7 @@ export function LiveDemo() {
           }}
           style={{ display: "flex", flexDirection: "column", gap: 10 }}
         >
-          <label htmlFor="essai-message" className={s.demoLabel}>Votre message, comme sur WhatsApp</label>
+          <label htmlFor="essai-message" className={s.demoLabel}>Un signal de quai, comme il arrive au Hub (message, appel retranscrit, poste de quai)</label>
           <div className={s.demoInputRow}>
             <input
               id="essai-message"
@@ -111,7 +111,7 @@ export function LiveDemo() {
               value={message}
               maxLength={280}
               onChange={(event) => setMessage(event.target.value)}
-              placeholder="Ex. : j'ai besoin de glace demain à Kayar"
+              placeholder="Ex. : la chambre froide de Hann est en panne"
               autoComplete="off"
             />
             <button type="submit" className={s.sendBtn} aria-label="Envoyer le message" disabled={loading || !message.trim()}>

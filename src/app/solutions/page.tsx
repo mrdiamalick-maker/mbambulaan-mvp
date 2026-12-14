@@ -11,10 +11,10 @@ import type { PublicRequestIntent } from "@/domain/public/request";
 // réels — mêmes icônes que channelMeta (status-tokens.ts) et le bloc
 // omnicanal de Contact, pour rester cohérent d'une page à l'autre.
 const inputChannels = [
-  { label: "WhatsApp", icon: MessageCircle },
-  { label: "Web", icon: Globe },
   { label: "Téléphone", icon: PhoneCall },
-  { label: "Terrain", icon: Footprints }
+  { label: "Relais terrain", icon: Footprints },
+  { label: "Message", icon: MessageCircle },
+  { label: "Web", icon: Globe }
 ];
 
 export const metadata: Metadata = {
@@ -115,7 +115,7 @@ export default async function SolutionsPage({ searchParams }: { searchParams: Pr
               </div>
             </div>
 
-            <p className="mt-6 text-xs leading-5 text-[var(--pub-stone-700)]">La demande est qualifiée avant toute mise en relation — les coordonnées de tiers ne sont jamais exposées comme un annuaire, et aucune suite n’est promise d’avance.</p>
+            <p className="mt-6 text-xs leading-5 text-[var(--pub-stone-700)]">La demande est qualifiée avant toute suite donnée — les coordonnées de tiers ne sont jamais exposées comme un annuaire, et aucune suite n’est promise d’avance.</p>
           </div>
         </div>
       </section>
