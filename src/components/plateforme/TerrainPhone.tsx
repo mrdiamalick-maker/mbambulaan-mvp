@@ -1,0 +1,190 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowUp, Check, Loader2 } from "lucide-react";
+import s from "./pf.module.css";
+import t from "./terrain.module.css";
+
+interface Snapshot {
+  conversation: { onboardingStage: string; messages: Array<{ id: string; direction: "inbound" | "outbound"; body: string; occurredAt: string }> } | null;
+  actor: { name: string; role: string } | null;
+  interactions: Array<{ id: string; rawContent: string; intent: string; summary?: string; subject?: string; needsHumanReview: boolean }>;
+  needs: Array<{ id: string; category: string; subject?: string; status: string }>;
+  capacities: Array<{ id: string; category: string; subject?: string; status: string }>;
+  matches: Array<{ id: string; status: string; reasons: string[] }>;
+  coordinations: Array<{ id: string; status: string }>;
+}
+
+export const PROFILES = [
+  { address: "221770001001", label: "Awa", detail: "Mareyeuse à Mbour", hint: ["Awa", "2", "Mbour", "J'ai besoin de glace demain à Mbour"] },
+  { address: "221770001002", label: "Modou", detail: "Fournisseur de glace à Mbour", hint: ["Modou", "4", "Mbour", "J'ai 3 tonnes de glace disponibles à Mbour"] },
+  { address: "221770001003", label: "Moussa", detail: "Capitaine à Kayar", hint: ["Moussa", "1", "Kayar", "Je cherche un acheteur pour 400 kg de thiof à Kayar"] }
+];
+
+const INTENT: Record<string, string> = { besoin: "Besoin", capacite: "Offre", signal: "Signalement", observation: "Observation", non_classifie: "À préciser" };
+
+function suggestions(stage: string | undefined, hint: string[]) {
+  if (!stage || stage === "non_demarre") return ["Bonjour"];
+  if (stage === "prenom_demande") return [hint[0]];
+  if (stage === "role_demande") return [hint[1]];
+  if (stage === "site_demande") return [hint[2]];
+  return [hint[3], "Oui", "Non"];
+}
+
+export function TerrainPhone() {
+  const [profile, setProfile] = useState(PROFILES[0]);
+  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
+  const [text, setText] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  const load = useCallback(async (address: string) => {
+    try {
+      const response = await fetch(`/api/plateforme/terrain?address=${address}`, { cache: "no-store" });
+      if (response.ok) setSnapshot(await response.json());
+    } catch {
+      // affichage conservé
+    }
+  }, []);
+
+  useEffect(() => {
+    setSnapshot(null);
+    load(profile.address);
+    const timer = window.setInterval(() => load(profile.address), 4000);
+    return () => window.clearInterval(timer);
+  }, [profile, load]);
+
+  useEffect(() => {
+    bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight, behavior: "smooth" });
+  }, [snapshot?.conversation?.messages.length]);
+
+  async function send(message: string) {
+    const value = message.trim();
+    if (!value || sending) return;
+    setSending(true);
+    setError(null);
+    setText("");
+    try {
+      const response = await fetch("/api/plateforme/terrain", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ address: profile.address, message: value })
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error ?? "Envoi impossible.");
+      setSnapshot(payload);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Envoi impossible.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  const messages = snapshot?.conversation?.messages ?? [];
+  const stage = snapshot?.conversation?.onboardingStage;
+  const chips = suggestions(stage, profile.hint);
+
+  return (
+    <div className={t.terrainGrid}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        <div className={t.profiles} role="tablist" aria-label="Téléphone de démonstration">
+          {PROFILES.map((p) => (
+            <button key={p.address} type="button" role="tab" aria-selected={p.address === profile.address} className={`${t.profile} ${p.address === profile.address ? t.profileOn : ""}`} onClick={() => setProfile(p)}>
+              <span className={t.profileName}>{p.label}</span>
+              <span className={t.profileDetail}>{p.detail}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className={t.phone}>
+          <div className={t.phoneHead}>
+            <span className={t.phoneAvatar}>M</span>
+            <span style={{ display: "flex", flexDirection: "column" }}>
+              <span style={{ fontWeight: 600, fontSize: 16 }}>Mbàmbulaan</span>
+              <span style={{ fontSize: 12.5, color: "#9FD6F2", fontFamily: "var(--font-ui)" }}>WhatsApp · +{profile.address}</span>
+            </span>
+          </div>
+          <div className={t.phoneBody} ref={bodyRef} aria-live="polite">
+            {messages.length === 0 && <div className={t.phoneEmpty}>Écrivez « Bonjour » pour commencer, comme un acteur qui découvre Mbàmbulaan.</div>}
+            {messages.map((m) => (
+              <div key={m.id} className={m.direction === "inbound" ? t.out : t.in}>{m.body}</div>
+            ))}
+            {sending && <div className={t.in} aria-label="Mbàmbulaan écrit">…</div>}
+          </div>
+          <div className={t.chipRow}>
+            {chips.map((c) => (
+              <button key={c} type="button" className={t.chip} onClick={() => send(c)} disabled={sending}>{c}</button>
+            ))}
+          </div>
+          <form
+            className={t.inputRow}
+            onSubmit={(e) => {
+              e.preventDefault();
+              send(text);
+            }}
+          >
+            <label htmlFor="terrain-msg" className={t.srOnly}>Votre message</label>
+            <input id="terrain-msg" className={t.input} value={text} onChange={(e) => setText(e.target.value)} placeholder="Écrire un message" autoComplete="off" maxLength={1000} />
+            <button type="submit" className={t.send} aria-label="Envoyer" disabled={sending || !text.trim()}>
+              {sending ? <Loader2 size={20} className="animate-spin" /> : <ArrowUp size={20} strokeWidth={2.4} />}
+            </button>
+          </form>
+        </div>
+        {error && <p className={s.note} style={{ color: "#C0362C" }}>{error}</p>}
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <section className={s.card}>
+          <h2 className={s.cardTitle}>Ce que Mbàmbulaan a compris</h2>
+          <p className={s.cardSub}>Chaque message passe par le même moteur que la vraie ligne WhatsApp. Seul l&apos;envoi réel vers WhatsApp est désactivé dans cette démonstration.</p>
+          {snapshot?.actor && (
+            <div className={s.item} style={{ paddingTop: 0 }}>
+              <Check size={18} color="#1A7346" style={{ flex: "none", marginTop: 2 }} />
+              <div className={s.itemBody}>
+                <span className={s.itemTitle}>Acteur inscrit : {snapshot.actor.name}</span>
+                <span className={s.itemMeta}>Identifié par son numéro, sans application à installer.</span>
+              </div>
+            </div>
+          )}
+          {(snapshot?.interactions ?? []).filter((i) => i.intent !== "non_classifie").length === 0 ? (
+            <div className={s.empty}>Rien pour l&apos;instant. Terminez l&apos;inscription, puis écrivez un besoin ou une offre.</div>
+          ) : (
+            <div className={s.list}>
+              {[...(snapshot?.interactions ?? [])].filter((i) => i.intent !== "non_classifie").reverse().slice(0, 5).map((i) => (
+                <div key={i.id} className={s.item}>
+                  <div className={s.itemBody}>
+                    <span className={s.itemTitle}>{i.summary ? i.summary.charAt(0).toUpperCase() + i.summary.slice(1) : i.rawContent}</span>
+                    <span className={s.itemMeta}>« {i.rawContent} »</span>
+                  </div>
+                  <span className={`${s.pill} ${i.intent === "besoin" ? s.pNeutral : i.intent === "capacite" ? s.pStable : i.intent === "signal" ? s.pCritique : s.pGrey}`}>{INTENT[i.intent] ?? i.intent}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+        <section className={`${s.card} ${s.cardNight}`}>
+          <h2 className={s.cardTitle}>Et ensuite ?</h2>
+          <div className={s.list}>
+            <Step done={Boolean(snapshot?.needs.length || snapshot?.capacities.length)} text={`Besoin ou offre enregistré${snapshot && snapshot.needs.length + snapshot.capacities.length > 0 ? ` (${snapshot.needs.length + snapshot.capacities.length})` : ""}`} />
+            <Step done={Boolean(snapshot?.matches.length)} text="Correspondance trouvée par le Hub" />
+            <Step done={Boolean(snapshot?.coordinations.length)} text="Proposition de mise en relation envoyée" />
+            <Step done={Boolean(snapshot?.coordinations.some((c) => c.status === "connectee"))} text="Les deux acteurs ont dit oui : contacts échangés" />
+          </div>
+          <p className={`${s.cardSub} ${s.cardSubDark}`}>Le parcours complet : un besoin ici (Awa), une offre (Modou), puis « Chercher des correspondances » et « Mettre en relation » dans le Hub. Chacun répond « Oui » sur son téléphone.</p>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function Step({ done, text }: { done: boolean; text: string }) {
+  return (
+    <div className={`${s.item} ${s.itemDark}`} style={{ padding: "10px 0", alignItems: "center" }}>
+      <span style={{ width: 22, height: 22, borderRadius: 99, border: `2px solid ${done ? "#5CCB8F" : "#1E4670"}`, background: done ? "#5CCB8F" : "transparent", display: "grid", placeItems: "center", flex: "none" }}>
+        {done && <Check size={14} color="#042442" strokeWidth={3} />}
+      </span>
+      <span className={s.itemTitle} style={{ color: done ? "#FFFFFF" : "#AEB9C5", fontWeight: done ? 600 : 400 }}>{text}</span>
+    </div>
+  );
+}

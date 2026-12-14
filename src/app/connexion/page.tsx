@@ -1,13 +1,28 @@
 "use client";
 
-// Écran de connexion — Public V2, iso-design depuis Mbambulaan_Public_V2.html
-// (Claude Design, 09 Espace privé). Remplace la composition split-screen
-// V1 par l'écran centré sombre du HTML V2 — logique d'authentification
-// réellement inchangée (submit() ci-dessous reste identique : POST
-// /api/auth/login puis redirection vers next ?? /app).
+// Connexion à la plateforme Mbàmbulaan (Terrain · Hub · État), dans la
+// Charte Mbàmbulaan. Logique d'authentification inchangée : POST
+// /api/auth/login puis redirection vers next ?? /espace (chaque rôle
+// arrive dans son espace).
+//
+// En mode démonstration uniquement (DEMO_MODE, les mêmes comptes que ceux
+// que crée ensureDemoAccount), trois accès directs permettent de dérouler
+// le parcours devant un partenaire sans taper d'identifiant.
 import { FormEvent, Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { ArrowLeft, ArrowRight, Landmark, Loader2, Radar, Smartphone } from "lucide-react";
+import s from "./connexion.module.css";
+import { inter, poppins } from "@/components/launch/fonts";
+
+const DEMO = process.env.DEMO_MODE === "true";
+const DEMO_PASSWORD = "demo-mbambulaan-2026";
+
+const DEMO_ACCESS = [
+  { email: "ministere@mbambulaan.sn", space: "Mbàmbulaan État", who: "Compte Ministère", icon: Landmark },
+  { email: "administrateur@mbambulaan.sn", space: "Mbàmbulaan Hub", who: "Administration · accès aux trois espaces", icon: Radar },
+  { email: "capitaine@mbambulaan.sn", space: "Mbàmbulaan Terrain", who: "Compte capitaine", icon: Smartphone }
+];
 
 export default function LoginPage() {
   return (
@@ -23,51 +38,83 @@ function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useState<string | null>(null);
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    setPending(true);
+  const login = async (id: string, secret: string, key: string) => {
+    setPending(key);
     setError("");
     try {
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({ email: id, password: secret })
       });
       const payload = await response.json();
       if (!response.ok) {
         setError(payload.error ?? "Une erreur est survenue.");
         return;
       }
-      router.push(searchParams.get("next") ?? "/app");
+      router.push(searchParams.get("next") ?? "/espace");
+    } catch {
+      setError("Connexion impossible pour le moment. Réessayez.");
     } finally {
-      setPending(false);
+      setPending(null);
     }
   };
 
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    login(email, password, "form");
+  };
+
   return (
-    <main style={{ fontFamily: "var(--font-instrument-sans), system-ui, sans-serif" }}>
-      <div style={{ background: "#0B1A2A", color: "#F7F3E9", minHeight: "100vh", display: "flex", alignItems: "center" }}>
-        <div style={{ width: "100%", maxWidth: 440, margin: "0 auto", padding: "56px 24px", display: "flex", flexDirection: "column", gap: 22 }}>
-          <Link href="/" style={{ alignSelf: "flex-start", fontSize: 13.5, fontWeight: 600, color: "rgba(247,243,233,.7)", textDecoration: "none" }}>← Retour au site public</Link>
-          <h1 style={{ margin: 0, fontFamily: "var(--font-newsreader), serif", fontWeight: 400, fontSize: 44, lineHeight: 1.05 }}>Espace privé</h1>
-          <p style={{ margin: 0, fontSize: 16, lineHeight: 1.55, color: "rgba(247,243,233,.78)" }}>Réservé aux partenaires, organisations et institutions disposant d’un accès.</p>
-          <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-            <label style={{ display: "flex", flexDirection: "column", gap: 8, fontWeight: 600, fontSize: 14.5 }}>
-              Identifiant
-              <input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} style={{ minHeight: 50, padding: "0 14px", border: "1px solid rgba(247,243,233,.3)", borderRadius: 2, background: "transparent", color: "#F7F3E9", font: "400 16px var(--font-instrument-sans), sans-serif" }} />
-            </label>
-            <label style={{ display: "flex", flexDirection: "column", gap: 8, fontWeight: 600, fontSize: 14.5 }}>
-              Mot de passe
-              <input required type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} style={{ minHeight: 50, padding: "0 14px", border: "1px solid rgba(247,243,233,.3)", borderRadius: 2, background: "transparent", color: "#F7F3E9", font: "400 16px var(--font-instrument-sans), sans-serif" }} />
-            </label>
-            {error ? <p role="alert" style={{ margin: 0, fontSize: 14.5, fontWeight: 600, color: "#E8927A" }}>{error}</p> : null}
-            <button disabled={pending} style={{ minHeight: 52, background: "#F7F3E9", color: "#0B1A2A", border: 0, borderRadius: 2, font: "600 15.5px var(--font-instrument-sans), sans-serif", cursor: pending ? "default" : "pointer", opacity: pending ? .7 : 1 }}>
-              {pending ? "Connexion…" : "Se connecter"}
-            </button>
-          </form>
-          <p style={{ margin: 0, fontSize: 14.5, color: "rgba(247,243,233,.7)" }}>Pas d’accès ? <Link href="/contact?profil=organisation" style={{ color: "#E8A07F", fontWeight: 600 }}>Nous contacter</Link></p>
+    <main className={`${s.page} ${poppins.variable} ${inter.variable}`}>
+      <div className={s.wrap}>
+        <Link href="/" className={s.back}><ArrowLeft size={16} /> Retour au site</Link>
+        <div className={s.grid}>
+          <section className={s.intro}>
+            <span className={s.brand}>Mbàmbulaan</span>
+            <h1 className={s.title}>Accéder à la plateforme</h1>
+            <p className={s.lead}>Terrain, Hub et État : une même plateforme, du message envoyé sur le quai jusqu&apos;à la décision.</p>
+            {DEMO && (
+              <div className={s.demo}>
+                <span className={s.over}>Accès de démonstration</span>
+                {DEMO_ACCESS.map((access) => {
+                  const Icon = access.icon;
+                  return (
+                    <button key={access.email} type="button" className={s.demoBtn} onClick={() => login(access.email, DEMO_PASSWORD, access.email)} disabled={pending !== null}>
+                      <span className={s.demoIcon}><Icon size={20} /></span>
+                      <span className={s.demoText}>
+                        <span className={s.demoSpace}>{access.space}</span>
+                        <span className={s.demoWho}>{access.who}</span>
+                      </span>
+                      {pending === access.email ? <Loader2 size={18} className="animate-spin" /> : <ArrowRight size={18} />}
+                    </button>
+                  );
+                })}
+                <p className={s.demoNote}>Données de démonstration, non officielles.</p>
+              </div>
+            )}
+          </section>
+
+          <section className={s.card}>
+            <h2 className={s.cardTitle}>Se connecter avec un identifiant</h2>
+            <form onSubmit={submit} className={s.form}>
+              <label className={s.label}>
+                Adresse e-mail
+                <input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className={s.input} />
+              </label>
+              <label className={s.label}>
+                Mot de passe
+                <input required type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} className={s.input} />
+              </label>
+              {error ? <p role="alert" className={s.error}>{error}</p> : null}
+              <button disabled={pending !== null} className={s.submit}>
+                {pending === "form" ? "Connexion…" : "Se connecter"}
+              </button>
+            </form>
+            <p className={s.help}>Pas encore d&apos;accès ? <Link href="/contact?profil=organisation" className={s.link}>Nous contacter</Link></p>
+          </section>
         </div>
       </div>
     </main>

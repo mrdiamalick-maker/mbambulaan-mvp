@@ -401,6 +401,17 @@ export function applySendChannelMessage(state: ProductState, command: Extract<Co
   return withAudit(next, conversation.actorId ?? "contact-non-identifie", "conversation", conversation.id, "send_channel_message", "Message envoyé sur le canal.");
 }
 
+export function applyReceiveCoordinationReply(state: ProductState, command: Extract<Command, { type: "receive_coordination_reply" }>): ProductState {
+  const { channel, channelAddress, rawContent, receivedAt } = command;
+  const conversation = findConversation(state, channel, channelAddress);
+  if (!conversation?.actorId) {
+    throw new Error("Réponse de coordination sans conversation inscrite.");
+  }
+  const updated = appendMessage(conversation, "inbound", rawContent, receivedAt);
+  const next = upsertConversation(state, updated);
+  return withAudit(next, conversation.actorId, "conversation", conversation.id, "receive_coordination_reply", "Réponse à une proposition de mise en relation.");
+}
+
 function updateInteraction(state: ProductState, updated: TerrainInteraction): ProductState {
   return { ...state, terrainInteractions: state.terrainInteractions.map((item) => (item.id === updated.id ? updated : item)) };
 }

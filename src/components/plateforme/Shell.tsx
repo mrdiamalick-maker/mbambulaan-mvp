@@ -1,0 +1,125 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import {
+  ArrowLeftRight,
+  ClipboardList,
+  Gauge,
+  Landmark,
+  Lightbulb,
+  ListChecks,
+  MapPinned,
+  MessageCircle,
+  Network,
+  Radio,
+  Route,
+  Snowflake,
+  Waypoints
+} from "lucide-react";
+import s from "./pf.module.css";
+import { inter, poppins } from "@/components/launch/fonts";
+import { LogoutButton } from "./LogoutButton";
+import { roleLabels } from "@/domain/plateforme";
+import type { Space, SpaceContext } from "@/server/plateforme-access";
+
+const SPACE_NAMES: Record<Space, string> = { terrain: "Terrain", hub: "Hub", etat: "État" };
+
+interface NavItem {
+  key: string;
+  label: string;
+  href: string;
+  icon: ReactNode;
+}
+
+const ICON = { size: 18, strokeWidth: 1.9 } as const;
+
+export const NAV: Record<Space, NavItem[]> = {
+  etat: [
+    { key: "vue", label: "Vue nationale", href: "/espace/etat", icon: <Landmark {...ICON} /> },
+    { key: "territoires", label: "Quais et territoires", href: "/espace/etat/territoires", icon: <MapPinned {...ICON} /> },
+    { key: "infrastructures", label: "Infrastructures", href: "/espace/etat/infrastructures", icon: <Snowflake {...ICON} /> },
+    { key: "opportunites", label: "Besoins et opportunités", href: "/espace/etat/opportunites", icon: <Lightbulb {...ICON} /> },
+    { key: "programmes", label: "Programmes", href: "/espace/etat/programmes", icon: <ClipboardList {...ICON} /> },
+    { key: "decisions", label: "Décisions et alertes", href: "/espace/etat/decisions", icon: <ListChecks {...ICON} /> },
+    { key: "chaine", label: "Du signal au résultat", href: "/espace/etat/chaine", icon: <Route {...ICON} /> }
+  ],
+  hub: [
+    { key: "tour", label: "Tour de contrôle", href: "/espace/hub", icon: <Gauge {...ICON} /> },
+    { key: "relations", label: "Mises en relation", href: "/espace/hub/relations", icon: <ArrowLeftRight {...ICON} /> },
+    { key: "situations", label: "Situations", href: "/espace/hub/situations", icon: <Waypoints {...ICON} /> },
+    { key: "reseau", label: "Réseau et relais", href: "/espace/hub/reseau", icon: <Network {...ICON} /> }
+  ],
+  terrain: [
+    { key: "whatsapp", label: "WhatsApp", href: "/espace/terrain", icon: <MessageCircle {...ICON} /> },
+    { key: "quai", label: "Poste de quai", href: "/espace/terrain/quai", icon: <Radio {...ICON} /> }
+  ]
+};
+
+export function Shell({
+  space,
+  active,
+  ctx,
+  counts,
+  children
+}: {
+  space: Space;
+  active: string;
+  ctx: SpaceContext;
+  counts?: Record<string, number>;
+  children: ReactNode;
+}) {
+  const initials = ctx.actorName
+    .split(" ")
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+  return (
+    <div className={`${s.root} ${poppins.variable} ${inter.variable}`}>
+      <div className={s.layout}>
+        <aside className={s.sidebar}>
+          <Link href="/" className={s.brand}>
+            <span className={s.brandName}>Mbàmbulaan</span>
+            <span className={s.brandSpace}>{SPACE_NAMES[space]}</span>
+          </Link>
+
+          {ctx.spaces.length > 1 && (
+            <nav className={s.switcher} aria-label="Changer d'espace">
+              {ctx.spaces.map((item) => (
+                <Link key={item} href={`/espace/${item}`} className={`${s.switch} ${item === space ? s.switchOn : ""}`} aria-current={item === space ? "page" : undefined}>
+                  {SPACE_NAMES[item]}
+                </Link>
+              ))}
+            </nav>
+          )}
+
+          <nav className={s.navList} aria-label={`Navigation ${SPACE_NAMES[space]}`}>
+            {NAV[space].map((item) => (
+              <Link key={item.key} href={item.href} className={`${s.navItem} ${item.key === active ? s.navOn : ""}`} aria-current={item.key === active ? "page" : undefined}>
+                {item.icon}
+                {item.label}
+                {counts?.[item.key] ? <span className={s.navCount}>{counts[item.key]}</span> : null}
+              </Link>
+            ))}
+          </nav>
+
+          <div className={s.sideFoot}>
+            <div className={s.demoBox}>
+              <strong>Démonstration</strong>
+              Données de démonstration : structure réelle, valeurs non officielles. Chaque chiffre est calculé, aucun n&apos;est saisi à la main.
+            </div>
+            <div className={s.user}>
+              <span className={s.avatar} aria-hidden="true">{initials}</span>
+              <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+                <span className={s.userName}>{ctx.actorName}</span>
+                <span className={s.userRole}>{roleLabels[ctx.session.role] ?? ctx.session.role}</span>
+              </span>
+            </div>
+            <LogoutButton className={s.logout} />
+          </div>
+        </aside>
+        <main className={s.content}>{children}</main>
+      </div>
+    </div>
+  );
+}
+

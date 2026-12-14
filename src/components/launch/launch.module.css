@@ -37,7 +37,7 @@
 }
 
 .page h1, .page h2, .page h3 { font-family: var(--display); }
-.page h3 { letter-spacing: -0.01em; }
+.page h3 { letter-spacing: 0; }
 
 .page *:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; border-radius: 6px; }
 
@@ -52,7 +52,7 @@
   border-bottom: 1px solid rgba(30, 70, 112, 0.6);
 }
 .navInner { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 72px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 700; font-size: 21px; letter-spacing: -0.01em; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 700; font-size: 21px; letter-spacing: 0; }
 .navLinks { display: flex; align-items: center; gap: 28px; }
 .navLink { color: var(--ink-muted-dark); text-decoration: none; font-size: 15px; font-weight: 500; transition: color .15s; }
 .navLink:hover { color: #fff; }
@@ -112,7 +112,7 @@
   animation: ping 1.8s ease-out infinite;
 }
 @keyframes ping { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.8); opacity: 0; } }
-.h1 { margin: 0; font-size: clamp(40px, 6vw, 68px); line-height: 1.04; font-weight: 700; letter-spacing: -0.025em; }
+.h1 { margin: 0; font-size: clamp(40px, 6vw, 68px); line-height: 1.04; font-weight: 700; letter-spacing: 0; }
 .h1Accent { color: var(--sky-text-dark); display: block; }
 .lead { margin: 0; font-size: clamp(17px, 1.6vw, 20px); line-height: 1.6; color: var(--ink-muted-dark); max-width: 580px; font-weight: 400; }
 .ctaRow { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -180,7 +180,7 @@
 .headText { display: flex; flex-direction: column; gap: 14px; max-width: 720px; }
 .over { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: var(--sky-text); text-transform: uppercase; }
 .overDark { color: var(--sky-soft); }
-.h2 { margin: 0; font-size: clamp(30px, 3.8vw, 46px); line-height: 1.1; font-weight: 700; color: var(--blue); letter-spacing: -0.02em; }
+.h2 { margin: 0; font-size: clamp(30px, 3.8vw, 46px); line-height: 1.1; font-weight: 700; color: var(--blue); letter-spacing: 0; }
 .h2Dark { color: #fff; }
 .sub { margin: 0; max-width: 420px; font-size: 16.5px; line-height: 1.6; color: var(--ink-muted); }
 .subDark { color: var(--ink-muted-dark); }

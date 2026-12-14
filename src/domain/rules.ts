@@ -27,7 +27,8 @@ import { applyActorNetworkCommand } from "./actor-network";
 import { applyInitiativeLifecycleCommand } from "./initiative-lifecycle";
 import { applyActorRelationshipCommand } from "./actor-relationship";
 import { applyProgrammeMobilizationCommand } from "./programme-mobilization";
-import { applyCorrectTerrainInterpretation, applyReceiveChannelMessage, applySendChannelMessage, applyTerrainInterpretation } from "./channel-interaction";
+import { applyCorrectTerrainInterpretation, applyReceiveChannelMessage, applySendChannelMessage,
+  applyReceiveCoordinationReply, applyTerrainInterpretation } from "./channel-interaction";
 import {
   applyInitiateTerrainCoordination,
   applyPromoteTerrainInteraction,
@@ -131,6 +132,7 @@ const transitions: Record<
     | "update_programme_organization_engagement_status"
     | "receive_channel_message"
     | "send_channel_message"
+    | "receive_coordination_reply"
     | "apply_terrain_interpretation"
     | "correct_terrain_interpretation"
     | "promote_terrain_interaction"
@@ -1017,6 +1019,9 @@ export function applyCommand(state: ProductState, command: Command): ProductStat
   if (command.type === "send_channel_message") {
     return applySendChannelMessage(state, command);
   }
+  if (command.type === "receive_coordination_reply") {
+    return applyReceiveCoordinationReply(state, command);
+  }
   if (command.type === "apply_terrain_interpretation") {
     return applyTerrainInterpretation(state, command);
   }
@@ -1305,6 +1310,7 @@ export type WorkflowAction = Exclude<
   | "update_programme_organization_engagement_status"
   | "receive_channel_message"
   | "send_channel_message"
+  | "receive_coordination_reply"
   | "apply_terrain_interpretation"
   | "correct_terrain_interpretation"
   | "promote_terrain_interaction"

@@ -19,7 +19,7 @@ import { inter, poppins } from "./fonts";
 import { HeroChat } from "./HeroChat";
 import { LiveDemo } from "./LiveDemo";
 import { Reveal } from "./Reveal";
-import { Check, LogoMark } from "./icons";
+import { Check } from "./icons";
 
 const BAND = ["Pêche artisanale", "Mareyage", "Transformation", "Glace et froid", "Carburant", "Transport", "Économie bleue"];
 
@@ -40,7 +40,6 @@ export function LaunchPage() {
       <header className={s.nav}>
         <div className={`${s.wrap} ${s.navInner}`}>
           <Link href="/" className={s.brand} aria-label="Mbàmbulaan, accueil">
-            <LogoMark />
             Mbàmbulaan
           </Link>
           <nav className={s.navLinks} aria-label="Navigation principale">
@@ -228,8 +227,8 @@ export function LaunchPage() {
                     <div className={s.bubbleIn} style={{ fontFamily: "var(--ui)", fontSize: 13, animation: "none" }}>Merci. Offre enregistrée, je vous préviens dès qu&apos;un besoin correspond.</div>
                   </div>
                   <div className={s.productBody}>
-                    <span className={s.over}>Terrain</span>
-                    <h3 className={s.h3}>Le quai, sur WhatsApp</h3>
+                    <span className={s.over}>Mbàmbulaan Terrain</span>
+                    <h3 className={s.h3}>Le quai, sur WhatsApp et aux postes de quai</h3>
                     <p className={s.p}>Capitaines, mareyeurs, transformatrices et prestataires signalent un besoin ou une offre en quelques mots. Rien à installer, rien à apprendre.</p>
                   </div>
                 </article>
@@ -242,8 +241,8 @@ export function LaunchPage() {
                     <div className={s.miniRow}><span className={s.miniTime}>04:30</span><span><b>Besoin</b> · carburant</span><span className={s.tag} style={{ background: "#FFF3DC", color: "#985A00" }}>Vigilance</span></div>
                   </div>
                   <div className={s.productBody}>
-                    <span className={s.over}>Coordination</span>
-                    <h3 className={s.h3}>La salle des opérations</h3>
+                    <span className={s.over}>Mbàmbulaan Hub</span>
+                    <h3 className={s.h3}>La tour de contrôle opérationnelle</h3>
                     <p className={s.p}>Les coordinateurs voient arriver les signaux, suivent chaque mise en relation et interviennent quand ça bloque.</p>
                   </div>
                 </article>
@@ -262,9 +261,9 @@ export function LaunchPage() {
                     </div>
                   </div>
                   <div className={s.productBody}>
-                    <span className={s.over}>Pilotage</span>
-                    <h3 className={s.h3}>La filière, enfin lisible</h3>
-                    <p className={s.p}>Institutions et partenaires suivent, par territoire, ce qui remonte du terrain et ce qui a été résolu.</p>
+                    <span className={s.over}>Mbàmbulaan État</span>
+                    <h3 className={s.h3}>La vision nationale et l&apos;aide à la décision</h3>
+                    <p className={s.p}>Quais, infrastructures, besoins, opportunités et programmes : l&apos;État voit, anticipe et décide sur des données qui remontent du terrain.</p>
                   </div>
                 </article>
               </div>
@@ -367,7 +366,7 @@ export function LaunchPage() {
         <div className={s.wrap}>
           <div className={s.footerTop}>
             <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 360 }}>
-              <Link href="/" className={s.brand}><LogoMark /> Mbàmbulaan</Link>
+              <Link href="/" className={s.brand}>Mbàmbulaan</Link>
               <span>Connecter les acteurs. Organiser la filière. Créer de nouvelles opportunités.</span>
             </div>
             <div className={s.footerCols}>

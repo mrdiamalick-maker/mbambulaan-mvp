@@ -1,0 +1,34 @@
+/* Connexion — Charte Mbàmbulaan : écran d'ouverture bleu nuit, carte
+   blanche, bouton principal bleu. */
+.page { min-height: 100vh; background: #042442; color: #fff; font-family: var(--font-launch-display), "Segoe UI", Arial, sans-serif; display: flex; align-items: center; -webkit-font-smoothing: antialiased; }
+.wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding: 48px 24px; display: flex; flex-direction: column; gap: 32px; }
+.back { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; color: #AEB9C5; text-decoration: none; font-size: 14px; font-weight: 500; min-height: 44px; }
+.back:hover { color: #fff; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 48px; align-items: center; }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
+.intro { display: flex; flex-direction: column; gap: 18px; }
+.brand { font-weight: 700; font-size: 22px; }
+.title { font-family: var(--font-launch-display), "Segoe UI", Arial, sans-serif; margin: 0; font-size: clamp(32px, 4vw, 44px); line-height: 1.12; font-weight: 700; letter-spacing: 0; }
+.lead { margin: 0; font-size: 17px; line-height: 27px; color: #AEB9C5; max-width: 480px; }
+.over { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #9FD6F2; }
+.demo { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; max-width: 480px; }
+.demoBtn { display: flex; align-items: center; gap: 14px; background: #0A2F55; border: 1px solid #1E4670; border-radius: 16px; padding: 14px 16px; color: #fff; text-align: left; cursor: pointer; min-height: 64px; font: inherit; }
+.demoBtn:hover { border-color: #009BD1; background: #0D3560; }
+.demoBtn:disabled { opacity: .7; cursor: default; }
+.demoIcon { width: 40px; height: 40px; border-radius: 10px; background: #009BD1; color: #042442; display: grid; place-items: center; flex: none; }
+.demoText { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.demoSpace { font-weight: 700; font-size: 15.5px; }
+.demoWho { font: 400 13px/18px var(--font-launch-ui), "Segoe UI", Arial, sans-serif; color: #AEB9C5; }
+.demoNote { margin: 0; font: 400 12.5px var(--font-launch-ui), Arial, sans-serif; color: #AEB9C5; }
+.card { background: #fff; color: #042442; border-radius: 30px; padding: 32px; display: flex; flex-direction: column; gap: 20px; }
+.cardTitle { font-family: var(--font-launch-display), "Segoe UI", Arial, sans-serif; margin: 0; font-size: 20px; line-height: 28px; font-weight: 700; color: #004C93; }
+.form { display: flex; flex-direction: column; gap: 18px; }
+.label { display: flex; flex-direction: column; gap: 8px; font-weight: 600; font-size: 14px; }
+.input { min-height: 48px; padding: 0 14px; border: 1px solid #DCE3EA; border-radius: 8px; font: 400 16px var(--font-launch-ui), Arial, sans-serif; color: #042442; background: #fff; }
+.input:focus { outline: 2px solid #009BD1; outline-offset: 1px; }
+.error { margin: 0; font-size: 14px; font-weight: 600; color: #C0362C; }
+.submit { min-height: 50px; border: 0; border-radius: 8px; background: #004C93; color: #fff; font: 600 15.5px inherit; font-family: inherit; cursor: pointer; }
+.submit:hover { background: #003D78; }
+.submit:disabled { opacity: .7; cursor: default; }
+.help { margin: 0; font: 400 14px var(--font-launch-ui), Arial, sans-serif; color: #69727D; }
+.link { color: #004C93; font-weight: 600; }

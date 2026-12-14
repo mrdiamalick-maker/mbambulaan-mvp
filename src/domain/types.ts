@@ -2639,6 +2639,13 @@ export type Command =
       mediaRef?: MediaReference;
     }
   | { type: "send_channel_message"; channel: InteractionChannel; channelAddress: string; body: string; sentAt: string }
+  // receive_coordination_reply (plateforme, déc. 2026) — réponse « oui » /
+  // « non » d'un acteur à une proposition de mise en relation. Ajoute le
+  // message entrant à la conversation SANS créer de TerrainInteraction :
+  // ce n'est pas un nouveau signal du terrain, c'est la réponse à une
+  // question déjà posée. La réponse elle-même est enregistrée par
+  // record_terrain_coordination_response.
+  | { type: "receive_coordination_reply"; channel: InteractionChannel; channelAddress: string; rawContent: string; receivedAt: string }
   // apply_terrain_interpretation (Sprint T02) — même discipline que
   // receive_channel_message : SANS actorId, webhook uniquement (le
   // pipeline IA tourne côté pont de canal, pas dans une session humaine).

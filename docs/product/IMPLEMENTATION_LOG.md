@@ -496,3 +496,18 @@ Déploiement Vercel connecté au dépôt GitHub pour obtenir un lien partageable
 - Aucun chiffre inventé : la seule série chiffrée (30/30/26/15/13) est étiquetée « Jeu de démonstration ».
 - `src/app/layout.tsx` : Newsreader et Instrument Sans passent de next/font/google à next/font/local (fragilité de build signalée le même jour). Plus aucun appel Google Fonts au build.
 - Vérifié : typecheck, lint des nouveaux fichiers, build de production, 670 tests verts, rendu desktop 1440 et mobile 390 (aucun débordement horizontal, aucune erreur console).
+
+## 2026-12-14 — Plateforme Mbàmbulaan : Terrain · Hub · État (branche `produit/lancement-startup`)
+
+Nouvelle plateforme sous `/espace`, dans la Charte Mbàmbulaan (Poppins/Inter auto-hébergées, bleu nuit/bleu/ciel, radius 16px, statuts réservés aux états). La connexion mène désormais à `/espace`, qui oriente chaque rôle vers son espace (`homeSpaceFor`). Les anciennes routes (`/app/*`, `/etat` V3) restent en place, non supprimées (tests de routage V3 inchangés) mais ne sont plus le point d'entrée.
+
+- **Mbàmbulaan État** (`/espace/etat/*`) : vue nationale (chaîne du signal au résultat, atlas schématique du littoral, territoires sous attention, alertes), fiches territoire, registre des infrastructures (capacité perdue, âge de l'information), besoins et pistes économiques (5 pistes de la note d'octobre 2026, toujours « à instruire », aucun partenaire revendiqué), programmes (budget, financements, indicateurs), file des décisions et alertes, trace complète d'une situation.
+- **Mbàmbulaan Hub** (`/espace/hub/*`) : tour de contrôle en direct (flux entrant, compteurs, mises en relation, situations à qualifier, alertes), mises en relation avec actions (chercher des correspondances, mettre en relation, écarter), situations par étape, réseau et relais.
+- **Mbàmbulaan Terrain** (`/espace/terrain/*`) : téléphone WhatsApp de démonstration branché sur le VRAI pipeline (`processInboundWhatsappMessage`, envoi Meta désactivé), trois profils (Awa, Modou, Moussa) ; poste de quai (déclaration structurée envoyée par le numéro du poste, inscription automatique au premier envoi).
+- Calculs : `src/domain/plateforme.ts` et `src/domain/plateforme-live.ts` (fonctions pures, testées dans `tests/plateforme.test.ts`). Les messages d'inscription (« Bonjour » d'un numéro non inscrit) ne comptent pas comme signaux.
+- Mise en relation de démonstration (`src/server/plateforme-coordination.ts`) : envoi des messages de coordination SIMULÉ (ajout à la conversation + notification « envoyée »), réponse « oui »/« non » de l'acteur enregistrée comme sa réponse. Nouvelle commande `receive_coordination_reply` : ajoute le message entrant sans créer de TerrainInteraction.
+- APIs : `/api/plateforme/hub` (GET/POST, rôles Hub), `/api/plateforme/terrain` (GET/POST, rôles Terrain, simulation réservée au mode démonstration).
+- Connexion refaite dans la charte, avec trois accès de démonstration (affichés seulement si `DEMO_MODE=true`).
+- Page d'accueil : logo provisoire retiré (la charte : nom en Poppins 700 tant qu'aucun logo n'est fourni), espacement des lettres à 0, produits renommés Terrain / Hub / État.
+- Vérifié : 681 tests verts, build de production, parcours complet en navigateur sur le build de production (inscription Awa → besoin → inscription Modou → offre → correspondance → mise en relation → « Oui » des deux → contacts échangés → déclaration poste de quai → flux du Hub → compteur de l'État), affichage mobile sans débordement.
+- Limite connue : en mode mémoire (pas de base de données), l'état vit dans l'instance serveur ; sur Vercel, des instances différentes peuvent ne pas partager les mêmes messages de démonstration.
