@@ -4,6 +4,7 @@ import postgres from "postgres";
 import { createDemoState } from "@/data/demo-state";
 import { applyDemoProgramOpportunities } from "@/data/demo-program-opportunities";
 import { applyDemoTerrainScenarios } from "@/data/demo-terrain-scenarios";
+import { applyDemoHistory, shiftDemoDates } from "@/data/demo-history";
 import { createBetaState } from "@/data/beta-state";
 import { isBeta } from "@/server/platform-mode";
 import type { MbambulaanEvent } from "@/domain/events";
@@ -33,7 +34,9 @@ function demoScenariosAllowed() {
 function seedTenantState(): ProductState {
   if (isBeta()) return createBetaState();
   const base = applyDemoProgramOpportunities(createDemoState(), "act-coordinateur");
-  return demoScenariosAllowed() ? applyDemoTerrainScenarios(base) : base;
+  // Démonstration riche : dates recalées sur aujourd'hui, scénarios du jour,
+  // puis douze semaines d'activité rejouées dans le pipeline.
+  return demoScenariosAllowed() ? applyDemoHistory(applyDemoTerrainScenarios(shiftDemoDates(base))) : base;
 }
 
 declare global {

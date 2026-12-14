@@ -2,7 +2,10 @@ import Link from "next/link";
 import { ArrowRight, Snowflake, TriangleAlert } from "lucide-react";
 import { Shell } from "@/components/plateforme/Shell";
 import { Bar, Card, HealthPill, PageHead, Pill, Stat, pf } from "@/components/plateforme/ui";
-import { CoastMap, MapLegend } from "@/components/plateforme/CoastMap";
+import { AtlasPro } from "@/components/plateforme/AtlasPro";
+import { Spark } from "@/components/plateforme/EtatCharts";
+import { atlasData } from "@/domain/plateforme-atlas";
+import { kpis } from "@/domain/plateforme-analytics";
 import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
 import {
@@ -34,6 +37,8 @@ export default async function EtatVueNationale() {
   const programmes = programmeViews(state);
   const economy = economyOverview(state);
   const promise = promiseProof(state);
+  const atlas = atlasData(state);
+  const indicators = kpis(state);
 
   const critical = territories.filter((t) => t.health === "critique").length;
   const vigilance = territories.filter((t) => t.health === "vigilance").length;
@@ -102,20 +107,29 @@ export default async function EtatVueNationale() {
           </div>
         </Card>
 
-        <div className={pf.split}>
-          <div className={pf.mapBox}>
-            <div style={{ padding: "18px 22px 6px", color: "#fff", display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-              <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                <span className={`${pf.over} ${pf.overDark}`}>Atlas du littoral</span>
-                <span style={{ fontWeight: 700, fontSize: 18 }}>{territories.length} territoires, {territories.reduce((s, t) => s + t.quais, 0)} quais</span>
-              </div>
-              <Link href="/espace/etat/territoires" className={`${pf.link} ${pf.linkDark}`}>Tous les territoires <ArrowRight size={16} /></Link>
+        <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12, flexWrap: "wrap" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <span className={pf.over}>Atlas du littoral</span>
+              <h2 style={{ margin: 0, fontSize: 22, lineHeight: "30px", color: "#004C93" }}>{territories.length} territoires, {territories.reduce((s, t) => s + t.quais, 0)} quais, en temps réel</h2>
             </div>
-            <CoastMap territories={territories} height={560} />
-            <div className={pf.mapLegend}><MapLegend /></div>
+            <Link href="/espace/etat/atlas" className={pf.link}>Ouvrir l&apos;Atlas en grand <ArrowRight size={16} /></Link>
           </div>
+          <AtlasPro points={atlas.points} totals={atlas.totals} />
+        </section>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <div className={`${pf.grid} ${pf.g4}`}>
+          {indicators.map((k) => (
+            <Link key={k.key} href="/espace/etat/tableaux" className={pf.card} style={{ gap: 6, textDecoration: "none", color: "inherit" }}>
+              <span className={pf.statLabel} style={{ color: "#69727D" }}>{k.label} · 12 sem.</span>
+              <span className={pf.statValue}>{k.value}{k.delta !== undefined ? <span style={{ fontSize: 13, fontWeight: 600, marginLeft: 8, color: k.delta >= 0 ? "#1A7346" : "#69727D" }}>{k.delta >= 0 ? "▲" : "▼"} {Math.abs(k.delta)} %</span> : null}</span>
+              <Spark values={k.trend} />
+              <span className={pf.statDetail}>{k.detail}</span>
+            </Link>
+          ))}
+        </div>
+
+        <div className={`${pf.grid} ${pf.g2}`}>
             <Card title="Territoires sous attention" sub="Classés par état, puis par situations ouvertes.">
               <div className={pf.list}>
                 {attention.map((t) => (
@@ -146,7 +160,6 @@ export default async function EtatVueNationale() {
                 ))}
               </div>
             </Card>
-          </div>
         </div>
 
         <div className={`${pf.grid} ${pf.g3}`}>

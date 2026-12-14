@@ -165,8 +165,15 @@ export function id(prefix: string) {
   return `${prefix}-${crypto.randomUUID().slice(0, 10)}`;
 }
 
+// Horloge du domaine. Remplaçable uniquement pour REJOUER des scénarios de
+// démonstration à leur date (src/data/demo-terrain-scenarios.ts) ; jamais
+// utilisé par le produit en fonctionnement normal.
+declare global {
+  var mbambulaanReplayClock: (() => string) | undefined;
+}
+
 export function timestamp() {
-  return new Date().toISOString();
+  return globalThis.mbambulaanReplayClock?.() ?? new Date().toISOString();
 }
 
 export function history(actorId: string, label: string, detail: string): HistoryEntry {

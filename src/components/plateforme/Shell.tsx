@@ -17,7 +17,9 @@ import {
   Radio,
   Route,
   Snowflake,
-  Waypoints
+  Waypoints,
+  Map as MapIcon,
+  ChartColumn
 } from "lucide-react";
 import s from "./pf.module.css";
 import { inter, poppins } from "@/components/launch/fonts";
@@ -40,6 +42,8 @@ const ICON = { size: 18, strokeWidth: 1.9 } as const;
 export const NAV: Record<Space, NavItem[]> = {
   etat: [
     { key: "vue", label: "Vue nationale", href: "/espace/etat", icon: <Landmark {...ICON} /> },
+    { key: "atlas", label: "Atlas du littoral", href: "/espace/etat/atlas", icon: <MapIcon {...ICON} /> },
+    { key: "tableaux", label: "Tableaux de bord", href: "/espace/etat/tableaux", icon: <ChartColumn {...ICON} /> },
     { key: "territoires", label: "Quais et territoires", href: "/espace/etat/territoires", icon: <MapPinned {...ICON} /> },
     { key: "infrastructures", label: "Infrastructures", href: "/espace/etat/infrastructures", icon: <Snowflake {...ICON} /> },
     { key: "opportunites", label: "Besoins et opportunités", href: "/espace/etat/opportunites", icon: <Lightbulb {...ICON} /> },
