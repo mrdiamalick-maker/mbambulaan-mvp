@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Shell } from "@/components/plateforme/Shell";
 import { PageHead, PriorityPill, pf } from "@/components/plateforme/ui";
 import { getState } from "@/server/repository";
@@ -44,7 +45,7 @@ export default async function SituationsPage() {
                       <span className={pf.small}>{territoryName(state, s.territoryId)}</span>
                       <PriorityPill priority={s.priority} />
                     </div>
-                    <span className={pf.itemTitle}>{s.title}</span>
+                    <Link href={`/espace/hub/situations/${s.id}`} className={pf.rowLink}>{s.title}</Link>
                     <span className={pf.small}>{s.nextStep}</span>
                   </article>
                 ))}

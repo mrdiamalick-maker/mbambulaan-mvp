@@ -148,3 +148,28 @@ test("les scénarios terrain passent par le vrai pipeline et couvrent chaque qua
   // Rejouer les scénarios ne les duplique pas.
   assert.equal(applyDemoTerrainScenarios(state).terrainInteractions.length, state.terrainInteractions.length);
 });
+
+test("la bêta démarre vide : référentiel seul, aucun contenu de démonstration", async () => {
+  const { createBetaState } = await import("../src/data/beta-state");
+  const state = createBetaState();
+  assert.equal(state.territories.length, 18);
+  assert.ok(state.sites.length > 0);
+  for (const key of ["signals", "situations", "decisions", "initiatives", "infrastructures", "terrainInteractions", "organizations", "landings"] as const) {
+    assert.equal((state[key] as unknown[]).length, 0, key);
+  }
+  assert.deepEqual(state.actors.map((a) => a.role), ["administrateur"]);
+  assert.ok(state.territories.every((t) => t.activity === "stable"));
+  const { territorySummaries: summaries, promiseProof: proof } = await import("../src/domain/plateforme");
+  assert.ok(summaries(state).every((t) => t.health === "stable"));
+  assert.equal(proof(state).developper[0].value, "0 / 5");
+});
+
+test("register_actor inscrit une personne réelle, jamais deux fois", () => {
+  let state = createDemoState();
+  state = applyCommand(state, { type: "register_actor", actorId: "act-admin", newActorId: "act-test-1", name: "Fatou Ndiaye", role: "institution", territoryIds: ["joal", "inconnu"] });
+  const actor = state.actors.find((a) => a.id === "act-test-1");
+  assert.equal(actor?.name, "Fatou Ndiaye");
+  assert.deepEqual(actor?.territoryIds, ["joal"]);
+  assert.throws(() => applyCommand(state, { type: "register_actor", actorId: "act-admin", newActorId: "act-test-1", name: "X", role: "institution", territoryIds: [] }));
+  assert.throws(() => applyCommand(state, { type: "register_actor", actorId: "act-admin", newActorId: "act-test-2", name: "  ", role: "institution", territoryIds: [] }));
+});

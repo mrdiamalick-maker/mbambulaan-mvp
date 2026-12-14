@@ -2,7 +2,9 @@ import { Shell } from "@/components/plateforme/Shell";
 import { Bar, Card, PageHead, Pill, Stat, pf } from "@/components/plateforme/ui";
 import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
+import Link from "next/link";
 import { decisionQueue, formatFcfa, initiativeStatusLabels, programmeViews } from "@/domain/plateforme";
+import { isBeta } from "@/server/platform-mode";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +25,7 @@ export default async function ProgrammesPage() {
         <PageHead
           over="Suivi des programmes"
           title="Des situations du terrain aux programmes financés"
-          lead="Chaque programme garde le lien avec les situations qui l'ont fait naître, son budget, ses financements et ses indicateurs. Les montants sont ceux du jeu de démonstration."
+          lead={`Chaque programme garde le lien avec les situations qui l'ont fait naître, son budget, ses financements et ses indicateurs. ${isBeta() ? "Les montants sont ceux saisis lors de l'instruction." : "Les montants sont ceux du jeu de démonstration."}`}
         />
 
         <div className={`${pf.grid} ${pf.g4}`}>
@@ -33,6 +35,12 @@ export default async function ProgrammesPage() {
           <Stat label="En instruction ou à mobiliser" value={formatFcfa(instruction + toMobilize)} detail={`${formatFcfa(instruction)} en instruction`} />
         </div>
 
+        {programmes.length === 0 && (
+          <div className={pf.empty}>
+            Aucun programme pour l&apos;instant. Les programmes naîtront des projets du portefeuille, une fois instruits avec l&apos;État.{" "}
+            <Link href="/espace/etat/portefeuille" className={pf.link}>Voir les projets à financer</Link>
+          </div>
+        )}
         <div className={`${pf.grid} ${pf.g2}`}>
           {programmes.map((p) => {
             const funded = p.funding.confirmed + p.funding.instruction + p.funding.toMobilize;

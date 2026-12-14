@@ -3,6 +3,7 @@ import { PageHead, pf } from "@/components/plateforme/ui";
 import { PosteQuai } from "@/components/plateforme/PosteQuai";
 import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
+import { isBeta } from "@/server/platform-mode";
 
 export const dynamic = "force-dynamic";
 
@@ -17,9 +18,8 @@ export default async function PosteQuaiPage() {
           over="Mbàmbulaan Terrain · Poste de quai"
           title="Ce que le relais voit sur le quai, transmis en un geste"
           lead="Une panne, un besoin, une offre, un débarquement, une pirogue en retard : le relais déclare, le Hub reçoit, l'État voit."
-          aside={<span className={pf.demoTag}>Démonstration</span>}
         />
-        <PosteQuai territories={territories} />
+        <PosteQuai territories={territories} beta={isBeta()} />
       </div>
     </Shell>
   );

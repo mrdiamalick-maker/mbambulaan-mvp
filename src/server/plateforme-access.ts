@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import type { Role } from "@/domain/types";
 import { currentSession, type Session } from "@/server/session";
 import { getState } from "@/server/repository";
+import { isBeta } from "@/server/platform-mode";
 
 export type Space = "terrain" | "hub" | "etat";
 
@@ -58,5 +59,6 @@ export async function sessionForSpace(space: Space): Promise<Session> {
 // Simulation de canaux (WhatsApp, poste de quai) : uniquement en mode
 // démonstration, comme les comptes de démonstration eux-mêmes.
 export function demoChannelsAllowed() {
+  if (isBeta()) return false;
   return process.env.NODE_ENV !== "production" || process.env.DEMO_MODE === "true";
 }

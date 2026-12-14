@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import s from "./pf.module.css";
 import type { Health } from "@/domain/plateforme";
 import type { Priority } from "@/domain/types";
+import { isBeta } from "@/server/platform-mode";
 
 export { s as pf };
 
@@ -13,7 +14,7 @@ export function PageHead({ over, title, lead, aside }: { over: string; title: st
         <h1 className={s.title}>{title}</h1>
         {lead && <p className={s.lead}>{lead}</p>}
       </div>
-      {aside ?? <span className={s.demoTag}>Données de démonstration</span>}
+      {aside ?? <span className={s.demoTag}>{isBeta() ? "Version bêta · pilote" : "Données de démonstration"}</span>}
     </header>
   );
 }

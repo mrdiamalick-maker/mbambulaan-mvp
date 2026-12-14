@@ -15,7 +15,7 @@ import { ArrowLeft, ArrowRight, Landmark, Loader2, Radar, Smartphone } from "luc
 import s from "./connexion.module.css";
 import { inter, poppins } from "@/components/launch/fonts";
 
-const DEMO = process.env.DEMO_MODE === "true";
+const DEMO = process.env.DEMO_MODE === "true" && process.env.MBAMBULAAN_PLATFORM_MODE !== "beta";
 const DEMO_PASSWORD = "demo-mbambulaan-2026";
 
 const DEMO_ACCESS = [

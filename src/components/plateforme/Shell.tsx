@@ -3,6 +3,10 @@ import type { ReactNode } from "react";
 import {
   ArrowLeftRight,
   ClipboardList,
+  ClipboardPen,
+  HandCoins,
+  BookOpen,
+  UsersRound,
   Gauge,
   Landmark,
   Lightbulb,
@@ -20,6 +24,7 @@ import { inter, poppins } from "@/components/launch/fonts";
 import { LogoutButton } from "./LogoutButton";
 import { roleLabels } from "@/domain/plateforme";
 import type { Space, SpaceContext } from "@/server/plateforme-access";
+import { isBeta } from "@/server/platform-mode";
 
 const SPACE_NAMES: Record<Space, string> = { terrain: "Terrain", hub: "Hub", etat: "État" };
 
@@ -38,18 +43,21 @@ export const NAV: Record<Space, NavItem[]> = {
     { key: "territoires", label: "Quais et territoires", href: "/espace/etat/territoires", icon: <MapPinned {...ICON} /> },
     { key: "infrastructures", label: "Infrastructures", href: "/espace/etat/infrastructures", icon: <Snowflake {...ICON} /> },
     { key: "opportunites", label: "Besoins et opportunités", href: "/espace/etat/opportunites", icon: <Lightbulb {...ICON} /> },
+    { key: "portefeuille", label: "Projets à financer", href: "/espace/etat/portefeuille", icon: <HandCoins {...ICON} /> },
     { key: "programmes", label: "Programmes", href: "/espace/etat/programmes", icon: <ClipboardList {...ICON} /> },
     { key: "decisions", label: "Décisions et alertes", href: "/espace/etat/decisions", icon: <ListChecks {...ICON} /> },
     { key: "chaine", label: "Du signal au résultat", href: "/espace/etat/chaine", icon: <Route {...ICON} /> }
   ],
   hub: [
     { key: "tour", label: "Tour de contrôle", href: "/espace/hub", icon: <Gauge {...ICON} /> },
+    { key: "capter", label: "Capter un signal", href: "/espace/hub/capter", icon: <ClipboardPen {...ICON} /> },
     { key: "relations", label: "Mises en relation", href: "/espace/hub/relations", icon: <ArrowLeftRight {...ICON} /> },
     { key: "situations", label: "Situations", href: "/espace/hub/situations", icon: <Waypoints {...ICON} /> },
-    { key: "reseau", label: "Réseau et relais", href: "/espace/hub/reseau", icon: <Network {...ICON} /> }
+    { key: "reseau", label: "Réseau et relais", href: "/espace/hub/reseau", icon: <Network {...ICON} /> },
+    { key: "equipe", label: "Équipe et accès", href: "/espace/hub/equipe", icon: <UsersRound {...ICON} /> }
   ],
   terrain: [
-    { key: "whatsapp", label: "WhatsApp", href: "/espace/terrain", icon: <MessageCircle {...ICON} /> },
+    { key: "whatsapp", label: "Pour les acteurs", href: "/espace/terrain", icon: <MessageCircle {...ICON} /> },
     { key: "quai", label: "Poste de quai", href: "/espace/terrain/quai", icon: <Radio {...ICON} /> }
   ]
 };
@@ -76,7 +84,7 @@ export function Shell({
   return (
     <div className={`${s.root} ${poppins.variable} ${inter.variable}`}>
       <div className={s.layout}>
-        <aside className={s.sidebar}>
+        <aside className={`${s.sidebar} ${s.noPrint}`}>
           <Link href="/" className={s.brand}>
             <span className={s.brandName}>Mbàmbulaan</span>
             <span className={s.brandSpace}>{SPACE_NAMES[space]}</span>
@@ -93,20 +101,27 @@ export function Shell({
           )}
 
           <nav className={s.navList} aria-label={`Navigation ${SPACE_NAMES[space]}`}>
-            {NAV[space].map((item) => (
+            {NAV[space].filter((item) => item.key !== "equipe" || ctx.session.role === "administrateur").map((item) => (
               <Link key={item.key} href={item.href} className={`${s.navItem} ${item.key === active ? s.navOn : ""}`} aria-current={item.key === active ? "page" : undefined}>
                 {item.icon}
-                {item.label}
+                {item.key === "whatsapp" && !isBeta() ? "WhatsApp" : item.label}
                 {counts?.[item.key] ? <span className={s.navCount}>{counts[item.key]}</span> : null}
               </Link>
             ))}
           </nav>
 
           <div className={s.sideFoot}>
-            <div className={s.demoBox}>
-              <strong>Démonstration</strong>
-              Données de démonstration : structure réelle, valeurs non officielles. Chaque chiffre est calculé, aucun n&apos;est saisi à la main.
-            </div>
+            {isBeta() ? (
+              <div className={s.demoBox}>
+                <strong>Version bêta</strong>
+                Pilote en cours : les données sont celles captées sur le terrain et saisies par l&apos;équipe Mbàmbulaan. Chaque chiffre est calculé.
+              </div>
+            ) : (
+              <div className={s.demoBox}>
+                <strong>Démonstration</strong>
+                Données de démonstration : structure réelle, valeurs non officielles. Chaque chiffre est calculé, aucun n&apos;est saisi à la main.
+              </div>
+            )}
             <div className={s.user}>
               <span className={s.avatar} aria-hidden="true">{initials}</span>
               <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
@@ -114,6 +129,7 @@ export function Shell({
                 <span className={s.userRole}>{roleLabels[ctx.session.role] ?? ctx.session.role}</span>
               </span>
             </div>
+            <Link href="/espace/guide" className={s.navItem} style={{ padding: "8px 12px" }}><BookOpen {...ICON} /> Guide d&apos;utilisation</Link>
             <LogoutButton className={s.logout} />
           </div>
         </aside>

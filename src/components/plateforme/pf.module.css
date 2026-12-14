@@ -196,3 +196,11 @@
 .tab { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); text-decoration: none; font: 500 13.5px var(--font-ui); min-height: 20px; }
 .tabOn { background: var(--blue); color: #fff; border-color: var(--blue); }
 .stack > span { display: block; height: 100%; }
+
+/* Impression : seule la page compte, sans la navigation. */
+@media print {
+  .sidebar, .noPrint { display: none !important; }
+  .root { background: #fff; }
+  .card { box-shadow: none; border: 1px solid var(--line); break-inside: avoid; }
+  .page { padding: 0; max-width: none; }
+}

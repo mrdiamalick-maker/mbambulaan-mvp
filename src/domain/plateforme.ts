@@ -214,7 +214,7 @@ export function territorySummaries(state: ProductState, alerts = computeSignalCr
         region: territory.region,
         latitude: territory.latitude,
         longitude: territory.longitude,
-        health: territory.activity as Health,
+        health: worst(territory.activity as Health, derivedHealth(situations, infra)),
         quais: state.sites.filter((s) => s.territoryId === territory.id && s.type === "quai").length,
         sites: state.sites.filter((s) => s.territoryId === territory.id).length,
         infrastructures: {
@@ -238,6 +238,19 @@ export function territorySummaries(state: ProductState, alerts = computeSignalCr
       };
     })
     .sort((a, b) => healthRank(a.health) - healthRank(b.health) || b.openSituations - a.openSituations);
+}
+
+// État d'un territoire recalculé à partir des données réellement
+// enregistrées : une situation critique ou un équipement à l'arrêt le rend
+// critique ; une situation haute ou un équipement fragile, en vigilance.
+function derivedHealth(openSituations: Situation[], infra: Infrastructure[]): Health {
+  if (openSituations.some((s) => s.priority === "critique") || infra.some((i) => i.status === "indisponible")) return "critique";
+  if (openSituations.some((s) => s.priority === "haute") || infra.some((i) => i.status === "fragile")) return "vigilance";
+  return "stable";
+}
+
+function worst(a: Health, b: Health): Health {
+  return healthRank(a) <= healthRank(b) ? a : b;
 }
 
 function healthRank(health: Health) {
@@ -391,9 +404,12 @@ export interface OpportunityTrack {
   title: string;
   today: string;
   tomorrow: string;
-  evidence: Array<{ label: string; value: number }>;
+  // structural : élément de contexte (ex. nombre de quais cartographiés),
+  // pas une preuve venue du terrain.
+  evidence: Array<{ label: string; value: number; structural?: boolean }>;
   territories: string[];
   strength: number;
+  examples: string[];
 }
 
 export function opportunityTracks(state: ProductState): OpportunityTrack[] {
@@ -420,6 +436,15 @@ export function opportunityTracks(state: ProductState): OpportunityTrack[] {
   const waQuai = about("débarquement", "assainissement", "houle et érosion côtière", "pollution");
   const waSea = about("sécurité en mer", "moteur", "carburant");
   const waSkills = about("moteur", "filets");
+  const quote = (list: typeof voices) =>
+    [...list].sort((a, b) => b.receivedAt.localeCompare(a.receivedAt)).map((i) => `« ${i.rawContent} » — ${territoryName(state, interactionTerritory(i))}`);
+  const EXAMPLES_BY_TRACK: Record<string, string[]> = {
+    froid: [...quote(waCold), ...infraSignals.map((s) => `${s.title} — ${territoryName(state, s.territoryId)}`)],
+    coproduits: quote(waSmoke),
+    quais: [...quote(waQuai), ...complianceSignals.map((s) => `${s.title} — ${territoryName(state, s.territoryId)}`)],
+    mer: [...quote(waSea), ...safetySignals.map((s) => `${s.title} — ${territoryName(state, s.territoryId)}`)],
+    formation: quote(waSkills)
+  };
 
   const tracks: OpportunityTrack[] = [
     {
@@ -433,7 +458,8 @@ export function opportunityTracks(state: ProductState): OpportunityTrack[] {
         { label: "Messages WhatsApp sur la glace et le froid", value: waCold.length },
         { label: "Signaux d'infrastructure", value: infraSignals.length }
       ],
-      territories: terr([...coldImpaired.map((i) => i.territoryId), ...coldRequests.map((r) => r.territoryId), ...coldWhatsapp.map((n) => n.territoryId), ...waCold.map(interactionTerritory)]),
+      examples: [],
+      territories: terr([...coldImpaired.map((i) => i.territoryId), ...coldRequests.map((r) => r.territoryId), ...coldWhatsapp.map((n) => n.territoryId), ...waCold.map(interactionTerritory), ...infraSignals.map((s) => s.territoryId)]),
       strength: 0
     },
     {
@@ -444,9 +470,10 @@ export function opportunityTracks(state: ProductState): OpportunityTrack[] {
       evidence: [
         { label: "Demandes de transformation", value: transformRequests.length },
         { label: "Messages sur le bois de fumage et les fumoirs", value: waSmoke.length },
-        { label: "Transformatrices et transformateurs dans le réseau", value: transformers.length },
-        { label: "Tonnes de poisson en lots tracés", value: Math.round(lotsKg / 1000) }
+        { label: "Transformatrices et transformateurs dans le réseau", value: transformers.length, structural: true },
+        { label: "Tonnes de poisson en lots tracés", value: Math.round(lotsKg / 1000), structural: true }
       ],
+      examples: [],
       territories: terr([...waSmoke.map(interactionTerritory), ...transformRequests.map((r) => r.territoryId)]),
       strength: 0
     },
@@ -456,11 +483,12 @@ export function opportunityTracks(state: ProductState): OpportunityTrack[] {
       today: "Des quais peu équipés : pesée, transport et accueil fragiles.",
       tomorrow: "Des quais organisés, équipés et suivis, avec des services partagés.",
       evidence: [
-        { label: "Quais cartographiés", value: state.sites.filter((s) => s.type === "quai").length },
+        { label: "Quais cartographiés", value: state.sites.filter((s) => s.type === "quai").length, structural: true },
         { label: "Équipements de quai fragiles ou à l'arrêt", value: quaisImpaired.length },
         { label: "Signaux de conformité ou de qualité", value: complianceSignals.length },
         { label: "Messages sur le débarquement, l'érosion et l'assainissement", value: waQuai.length }
       ],
+      examples: [],
       territories: terr([...waQuai.map(interactionTerritory), ...quaisImpaired.map((i) => i.territoryId)]),
       strength: 0
     },
@@ -472,8 +500,9 @@ export function opportunityTracks(state: ProductState): OpportunityTrack[] {
       evidence: [
         { label: "Signaux de sécurité", value: safetySignals.length },
         { label: "Messages sur la sécurité, les moteurs et le carburant", value: waSea.length },
-        { label: "Sorties en mer ou retours annoncés", value: atSea.length }
+        { label: "Sorties en mer ou retours annoncés", value: atSea.length, structural: true }
       ],
+      examples: [],
       territories: terr([...waSea.map(interactionTerritory), ...safetySignals.map((s) => s.territoryId)]),
       strength: 0
     },
@@ -486,12 +515,17 @@ export function opportunityTracks(state: ProductState): OpportunityTrack[] {
         { label: "Demandes d'équipement, de maintenance ou de formation", value: trainingRequests.length },
         { label: "Messages sur les moteurs et les filets", value: waSkills.length }
       ],
+      examples: [],
       territories: terr([...waSkills.map(interactionTerritory), ...trainingRequests.map((r) => r.territoryId)]),
       strength: 0
     }
   ];
   return tracks
-    .map((track) => ({ ...track, strength: track.evidence.reduce((sum, e) => sum + e.value, 0) }));
+    .map((track) => ({
+      ...track,
+      strength: track.evidence.filter((e) => !e.structural).reduce((sum, e) => sum + e.value, 0),
+      examples: (EXAMPLES_BY_TRACK[track.id] ?? []).slice(0, 3)
+    }));
 }
 
 // ---------------------------------------------------------------------------
@@ -725,7 +759,7 @@ export function promiseProof(state: ProductState) {
   const channels = new Set<string>([...state.signals.map((s) => s.channel), ...(voices.length ? ["whatsapp"] : [])]);
   const done = state.terrainCoordinations.filter((c) => c.status === "terminee" || c.status === "connectee").length;
   const satisfied = state.terrainNeeds.filter((n) => n.status === "satisfaite").length;
-  const tracks = opportunityTracks(state).filter((t) => t.evidence.some((e) => e.value > 0)).length;
+  const tracks = opportunityTracks(state).filter((t) => t.evidence.some((e) => !e.structural && e.value > 0)).length;
   return {
     voir: [
       { label: "Territoires où le terrain s'exprime", value: `${covered.size} / ${state.territories.length}` },
@@ -743,4 +777,34 @@ export function promiseProof(state: ProductState) {
       { label: "Lots de poisson tracés", value: `${state.lots.filter((l) => (l.traceabilityCompleteness ?? 0) >= 80).length}` }
     ]
   };
+}
+
+// ---------------------------------------------------------------------------
+// Portefeuille de projets finançables : chaque piste, avec son niveau de
+// maturité et les partenaires qu'il serait pertinent d'approcher. Aucun
+// contact ni engagement n'est revendiqué : ce sont des cibles.
+// ---------------------------------------------------------------------------
+
+export const PARTNERS_TO_APPROACH: Record<string, string[]> = {
+  froid: ["JICA", "Union européenne", "AFD"],
+  coproduits: ["GIZ", "ONUDI", "BAD"],
+  quais: ["JICA", "Banque mondiale", "BAD"],
+  mer: ["Union européenne", "FAO", "Banque mondiale"],
+  formation: ["GIZ", "Enabel", "AFD"]
+};
+
+export type Maturity = "a_documenter" | "etaye" | "pret";
+
+export const maturityLabels: Record<Maturity, string> = {
+  a_documenter: "À documenter",
+  etaye: "Étayé par le terrain",
+  pret: "Prêt à instruire avec l'État"
+};
+
+export function projectPortfolio(state: ProductState) {
+  return opportunityTracks(state).map((track) => {
+    const field = track.evidence.filter((e) => !e.structural).reduce((sum, e) => sum + e.value, 0);
+    const maturity: Maturity = field >= 6 && track.territories.length >= 3 ? "pret" : field >= 2 ? "etaye" : "a_documenter";
+    return { ...track, field, maturity, partners: PARTNERS_TO_APPROACH[track.id] ?? [] };
+  });
 }

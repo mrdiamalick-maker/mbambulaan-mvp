@@ -152,9 +152,9 @@ export default async function EtatVueNationale() {
         <div className={`${pf.grid} ${pf.g3}`}>
           <Card title="Infrastructures" sub={`${infra.total} équipements suivis`} action={<Link href="/espace/etat/infrastructures" className={pf.link}>Détail <ArrowRight size={16} /></Link>}>
             <div className={pf.stack} role="img" aria-label={`${infra.operationnelle} opérationnelles, ${infra.fragile} fragiles, ${infra.indisponible} indisponibles`}>
-              <span style={{ width: `${(infra.operationnelle / infra.total) * 100}%`, background: "#1A7346" }} />
-              <span style={{ width: `${(infra.fragile / infra.total) * 100}%`, background: "#985A00" }} />
-              <span style={{ width: `${(infra.indisponible / infra.total) * 100}%`, background: "#C0362C" }} />
+              <span style={{ width: `${(infra.operationnelle / Math.max(1, infra.total)) * 100}%`, background: "#1A7346" }} />
+              <span style={{ width: `${(infra.fragile / Math.max(1, infra.total)) * 100}%`, background: "#985A00" }} />
+              <span style={{ width: `${(infra.indisponible / Math.max(1, infra.total)) * 100}%`, background: "#C0362C" }} />
             </div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <Pill tone="stable">{infra.operationnelle} opérationnels</Pill>

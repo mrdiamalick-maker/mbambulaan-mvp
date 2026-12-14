@@ -4,6 +4,8 @@ import postgres from "postgres";
 import { createDemoState } from "@/data/demo-state";
 import { applyDemoProgramOpportunities } from "@/data/demo-program-opportunities";
 import { applyDemoTerrainScenarios } from "@/data/demo-terrain-scenarios";
+import { createBetaState } from "@/data/beta-state";
+import { isBeta } from "@/server/platform-mode";
 import type { MbambulaanEvent } from "@/domain/events";
 import type { Command, ProductState } from "@/domain/types";
 import { applyCommand } from "@/domain/rules";
@@ -28,6 +30,7 @@ function demoScenariosAllowed() {
 }
 
 function seedTenantState(): ProductState {
+  if (isBeta()) return createBetaState();
   const base = applyDemoProgramOpportunities(createDemoState(), "act-coordinateur");
   return demoScenariosAllowed() ? applyDemoTerrainScenarios(base) : base;
 }

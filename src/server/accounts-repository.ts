@@ -180,12 +180,36 @@ async function ensureDemoAccount() {
   );
 }
 
+// Premier compte de la BÊTA : l'administrateur dont l'adresse et le mot de
+// passe sont posés dans les variables d'environnement Vercel
+// (MBAMBULAAN_ADMIN_EMAIL, MBAMBULAAN_ADMIN_PASSWORD). Créé une seule fois,
+// à sa première connexion ; il crée ensuite les comptes de l'équipe depuis
+// le Hub. N'existe pas en mode démonstration.
+async function ensureBootstrapAdmin(normalizedEmail: string) {
+  const email = process.env.MBAMBULAAN_ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.MBAMBULAAN_ADMIN_PASSWORD;
+  if (!email || !password || email !== normalizedEmail) return;
+  if (!database() && process.env.MBAMBULAAN_MODE !== "beta") return;
+  await createAccount({
+    email,
+    password,
+    role: "administrateur",
+    actorId: "act-admin",
+    fullName: process.env.MBAMBULAAN_ADMIN_NAME?.trim() || "Administration Mbàmbulaan"
+  });
+}
+
 async function findStoredByEmail(email: string): Promise<StoredAccount | null> {
   const normalized = email.trim().toLowerCase();
   const db = database();
   if (!db) {
     await ensureDemoAccount();
-    return memoryAccounts.find((account) => account.email === normalized) ?? null;
+    let found = memoryAccounts.find((account) => account.email === normalized) ?? null;
+    if (!found && process.env.MBAMBULAAN_MODE === "beta") {
+      await ensureBootstrapAdmin(normalized);
+      found = memoryAccounts.find((account) => account.email === normalized) ?? null;
+    }
+    return found;
   }
   await ensureSchema();
   const rows = await db<Array<{

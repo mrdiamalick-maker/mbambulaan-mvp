@@ -133,6 +133,7 @@ const transitions: Record<
     | "receive_channel_message"
     | "send_channel_message"
     | "receive_coordination_reply"
+    | "register_actor"
     | "apply_terrain_interpretation"
     | "correct_terrain_interpretation"
     | "promote_terrain_interaction"
@@ -1022,6 +1023,17 @@ export function applyCommand(state: ProductState, command: Command): ProductStat
   if (command.type === "receive_coordination_reply") {
     return applyReceiveCoordinationReply(state, command);
   }
+  if (command.type === "register_actor") {
+    const name = command.name.trim();
+    if (!name) throw new Error("Le nom est obligatoire.");
+    if (state.actors.some((a) => a.id === command.newActorId)) throw new Error("Cet acteur existe déjà.");
+    const territoryIds = command.territoryIds.filter((tid) => state.territories.some((t) => t.id === tid));
+    const next = {
+      ...state,
+      actors: [...state.actors, { id: command.newActorId, name, role: command.role, territoryIds, phone: command.phone?.trim() ?? "", verified: true }]
+    };
+    return withAudit(next, command.actorId, "acteur", command.newActorId, "register_actor", `Inscription de ${name}.`);
+  }
   if (command.type === "apply_terrain_interpretation") {
     return applyTerrainInterpretation(state, command);
   }
@@ -1311,6 +1323,7 @@ export type WorkflowAction = Exclude<
   | "receive_channel_message"
   | "send_channel_message"
   | "receive_coordination_reply"
+  | "register_actor"
   | "apply_terrain_interpretation"
   | "correct_terrain_interpretation"
   | "promote_terrain_interaction"

@@ -18,6 +18,10 @@ export interface FeedItem {
   actor: string;
   live: boolean;
   status: string;
+  // Ce que le Hub peut en faire : ouvrir une situation suivie (si ce n'est
+  // pas déjà fait), ou la retrouver.
+  openable?: { kind: "signal" | "interaction"; id: string };
+  situationId?: string;
 }
 
 const INTENT_LABELS: Record<string, string> = {
@@ -30,6 +34,12 @@ const INTENT_LABELS: Record<string, string> = {
 
 export function liveFeed(state: ProductState, limit = 25, territoryId?: string): FeedItem[] {
   const actorName = (id?: string) => (id ? state.actors.find((a) => a.id === id)?.name : undefined) ?? "Contact non identifié";
+  const signalFromInteraction = new Map(
+    state.signals
+      .filter((sig) => sig.sourceRef?.objectType === "terrain_interaction")
+      .map((sig) => [(sig.sourceRef as { objectId: string }).objectId, sig.id])
+  );
+  const situationOfSignal = (signalId?: string) => (signalId ? state.situations.find((sit) => sit.signalIds.includes(signalId))?.id : undefined);
   const fromWhatsapp: FeedItem[] = businessInteractions(state).map((item) => ({
     id: item.id,
     at: item.receivedAt,
@@ -41,7 +51,9 @@ export function liveFeed(state: ProductState, limit = 25, territoryId?: string):
     territoryId: item.territoryId ?? item.interpretation?.territoryId,
     actor: actorName(item.actorId),
     live: true,
-    status: item.processingStatus
+    status: item.processingStatus,
+    situationId: situationOfSignal(signalFromInteraction.get(item.id)),
+    openable: !signalFromInteraction.has(item.id) && (item.intent === "signal" || item.intent === "observation") ? { kind: "interaction" as const, id: item.id } : undefined
   }));
   const fromSignals: FeedItem[] = state.signals.map((signal) => ({
     id: signal.id,
@@ -54,7 +66,9 @@ export function liveFeed(state: ProductState, limit = 25, territoryId?: string):
     territoryId: signal.territoryId,
     actor: actorName(signal.actorId),
     live: false,
-    status: signal.disposition ?? ""
+    status: signal.disposition ?? "",
+    situationId: situationOfSignal(signal.id),
+    openable: !situationOfSignal(signal.id) ? { kind: "signal" as const, id: signal.id } : undefined
   }));
   return [...fromWhatsapp, ...fromSignals]
     .filter((item) => !territoryId || item.territoryId === territoryId)

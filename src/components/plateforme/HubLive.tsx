@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeftRight, Check, Loader2, MessageCircle, RefreshCw, X } from "lucide-react";
 import s from "./pf.module.css";
+import Link from "next/link";
 import type { HubLive as HubLiveData, RelationView } from "@/domain/plateforme-live";
+import { OpenSituationButton } from "./HubCapture";
 
 const POLL_MS = 4000;
 
@@ -110,6 +112,11 @@ export function HubFeed({ initial, limit = 12 }: { initial: HubLiveData; limit?:
                 {item.kind} · {item.channel} · {item.territory} · {item.actor}
               </span>
               {item.live && <span className={`${s.itemMeta} ${s.itemMetaDark}`}>{item.detail}</span>}
+              {item.situationId ? (
+                <Link href={`/espace/hub/situations/${item.situationId}`} className={`${s.link} ${s.linkDark}`} style={{ fontSize: 13 }}>Voir la situation suivie</Link>
+              ) : item.openable ? (
+                <span><OpenSituationButton kind={item.openable.kind} id={item.openable.id} compact /></span>
+              ) : null}
             </div>
             <span className={`${s.itemMeta} ${s.itemMetaDark}`} style={{ whiteSpace: "nowrap" }}>{time(item.at)}</span>
           </div>

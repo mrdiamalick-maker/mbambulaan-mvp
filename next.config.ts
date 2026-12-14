@@ -22,7 +22,10 @@ const nextConfig: NextConfig = {
   // La livraison publique est une recette démontrable. Un déploiement relié à
   // un fournisseur OTP réel doit définir explicitement DEMO_MODE=false.
   env: {
-    DEMO_MODE: process.env.DEMO_MODE ?? "true"
+    DEMO_MODE: process.env.DEMO_MODE ?? "true",
+    // Mode de la plateforme, connu au moment du build : « beta » dès qu'une
+    // base de données est branchée (lien officiel), « demo » sinon.
+    MBAMBULAAN_PLATFORM_MODE: process.env.DATABASE_URL || process.env.MBAMBULAAN_MODE === "beta" ? "beta" : "demo"
   }
 };
 

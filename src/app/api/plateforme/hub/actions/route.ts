@@ -1,0 +1,72 @@
+import { NextRequest, NextResponse } from "next/server";
+import { SpaceAccessError, sessionForSpace } from "@/server/plateforme-access";
+import {
+  ActionError,
+  captureSignal,
+  captureWhatsapp,
+  openSituationFromInteraction,
+  openSituationFromSignal,
+  recordDecision,
+  situationResult,
+  situationStep,
+  situationWait
+} from "@/server/plateforme-actions";
+import type { DecisionType, Priority, Signal } from "@/domain/types";
+
+export const dynamic = "force-dynamic";
+
+const PRIORITIES = new Set(["critique", "haute", "moyenne", "faible"]);
+const CHANNELS = new Set(["telephone", "terrain", "poste_quai"]);
+const CATEGORIES = new Set(["infrastructure", "production", "marche", "qualite", "securite", "conformite", "autre"]);
+
+export async function POST(request: NextRequest) {
+  try {
+    const session = await sessionForSpace("hub");
+    const body = (await request.json()) as Record<string, string | boolean | undefined>;
+    const str = (key: string) => (typeof body[key] === "string" ? (body[key] as string) : "");
+    const priority = (PRIORITIES.has(str("priority")) ? str("priority") : "moyenne") as Priority;
+
+    switch (body.kind) {
+      case "capture_whatsapp":
+        await captureWhatsapp(session, { phone: str("phone"), name: str("name"), role: str("role"), territoryId: str("territoryId"), message: str("message") });
+        break;
+      case "capture_signal":
+        if (!CHANNELS.has(str("channel")) || !CATEGORIES.has(str("category"))) throw new ActionError("Canal ou catégorie inconnus.");
+        await captureSignal(session, {
+          channel: str("channel") as Signal["channel"],
+          territoryId: str("territoryId"),
+          category: str("category") as Signal["category"],
+          title: str("title"),
+          description: str("description"),
+          source: str("source"),
+          openSituation: body.openSituation === true,
+          priority
+        });
+        break;
+      case "open_from_signal":
+        await openSituationFromSignal(session, str("id"), priority);
+        break;
+      case "open_from_interaction":
+        await openSituationFromInteraction(session, str("id"), priority);
+        break;
+      case "step":
+        await situationStep(session, str("situationId"), str("action"));
+        break;
+      case "wait":
+        await situationWait(session, str("situationId"), str("reason"));
+        break;
+      case "result":
+        await situationResult(session, str("situationId"), str("result"), str("confirmation"));
+        break;
+      case "decision":
+        await recordDecision(session, str("situationId"), str("decisionType") as DecisionType, str("rationale"));
+        break;
+      default:
+        return NextResponse.json({ error: "Action inconnue." }, { status: 400 });
+    }
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    if (error instanceof SpaceAccessError) return NextResponse.json({ error: error.message }, { status: error.status });
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Action impossible." }, { status: 400 });
+  }
+}

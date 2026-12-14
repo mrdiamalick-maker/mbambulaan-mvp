@@ -447,6 +447,9 @@ export type SignalSourceRef =
   | { objectType: "incoming_message"; objectId: string }
   | { objectType: "public_request"; objectId: string }
   | { objectType: "public_contribution"; objectId: string }
+  // terrain_interaction (plateforme, déc. 2026) : signal ouvert depuis un
+  // message WhatsApp, pour garder le lien avec le message d'origine.
+  | { objectType: "terrain_interaction"; objectId: string }
   | { objectType: "direct" };
 
 export interface Signal {
@@ -2646,6 +2649,11 @@ export type Command =
   // question déjà posée. La réponse elle-même est enregistrée par
   // record_terrain_coordination_response.
   | { type: "receive_coordination_reply"; channel: InteractionChannel; channelAddress: string; rawContent: string; receivedAt: string }
+  // register_actor (plateforme bêta, déc. 2026) — l'administration inscrit
+  // une personne réelle : un membre de l'équipe (compte de connexion) ou un
+  // acteur du quai suivi par l'équipe. Jamais d'acteur fabriqué : nom, rôle
+  // et territoires viennent de la saisie.
+  | { type: "register_actor"; actorId: string; newActorId: string; name: string; role: Role; territoryIds: string[]; phone?: string }
   // apply_terrain_interpretation (Sprint T02) — même discipline que
   // receive_channel_message : SANS actorId, webhook uniquement (le
   // pipeline IA tourne côté pont de canal, pas dans une session humaine).

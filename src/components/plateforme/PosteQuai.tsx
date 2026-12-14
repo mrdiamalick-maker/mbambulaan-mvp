@@ -9,6 +9,14 @@ import t from "./terrain.module.css";
 // touches. La déclaration devient un message envoyé par le numéro du poste
 // et traverse le MÊME pipeline que WhatsApp (inscription comprise).
 
+const KIND_CATEGORY: Record<string, { category: string; open: boolean; priority: string }> = {
+  panne: { category: "infrastructure", open: true, priority: "haute" },
+  besoin: { category: "autre", open: false, priority: "moyenne" },
+  offre: { category: "marche", open: false, priority: "faible" },
+  debarquement: { category: "production", open: false, priority: "faible" },
+  retard: { category: "securite", open: true, priority: "critique" }
+};
+
 const KINDS = [
   { key: "panne", label: "Panne d'équipement", object: "Équipement concerné", placeholder: "machine à glace", build: (o: string, terr: string, d: string) => `Panne : ${o} en panne au quai de ${terr}. ${d}` },
   { key: "besoin", label: "Besoin du quai", object: "De quoi le quai a besoin ?", placeholder: "glace", build: (o: string, terr: string, d: string) => `Besoin de ${o} à ${terr}. ${d}` },
@@ -21,7 +29,7 @@ const INTENT: Record<string, string> = { besoin: "Besoin", capacite: "Offre", si
 
 interface Interaction { id: string; rawContent: string; intent: string; summary?: string }
 
-export function PosteQuai({ territories }: { territories: Array<{ id: string; name: string }> }) {
+export function PosteQuai({ territories, beta = false }: { territories: Array<{ id: string; name: string }>; beta?: boolean }) {
   const [territory, setTerritory] = useState(territories.find((x) => x.id === "mbour")?.id ?? territories[0]?.id);
   const [kind, setKind] = useState(KINDS[0]);
   const [object, setObject] = useState("");
@@ -51,6 +59,23 @@ export function PosteQuai({ territories }: { territories: Array<{ id: string; na
     setError(null);
     setSent(null);
     try {
+      if (beta) {
+        // Bêta : la déclaration du poste devient directement un signal suivi
+        // (canal « poste de quai »), sans passer par un numéro simulé.
+        const text = kind.build(object.trim(), terr.name, detail.trim()).trim();
+        const meta = KIND_CATEGORY[kind.key];
+        const response = await fetch("/api/plateforme/hub/actions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ kind: "capture_signal", channel: "poste_quai", territoryId: territory, category: meta.category, title: text.split(". ")[0], description: text, openSituation: meta.open, priority: meta.priority })
+        });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error ?? "Envoi impossible.");
+        setSent({ id: "beta", rawContent: text, intent: meta.open ? "signal" : "observation", summary: meta.open ? "Situation ouverte et suivie par le Hub." : "Signal enregistré." });
+        setObject("");
+        setDetail("");
+        return;
+      }
       const current = await fetch(`/api/plateforme/terrain?address=${address}`, { cache: "no-store" }).then((r) => r.json());
       let stage: string | undefined = current?.conversation?.onboardingStage;
       // Inscription du poste lors de sa première déclaration.
@@ -134,7 +159,9 @@ export function PosteQuai({ territories }: { territories: Array<{ id: string; na
           </>
         ) : (
           <p className={`${s.cardSub} ${s.cardSubDark}`}>
-            La déclaration part du numéro du poste de quai ({terr?.name}) et passe par le même moteur que WhatsApp. Au premier envoi, le poste est inscrit automatiquement.
+            {beta
+              ? `La déclaration est enregistrée pour le quai de ${terr?.name ?? ""} et transmise au Hub. Une panne ou une pirogue en retard ouvre directement une situation suivie.`
+              : `La déclaration part du numéro du poste de quai (${terr?.name ?? ""}) et passe par le même moteur que WhatsApp. Au premier envoi, le poste est inscrit automatiquement.`}
           </p>
         )}
       </section>
