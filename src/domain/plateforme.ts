@@ -146,6 +146,10 @@ export interface ChainStep {
   detail: string;
 }
 
+export function interactionTerritory(interaction: ProductState["terrainInteractions"][number]) {
+  return interaction.territoryId ?? interaction.interpretation?.territoryId;
+}
+
 // Messages WhatsApp qui portent un contenu métier. Les messages
 // d'inscription (« Bonjour » d'un numéro pas encore inscrit) sont exclus.
 export function businessInteractions(state: ProductState) {
@@ -193,6 +197,7 @@ export interface TerritorySummary {
   actors: number;
   alerts: number;
   programmes: number;
+  voices: number;
 }
 
 export function territorySummaries(state: ProductState, alerts = computeSignalCrossingAlerts(state)): TerritorySummary[] {
@@ -226,7 +231,10 @@ export function territorySummaries(state: ProductState, alerts = computeSignalCr
         vesselsAtSea: state.trips.filter((t) => vessels.has(t.vesselId) && t.status === "en_mer").length,
         actors: state.actors.filter((a) => a.territoryIds?.includes(territory.id) && a.role !== "administrateur").length,
         alerts: alerts.filter((a) => a.territoryId === territory.id).length,
-        programmes: state.initiatives.filter((i) => i.territoryIds.includes(territory.id)).length
+        programmes: state.initiatives.filter((i) => i.territoryIds.includes(territory.id)).length,
+        voices:
+          state.signals.filter((sig) => sig.territoryId === territory.id).length +
+          businessInteractions(state).filter((i) => interactionTerritory(i) === territory.id).length
       };
     })
     .sort((a, b) => healthRank(a.health) - healthRank(b.health) || b.openSituations - a.openSituations);
@@ -319,10 +327,10 @@ const TERRAIN_TO_INTENT: Record<string, ServiceRequestIntent> = {
 
 export function needGroups(state: ProductState): NeedGroup[] {
   const groups = new Map<string, NeedGroup & { territoryCounts: Map<string, number> }>();
-  const get = (key: ServiceRequestIntent) => {
+  const get = (key: ServiceRequestIntent | string) => {
     let group = groups.get(key);
     if (!group) {
-      group = { key, label: intentLabels[key] ?? key, open: 0, covered: 0, territories: [], fromWhatsapp: 0, territoryCounts: new Map() };
+      group = { key, label: intentLabels[key as ServiceRequestIntent] ?? key, open: 0, covered: 0, territories: [], fromWhatsapp: 0, territoryCounts: new Map() };
       groups.set(key, group);
     }
     return group;
@@ -341,6 +349,25 @@ export function needGroups(state: ProductState): NeedGroup[] {
       group.open += 1;
       group.territoryCounts.set(need.territoryId, (group.territoryCounts.get(need.territoryId) ?? 0) + 1);
     } else if (need.status === "satisfaite") group.covered += 1;
+  }
+  // Besoins exprimés sur WhatsApp que le moteur de mise en relation ne
+  // couvre pas (carburant, bois de fumage, eau potable…) : ils restent des
+  // besoins réels du terrain, regroupés par sujet.
+  const promoted = new Set(state.terrainNeeds.map((n) => n.sourceInteractionId));
+  for (const interaction of businessInteractions(state)) {
+    if (interaction.intent !== "besoin" || promoted.has(interaction.id)) continue;
+    const subject = interaction.interpretation?.subject;
+    if (!subject) continue;
+    const key = `wa:${subject}`;
+    let group = groups.get(key);
+    if (!group) {
+      group = { key, label: subject.charAt(0).toUpperCase() + subject.slice(1), open: 0, covered: 0, territories: [], fromWhatsapp: 0, territoryCounts: new Map() };
+      groups.set(key, group);
+    }
+    group.open += 1;
+    group.fromWhatsapp += 1;
+    const territoryId = interactionTerritory(interaction);
+    if (territoryId) group.territoryCounts.set(territoryId, (group.territoryCounts.get(territoryId) ?? 0) + 1);
   }
   return [...groups.values()]
     .map(({ territoryCounts, ...group }) => ({
@@ -386,6 +413,13 @@ export function opportunityTracks(state: ProductState): OpportunityTrack[] {
   const quaisImpaired = infra.filter((i) => !coldTypes.has(i.type) && i.status !== "operationnelle");
 
   const terr = (ids: Array<string | undefined>) => [...new Set(ids.filter(Boolean) as string[])].map((id) => territoryName(state, id));
+  const voices = businessInteractions(state);
+  const about = (...subjects: string[]) => voices.filter((i) => subjects.includes(i.interpretation?.subject ?? ""));
+  const waCold = about("glace", "froid", "équipement (machine à glace)");
+  const waSmoke = about("bois de fumage", "transformation (fumage)");
+  const waQuai = about("débarquement", "assainissement", "houle et érosion côtière", "pollution");
+  const waSea = about("sécurité en mer", "moteur", "carburant");
+  const waSkills = about("moteur", "filets");
 
   const tracks: OpportunityTrack[] = [
     {
@@ -396,10 +430,10 @@ export function opportunityTracks(state: ProductState): OpportunityTrack[] {
       evidence: [
         { label: "Équipements de froid fragiles ou à l'arrêt", value: coldImpaired.length },
         { label: "Demandes de conservation ouvertes", value: coldRequests.length },
-        { label: "Besoins de glace reçus par WhatsApp", value: coldWhatsapp.length },
+        { label: "Messages WhatsApp sur la glace et le froid", value: waCold.length },
         { label: "Signaux d'infrastructure", value: infraSignals.length }
       ],
-      territories: terr([...coldImpaired.map((i) => i.territoryId), ...coldRequests.map((r) => r.territoryId), ...coldWhatsapp.map((n) => n.territoryId)]),
+      territories: terr([...coldImpaired.map((i) => i.territoryId), ...coldRequests.map((r) => r.territoryId), ...coldWhatsapp.map((n) => n.territoryId), ...waCold.map(interactionTerritory)]),
       strength: 0
     },
     {
@@ -409,10 +443,11 @@ export function opportunityTracks(state: ProductState): OpportunityTrack[] {
       tomorrow: "Des matières premières : collagène, matériaux, produits transformés. Une économie circulaire locale.",
       evidence: [
         { label: "Demandes de transformation", value: transformRequests.length },
+        { label: "Messages sur le bois de fumage et les fumoirs", value: waSmoke.length },
         { label: "Transformatrices et transformateurs dans le réseau", value: transformers.length },
         { label: "Tonnes de poisson en lots tracés", value: Math.round(lotsKg / 1000) }
       ],
-      territories: terr(transformRequests.map((r) => r.territoryId)),
+      territories: terr([...waSmoke.map(interactionTerritory), ...transformRequests.map((r) => r.territoryId)]),
       strength: 0
     },
     {
@@ -423,9 +458,10 @@ export function opportunityTracks(state: ProductState): OpportunityTrack[] {
       evidence: [
         { label: "Quais cartographiés", value: state.sites.filter((s) => s.type === "quai").length },
         { label: "Équipements de quai fragiles ou à l'arrêt", value: quaisImpaired.length },
-        { label: "Signaux de conformité ou de qualité", value: complianceSignals.length }
+        { label: "Signaux de conformité ou de qualité", value: complianceSignals.length },
+        { label: "Messages sur le débarquement, l'érosion et l'assainissement", value: waQuai.length }
       ],
-      territories: terr(quaisImpaired.map((i) => i.territoryId)),
+      territories: terr([...waQuai.map(interactionTerritory), ...quaisImpaired.map((i) => i.territoryId)]),
       strength: 0
     },
     {
@@ -435,9 +471,10 @@ export function opportunityTracks(state: ProductState): OpportunityTrack[] {
       tomorrow: "Des services de sécurité et d'information en mer, reliés aux quais.",
       evidence: [
         { label: "Signaux de sécurité", value: safetySignals.length },
+        { label: "Messages sur la sécurité, les moteurs et le carburant", value: waSea.length },
         { label: "Sorties en mer ou retours annoncés", value: atSea.length }
       ],
-      territories: terr(safetySignals.map((s) => s.territoryId)),
+      territories: terr([...waSea.map(interactionTerritory), ...safetySignals.map((s) => s.territoryId)]),
       strength: 0
     },
     {
@@ -445,8 +482,11 @@ export function opportunityTracks(state: ProductState): OpportunityTrack[] {
       title: "Formation et métiers du littoral",
       today: "Des besoins d'entretien, d'équipement et de compétences non couverts.",
       tomorrow: "Des formations ciblées et de nouveaux métiers qui restent sur le littoral.",
-      evidence: [{ label: "Demandes d'équipement, de maintenance ou de formation", value: trainingRequests.length }],
-      territories: terr(trainingRequests.map((r) => r.territoryId)),
+      evidence: [
+        { label: "Demandes d'équipement, de maintenance ou de formation", value: trainingRequests.length },
+        { label: "Messages sur les moteurs et les filets", value: waSkills.length }
+      ],
+      territories: terr([...waSkills.map(interactionTerritory), ...trainingRequests.map((r) => r.territoryId)]),
       strength: 0
     }
   ];
@@ -669,4 +709,38 @@ export function formatFcfa(amount: number) {
 export function formatDate(value?: string) {
   if (!value) return "Date non renseignée";
   return new Date(value).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+}
+
+// ---------------------------------------------------------------------------
+// Notre promesse à l'État (note de présentation, octobre 2026) : mieux voir,
+// mieux agir, mieux développer. Chaque preuve est un compte réel.
+// ---------------------------------------------------------------------------
+
+export function promiseProof(state: ProductState) {
+  const voices = businessInteractions(state);
+  const covered = new Set<string>([
+    ...state.signals.map((s) => s.territoryId).filter(Boolean) as string[],
+    ...(voices.map(interactionTerritory).filter(Boolean) as string[])
+  ]);
+  const channels = new Set<string>([...state.signals.map((s) => s.channel), ...(voices.length ? ["whatsapp"] : [])]);
+  const done = state.terrainCoordinations.filter((c) => c.status === "terminee" || c.status === "connectee").length;
+  const satisfied = state.terrainNeeds.filter((n) => n.status === "satisfaite").length;
+  const tracks = opportunityTracks(state).filter((t) => t.evidence.some((e) => e.value > 0)).length;
+  return {
+    voir: [
+      { label: "Territoires où le terrain s'exprime", value: `${covered.size} / ${state.territories.length}` },
+      { label: "Canaux de remontée actifs", value: `${channels.size}` },
+      { label: "Messages WhatsApp qualifiés", value: `${voices.length}` }
+    ],
+    agir: [
+      { label: "Mises en relation abouties", value: `${done}` },
+      { label: "Besoins satisfaits", value: `${satisfied}` },
+      { label: "Alertes critiques à anticiper", value: `${computeSignalCrossingAlerts(state).filter((a) => a.attentionLevel === "critique").length}` }
+    ],
+    developper: [
+      { label: "Pistes économiques étayées", value: `${tracks} / 5` },
+      { label: "Programmes suivis", value: `${state.initiatives.length}` },
+      { label: "Lots de poisson tracés", value: `${state.lots.filter((l) => (l.traceabilityCompleteness ?? 0) >= 80).length}` }
+    ]
+  };
 }

@@ -14,6 +14,7 @@ import {
   infrastructureRows,
   infrastructureTotals,
   needGroups,
+  promiseProof,
   programmeViews,
   signalChain,
   territorySummaries
@@ -32,6 +33,7 @@ export default async function EtatVueNationale() {
   const needs = needGroups(state).slice(0, 4);
   const programmes = programmeViews(state);
   const economy = economyOverview(state);
+  const promise = promiseProof(state);
 
   const critical = territories.filter((t) => t.health === "critique").length;
   const vigilance = territories.filter((t) => t.health === "vigilance").length;
@@ -57,6 +59,31 @@ export default async function EtatVueNationale() {
           <Stat label="Situations ouvertes" value={openSituations} detail={`${priority} de priorité haute ou critique`} />
           <Stat tone="blue" label="Décisions attendues" value={queue.length} detail="Situations en attente d'arbitrage" />
         </div>
+
+        <section style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            <span className={pf.over}>Notre promesse à l&apos;État</span>
+            <h2 style={{ margin: 0, fontSize: 22, lineHeight: "30px", color: "#004C93" }}>Relier le quai à l&apos;État : ce que la plateforme montre déjà</h2>
+          </div>
+          <div className={`${pf.grid} ${pf.g3}`}>
+            {[
+              { title: "Mieux voir", text: "Une vision nationale à jour, alimentée par le terrain.", items: promise.voir },
+              { title: "Mieux agir", text: "Des besoins traités vite, des acteurs reliés entre eux.", items: promise.agir, blue: true },
+              { title: "Mieux développer", text: "Des projets étayés par les données, prêts pour les partenaires.", items: promise.developper }
+            ].map((block) => (
+              <Card key={block.title} tone={block.blue ? "blue" : undefined} title={block.title} sub={block.text}>
+                <div className={pf.list}>
+                  {block.items.map((item) => (
+                    <div key={item.label} className={`${pf.item} ${block.blue ? pf.itemDark : ""}`} style={{ padding: "10px 0", alignItems: "center", borderBottomColor: block.blue ? "#3A6FA8" : undefined }}>
+                      <span className={pf.itemBody}><span className={pf.small} style={{ color: block.blue ? "#FFFFFF" : "#042442", fontSize: 14 }}>{item.label}</span></span>
+                      <span style={{ font: "700 22px var(--font-sans)", fontVariantNumeric: "tabular-nums" }}>{item.value}</span>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            ))}
+          </div>
+        </section>
 
         <Card
           title="Du signal au résultat"
@@ -96,7 +123,7 @@ export default async function EtatVueNationale() {
                     <div className={pf.itemBody}>
                       <span className={pf.itemTitle}>{t.name}</span>
                       <span className={pf.itemMeta}>
-                        {t.openSituations} situation{t.openSituations > 1 ? "s" : ""} · {t.infrastructures.fragile + t.infrastructures.indisponible} équipement{t.infrastructures.fragile + t.infrastructures.indisponible > 1 ? "s" : ""} en difficulté · {t.alerts} alerte{t.alerts > 1 ? "s" : ""}
+                        {t.voices} remontée{t.voices > 1 ? "s" : ""} du terrain · {t.openSituations} situation{t.openSituations > 1 ? "s" : ""} · {t.alerts} alerte{t.alerts > 1 ? "s" : ""}
                       </span>
                     </div>
                     <HealthPill health={t.health} />

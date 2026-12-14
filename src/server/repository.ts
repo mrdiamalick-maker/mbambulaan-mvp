@@ -3,6 +3,7 @@ import "server-only";
 import postgres from "postgres";
 import { createDemoState } from "@/data/demo-state";
 import { applyDemoProgramOpportunities } from "@/data/demo-program-opportunities";
+import { applyDemoTerrainScenarios } from "@/data/demo-terrain-scenarios";
 import type { MbambulaanEvent } from "@/domain/events";
 import type { Command, ProductState } from "@/domain/types";
 import { applyCommand } from "@/domain/rules";
@@ -19,8 +20,16 @@ import { applyEvent } from "@/runtime/event-engine";
 // tests/program-opportunity.test.ts TEST D) : seul ce point d'entrée
 // serveur, qui décide ce qu'« être le tenant de démonstration servi »
 // signifie réellement, les ajoute explicitement.
+// Scénarios terrain de démonstration (messages WhatsApp rejoués dans le
+// vrai pipeline, cf. demo-terrain-scenarios.ts) : uniquement en mode
+// démonstration, jamais quand une vraie base de données est branchée.
+function demoScenariosAllowed() {
+  return !process.env.DATABASE_URL && (process.env.NODE_ENV !== "production" || process.env.DEMO_MODE === "true") && process.env.MBAMBULAAN_DEMO_SCENARIOS !== "off";
+}
+
 function seedTenantState(): ProductState {
-  return applyDemoProgramOpportunities(createDemoState(), "act-coordinateur");
+  const base = applyDemoProgramOpportunities(createDemoState(), "act-coordinateur");
+  return demoScenariosAllowed() ? applyDemoTerrainScenarios(base) : base;
 }
 
 declare global {

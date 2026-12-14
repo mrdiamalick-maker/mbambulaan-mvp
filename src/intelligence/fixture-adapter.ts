@@ -23,24 +23,50 @@ function normalize(text: string): string {
     .replace(/[̀-ͯ]/g, "");
 }
 
-const SIGNAL_MARKERS = ["en panne", "ne fonctionne pas", "ne marche pas", "n'est pas venu", "n est pas venu", "casse", "endommage", "abime"];
-const NEED_MARKERS = ["besoin de", "besoin d'", "j'ai besoin", "j ai besoin", "je cherche", "il me faut", "je recherche"];
-const CAPACITY_MARKERS = ["disponible", "disponibles", "j'ai de la place", "libre", "je peux fournir", "j'offre"];
-const OBSERVATION_MARKERS = ["sont rentrees", "a augmente", "a baisse", "a chute", "beaucoup de"];
+const SIGNAL_MARKERS = [
+  "en panne", "ne fonctionne pas", "ne marche pas", "n'est pas venu", "n est pas venu", "casse", "endommage", "abime",
+  // Déc. 2026 — situations du littoral remontées par les relais : accidents
+  // en mer, retards sans nouvelles, destructions, débordements.
+  "chavire", "pas de nouvelles", "detruit", "debordent", "deborde"
+];
+const NEED_MARKERS = ["besoin de", "besoin d'", "j'ai besoin", "j ai besoin", "je cherche", "il me faut", "je recherche", "il nous faut", "on manque de", "nous manquons de"];
+const CAPACITY_MARKERS = ["disponible", "disponibles", "j'ai de la place", "libre", "je peux fournir", "j'offre", "a vendre"];
+const OBSERVATION_MARKERS = ["sont rentrees", "a augmente", "a baisse", "a chute", "beaucoup de", "la mer avance"];
 
+// L'ordre compte : le premier motif trouvé donne le sujet. Les sujets de
+// sécurité et d'environnement passent avant « pirogue » ou « poisson »,
+// qui ne disent pas de quoi il s'agit ; « acheteur » / « client » passent
+// avant le nom d'une espèce, pour qu'une demande d'acheteur reste une
+// demande d'acheteur.
 const SUBJECT_MARKERS: Array<{ pattern: string; subject: string }> = [
+  { pattern: "breche", subject: "sécurité en mer" },
+  { pattern: "chavire", subject: "sécurité en mer" },
+  { pattern: "gilet", subject: "sécurité en mer" },
+  { pattern: "pas de nouvelles", subject: "sécurité en mer" },
+  { pattern: "houle", subject: "houle et érosion côtière" },
+  { pattern: "erosion", subject: "houle et érosion côtière" },
+  { pattern: "la mer avance", subject: "houle et érosion côtière" },
+  { pattern: "pollution", subject: "pollution" },
+  { pattern: "eaux usees", subject: "assainissement" },
   { pattern: "machine a glace", subject: "équipement (machine à glace)" },
   { pattern: "chambre froide", subject: "froid" },
   { pattern: "glace", subject: "glace" },
   { pattern: "froid", subject: "froid" },
   { pattern: "camion", subject: "transport" },
   { pattern: "transport", subject: "transport" },
+  { pattern: "acheteur", subject: "acheteur" },
+  { pattern: "client", subject: "acheteur" },
+  { pattern: "carburant", subject: "carburant" },
+  { pattern: "moteur", subject: "moteur" },
+  { pattern: "bois de fumage", subject: "bois de fumage" },
+  { pattern: "fumoir", subject: "transformation (fumage)" },
+  { pattern: "filet", subject: "filets" },
+  { pattern: "eau potable", subject: "eau potable" },
+  { pattern: "debarquement", subject: "débarquement" },
   { pattern: "pirogue", subject: "activité de pêche" },
   { pattern: "thiof", subject: "prix" },
   { pattern: "poisson", subject: "prix" },
-  { pattern: "prix", subject: "prix" },
-  { pattern: "acheteur", subject: "acheteur" },
-  { pattern: "client", subject: "acheteur" }
+  { pattern: "prix", subject: "prix" }
 ];
 
 const TIME_WINDOW_MARKERS = ["aujourd'hui", "aujourd hui", "demain", "ce matin", "cet apres-midi", "ce soir"];
@@ -73,6 +99,12 @@ function detectQuantity(normalized: string): { quantity?: number; unit?: string 
 }
 
 export async function interpretTerrainMessageFixture(input: TerrainInterpretationInput): Promise<TerrainInterpretationOutput> {
+  return interpretTerrainMessageSync(input);
+}
+
+// Version synchrone du même moteur déterministe (utilisée pour rejouer les
+// scénarios de démonstration à l'initialisation, sans E/S).
+export function interpretTerrainMessageSync(input: TerrainInterpretationInput): TerrainInterpretationOutput {
   const normalized = normalize(input.text);
   const intent = detectIntent(normalized);
   const subject = detectSubject(normalized);

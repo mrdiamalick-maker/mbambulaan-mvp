@@ -5,6 +5,7 @@ import { CoastMap, MapLegend } from "@/components/plateforme/CoastMap";
 import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
 import { decisionQueue, formatKg, territorySummaries } from "@/domain/plateforme";
+import { TERRITORY_PROFILES } from "@/data/territory-profiles";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,7 @@ export default async function TerritoiresPage() {
                   <tr>
                     <th>Territoire</th>
                     <th>État</th>
+                    <th className={pf.num}>Remontées</th>
                     <th className={pf.num}>Situations</th>
                     <th className={pf.num}>Équipements en difficulté</th>
                     <th className={pf.num}>Demandes ouvertes</th>
@@ -43,9 +45,10 @@ export default async function TerritoiresPage() {
                     <tr key={t.id}>
                       <td>
                         <Link href={`/espace/etat/territoires/${t.id}`} className={pf.rowLink}>{t.name}</Link>
-                        <div className={pf.small}>{t.region}</div>
+                        <div className={pf.small}>{TERRITORY_PROFILES[t.id]?.zone ?? t.region}</div>
                       </td>
                       <td><HealthPill health={t.health} /></td>
+                      <td className={pf.num}>{t.voices}</td>
                       <td className={pf.num}>{t.openSituations}</td>
                       <td className={pf.num}>{t.infrastructures.fragile + t.infrastructures.indisponible} / {t.infrastructures.total}</td>
                       <td className={pf.num}>{t.openRequests}</td>

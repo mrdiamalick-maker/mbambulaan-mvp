@@ -14,6 +14,7 @@ export interface FeedItem {
   title: string;
   detail: string;
   territory: string;
+  territoryId?: string;
   actor: string;
   live: boolean;
   status: string;
@@ -27,7 +28,7 @@ const INTENT_LABELS: Record<string, string> = {
   non_classifie: "À préciser"
 };
 
-export function liveFeed(state: ProductState, limit = 25): FeedItem[] {
+export function liveFeed(state: ProductState, limit = 25, territoryId?: string): FeedItem[] {
   const actorName = (id?: string) => (id ? state.actors.find((a) => a.id === id)?.name : undefined) ?? "Contact non identifié";
   const fromWhatsapp: FeedItem[] = businessInteractions(state).map((item) => ({
     id: item.id,
@@ -37,6 +38,7 @@ export function liveFeed(state: ProductState, limit = 25): FeedItem[] {
     title: item.interpretation?.summary ? capitalize(item.interpretation.summary) : item.rawContent,
     detail: `« ${item.rawContent} »`,
     territory: territoryName(state, item.territoryId ?? item.interpretation?.territoryId),
+    territoryId: item.territoryId ?? item.interpretation?.territoryId,
     actor: actorName(item.actorId),
     live: true,
     status: item.processingStatus
@@ -49,11 +51,15 @@ export function liveFeed(state: ProductState, limit = 25): FeedItem[] {
     title: signal.title,
     detail: signal.source,
     territory: territoryName(state, signal.territoryId),
+    territoryId: signal.territoryId,
     actor: actorName(signal.actorId),
     live: false,
     status: signal.disposition ?? ""
   }));
-  return [...fromWhatsapp, ...fromSignals].sort((a, b) => b.at.localeCompare(a.at)).slice(0, limit);
+  return [...fromWhatsapp, ...fromSignals]
+    .filter((item) => !territoryId || item.territoryId === territoryId)
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .slice(0, limit);
 }
 
 export interface RelationView {

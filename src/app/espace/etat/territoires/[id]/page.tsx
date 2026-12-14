@@ -4,6 +4,8 @@ import { ArrowLeft, ArrowRight, TriangleAlert } from "lucide-react";
 import { Shell } from "@/components/plateforme/Shell";
 import { Bar, Card, Empty, HealthPill, PageHead, Pill, PriorityPill, Stat, pf } from "@/components/plateforme/ui";
 import { getState } from "@/server/repository";
+import { TERRITORY_PROFILES } from "@/data/territory-profiles";
+import { liveFeed, relationViews } from "@/domain/plateforme-live";
 import { requireSpace } from "@/server/plateforme-access";
 import {
   alertsWithNames,
@@ -42,6 +44,10 @@ export default async function TerritoirePage({ params }: { params: Promise<{ id:
   state.actors
     .filter((a) => a.role !== "administrateur" && a.territoryIds?.includes(id))
     .forEach((a) => actorsByRole.set(a.role, (actorsByRole.get(a.role) ?? 0) + 1));
+  const profile = TERRITORY_PROFILES[id];
+  const voices = liveFeed(state, 10, id);
+  const relations = relationViews(state).filter((r) => r.territory === summary.name);
+  const COORD: Record<string, string> = { proposee: "Proposée", connectee: "Acteurs connectés", terminee: "Aboutie", echouee: "Refusée" };
   const requestsByIntent = new Map<string, number>();
   requests.forEach((r) => requestsByIntent.set(r.intent, (requestsByIntent.get(r.intent) ?? 0) + 1));
 
@@ -50,9 +56,9 @@ export default async function TerritoirePage({ params }: { params: Promise<{ id:
       <div className={pf.page}>
         <Link href="/espace/etat/territoires" className={pf.link}><ArrowLeft size={16} /> Tous les territoires</Link>
         <PageHead
-          over={`Fiche territoire · ${summary.region}`}
+          over={`Fiche territoire · ${profile?.zone ?? summary.region} · région de ${summary.region}`}
           title={summary.name}
-          lead={`${summary.sites} sites suivis, dont ${summary.quais} quai${summary.quais > 1 ? "s" : ""}. ${summary.latitude.toFixed(2)}° N, ${Math.abs(summary.longitude).toFixed(2)}° O.`}
+          lead={profile?.vocation ?? `${summary.sites} sites suivis, dont ${summary.quais} quai${summary.quais > 1 ? "s" : ""}.`}
           aside={<HealthPill health={summary.health} />}
         />
 
@@ -63,8 +69,58 @@ export default async function TerritoirePage({ params }: { params: Promise<{ id:
           <Stat tone="blue" label="Acteurs du réseau" value={summary.actors} detail={`${summary.programmes} programme${summary.programmes > 1 ? "s" : ""} actif${summary.programmes > 1 ? "s" : ""}`} />
         </div>
 
+        {profile && (
+          <Card title="Identité du quai" sub="Profil de contexte, à confirmer et enrichir avec les relais du quai.">
+            <div className={`${pf.grid} ${pf.g3}`}>
+              <ProfileBlock title="Espèces" items={profile.especes} />
+              <ProfileBlock title="Métiers" items={profile.metiers} />
+              <ProfileBlock title="Ce qui le distingue" items={profile.specificites} />
+              <ProfileBlock title="Défis" items={profile.defis} tone="vigilance" />
+              <ProfileBlock title="Opportunités" items={profile.opportunites} tone="stable" />
+              <ProfileBlock title="Repères" items={[`${summary.sites} sites suivis, dont ${summary.quais} quai${summary.quais > 1 ? "s" : ""}`, `${summary.latitude.toFixed(2)}° N, ${Math.abs(summary.longitude).toFixed(2)}° O`]} />
+            </div>
+          </Card>
+        )}
+
         <div className={pf.split}>
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <Card title="Ce que le terrain signale" sub={`${summary.voices} remontée${summary.voices > 1 ? "s" : ""} : WhatsApp, poste de quai, relais, téléphone.`}>
+              {voices.length === 0 ? (
+                <Empty>Aucune remontée pour le moment.</Empty>
+              ) : (
+                <div className={pf.list}>
+                  {voices.map((v) => (
+                    <div key={v.id} className={pf.item}>
+                      <div className={pf.itemBody}>
+                        <span className={pf.itemTitle}>{v.title}</span>
+                        <span className={pf.itemMeta}>{v.kind} · {v.channel} · {v.actor} · {new Date(v.at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</span>
+                        {v.live && <span className={pf.itemMeta}>{v.detail}</span>}
+                      </div>
+                      <Pill tone={v.live ? "neutral" : "grey"}>{v.live ? "WhatsApp" : v.channel}</Pill>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Card>
+
+            {relations.length > 0 && (
+              <Card title="Mises en relation sur ce territoire">
+                <div className={pf.list}>
+                  {relations.map((r) => (
+                    <div key={r.id} className={pf.item}>
+                      <div className={pf.itemBody}>
+                        <span className={pf.itemTitle}>{r.need.actor} cherche {r.need.subject} · {r.offer.actor} propose {r.offer.subject}</span>
+                        <span className={pf.itemMeta}>{r.category}</span>
+                      </div>
+                      <Pill tone={r.coordination?.status === "terminee" || r.coordination?.status === "connectee" ? "stable" : r.coordination?.status === "echouee" ? "critique" : "neutral"}>
+                        {r.coordination ? COORD[r.coordination.status] ?? r.coordination.status : r.status === "rejete" ? "Écartée" : "À traiter par le Hub"}
+                      </Pill>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            )}
+
             <Card title="Situations ouvertes" sub="Ce qui attend une réponse sur ce territoire.">
               {situations.length === 0 ? (
                 <Empty>Aucune situation ouverte.</Empty>
@@ -179,5 +235,18 @@ export default async function TerritoirePage({ params }: { params: Promise<{ id:
         </div>
       </div>
     </Shell>
+  );
+}
+
+function ProfileBlock({ title, items, tone }: { title: string; items: string[]; tone?: "vigilance" | "stable" }) {
+  return (
+    <div style={{ background: tone === "vigilance" ? "#FFF3DC" : tone === "stable" ? "#E3F4EA" : "#F6F6F6", borderRadius: 16, padding: 16, display: "flex", flexDirection: "column", gap: 8 }}>
+      <span className={pf.statLabel} style={{ color: tone === "vigilance" ? "#985A00" : tone === "stable" ? "#1A7346" : "#69727D" }}>{title}</span>
+      <ul style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 4 }}>
+        {items.map((item) => (
+          <li key={item} className={pf.small} style={{ color: "#042442", fontSize: 13.5, lineHeight: "20px" }}>{item}</li>
+        ))}
+      </ul>
+    </div>
   );
 }

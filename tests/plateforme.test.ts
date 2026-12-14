@@ -132,3 +132,19 @@ test("une réponse de coordination exige un contact inscrit", () => {
     applyCommand(createDemoState(), { type: "receive_coordination_reply", channel: "whatsapp", channelAddress: "221700000000", rawContent: "Oui", receivedAt: NOW })
   );
 });
+
+test("les scénarios terrain passent par le vrai pipeline et couvrent chaque quai", async () => {
+  const { applyDemoTerrainScenarios } = await import("../src/data/demo-terrain-scenarios");
+  const { promiseProof } = await import("../src/domain/plateforme");
+  const state = applyDemoTerrainScenarios(createDemoState(), Date.parse("2026-12-14T12:00:00Z"));
+  const voices = businessInteractions(state);
+  assert.ok(voices.length >= 40);
+  // Aucun « Oui » égaré : chaque message d'un acteur inscrit porte une intention.
+  assert.equal(voices.filter((i) => i.intent === "non_classifie").length, 0);
+  const statuses = new Set(state.terrainCoordinations.map((c) => c.status));
+  for (const status of ["terminee", "connectee", "echouee", "proposee"]) assert.ok(statuses.has(status as never), status);
+  assert.ok(state.terrainMatches.some((m) => !state.terrainCoordinations.some((c) => c.matchId === m.id)), "au moins une correspondance reste à traiter par le Hub");
+  assert.equal(promiseProof(state).voir[0].value, `${state.territories.length} / ${state.territories.length}`);
+  // Rejouer les scénarios ne les duplique pas.
+  assert.equal(applyDemoTerrainScenarios(state).terrainInteractions.length, state.terrainInteractions.length);
+});
