@@ -19,6 +19,7 @@ import {
   Map as MapIcon,
   FileText,
   Leaf,
+  Rocket,
   Target,
   ChartColumn
 } from "lucide-react";
@@ -54,6 +55,7 @@ export const NAV: Record<Space, NavItem[]> = {
     { key: "programmes", label: "Programmes", href: "/espace/etat/programmes", icon: <ClipboardList {...ICON} /> },
     { key: "decisions", label: "Décisions et alertes", href: "/espace/etat/decisions", icon: <ListChecks {...ICON} /> },
     { key: "impacts", label: "Impacts et financements", href: "/espace/etat/impacts", icon: <Leaf {...ICON} /> },
+    { key: "accelerateur", label: "Accélérateur et conseil", href: "/espace/etat/accelerateur", icon: <Rocket {...ICON} /> },
     { key: "note", label: "Note pour le cabinet", href: "/espace/etat/note", icon: <FileText {...ICON} /> }
   ],
   hub: [

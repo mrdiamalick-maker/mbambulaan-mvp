@@ -1,7 +1,7 @@
 "use client";
 
 // Visite guidée de la plateforme, pour un premier visiteur arrivé depuis le
-// site public (lien « Découvrir la plateforme »). Huit étapes, une phrase
+// site public (lien « Découvrir la plateforme »). Neuf étapes, une phrase
 // chacune ; le visiteur peut quitter la visite et explorer librement.
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -17,6 +17,7 @@ const STEPS = [
   { href: "/espace/hub", title: "Hub · ceux qui vérifient et suivent", text: "Le cœur du programme : chaque signal est vérifié, qualifié et suivi jusqu'au résultat, et celui qui a signalé est prévenu." },
   { href: "/espace/hub/reseau", title: "Hub · des emplois sur chaque quai", text: "Un relais de confiance par quai, des opérateurs formés au Hub : des métiers nouveaux pour les jeunes du littoral." },
   { href: "/espace/etat/impacts", title: "État · impacts et financements", text: "Emploi, sécurité, climat, économie bleue, inclusion des femmes : ce que le programme change, mesuré, et ce que les partenaires peuvent financer." },
+  { href: "/espace/etat/accelerateur", title: "Accélérateur et conseil", text: "Plus qu'une plateforme : l'équipe repère les opportunités économiques, les transforme en projets et accompagne l'État dans le pilotage." },
   { href: "/espace/etat/note", title: "État · la note pour le cabinet", text: "Une page de synthèse, à jour, prête à imprimer ou à envoyer." }
 ];
 

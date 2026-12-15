@@ -20,6 +20,9 @@
 
 .section { padding: clamp(56px, 8vw, 96px) 0; }
 .dark { background: #042442; color: #ffffff; }
+.alt { background: #f6f6f6; }
+.pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.pillar { display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: 16px; background: #ffffff; min-width: 0; }
 .head { display: flex; flex-direction: column; gap: 12px; max-width: 760px; margin-bottom: clamp(28px, 4vw, 44px); }
 .h2 { margin: 0; font-size: clamp(28px, 3.4vw, 42px); line-height: 1.12; font-weight: 700; color: #004c93; }
 .h2Dark { color: #ffffff; }
@@ -57,12 +60,15 @@
 @media (max-width: 960px) {
   .heroGrid { grid-template-columns: minmax(0, 1fr); }
   .steps { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .pillars { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .impacts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
   .impacts { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .impact { padding: 16px; display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; row-gap: 4px; }
   .impactIcon { grid-row: span 2; }
+  .pillar { padding: 16px; display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; row-gap: 4px; }
+  .pillar .stepIcon { grid-row: span 2; }
   .impactTitle { margin: 0; font-size: 17px; }
   .step { padding: 18px; display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; align-items: start; }
   .stepNum { display: none; }

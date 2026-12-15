@@ -40,3 +40,12 @@ test("chaque accueil d'espace rappelle la frontière Terrain → Hub → État, 
   }
   assert.ok(read("../src/app/espace/hub/page.tsx").includes("Des emplois pour les jeunes du littoral"));
 });
+
+test("Mbàmbulaan se présente aussi comme accélérateur d'opportunités et partenaire conseil de l'État", () => {
+  const page = read("../src/components/launch/LaunchPage.tsx");
+  assert.ok(page.includes("Un accélérateur d'opportunités") && page.includes("Un partenaire conseil de l'État"));
+  const acc = read("../src/app/espace/etat/accelerateur/page.tsx");
+  assert.ok(acc.includes("la priorisation se fait avec l'État"));
+  assert.ok(acc.includes("Proposition : un Forum national"), "le forum reste une proposition");
+  assert.ok(read("../src/components/plateforme/VisiteGuidee.tsx").includes('"/espace/etat/accelerateur"'));
+});

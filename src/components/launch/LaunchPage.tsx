@@ -4,12 +4,14 @@ import {
   ArrowRight,
   BriefcaseBusiness,
   Fish,
+  Handshake,
   HandHeart,
   Landmark,
   LifeBuoy,
   MessageCircle,
   PlayCircle,
   Radar,
+  Rocket,
   Scale,
   Waves
 } from "lucide-react";
@@ -26,6 +28,12 @@ const STEPS: Array<{ icon: ReactNode; space: string; title: string; text: string
   { icon: <MessageCircle size={26} />, space: "Terrain", title: "Le terrain signale", text: "Pêcheurs, mareyeurs, transformatrices : par un appel, le relais du quai ou un message vocal, dans leur langue." },
   { icon: <Radar size={26} />, space: "Hub", title: "Le Hub vérifie et suit", text: "Relais et opérateurs formés qualifient chaque signal, le suivent jusqu'au résultat et préviennent celui qui a signalé.", jobs: "Des emplois pour les jeunes du littoral" },
   { icon: <Landmark size={26} />, space: "État", title: "L'État décide", text: "Une vue nationale à jour, quai par quai, et des projets étayés pour les partenaires." }
+];
+
+const PILLARS: Array<{ icon: ReactNode; title: string; text: string }> = [
+  { icon: <Radar size={24} />, title: "Une plateforme", text: "Voir le littoral quai par quai et suivre chaque signal jusqu'au résultat." },
+  { icon: <Rocket size={24} />, title: "Un accélérateur d'opportunités", text: "Repérer dans le terrain les opportunités économiques, en faire des projets et accompagner ceux qui les portent." },
+  { icon: <Handshake size={24} />, title: "Un partenaire conseil de l'État", text: "Pilotage de programmes, montage de projets finançables, études, formation, concertation nationale." }
 ];
 
 const IMPACTS: Array<{ icon: ReactNode; title: string; text: string }> = [
@@ -61,7 +69,7 @@ export function LaunchPage() {
             <div className={h.heroCopy}>
               <span className={s.pill}>
                 <span className={`${s.dot} ${s.dotLive}`} />
-                Pêche artisanale · Économie bleue · Sénégal
+                Plateforme · Accélérateur · Conseil · Sénégal
               </span>
               <h1 className={h.h1}>Du quai à la décision.</h1>
               <p className={h.lead}>
@@ -106,6 +114,25 @@ export function LaunchPage() {
                 </li>
               ))}
             </ol>
+          </div>
+        </section>
+
+        <section className={`${h.section} ${h.alt}`}>
+          <div className={s.wrap}>
+            <div className={h.head}>
+              <span className={s.over}>Plus qu&apos;une plateforme</span>
+              <h2 className={h.h2}>Voir, accélérer, accompagner.</h2>
+              <p className={h.p}>Mbàmbulaan identifie les opportunités ; la priorisation se fait avec l&apos;État.</p>
+            </div>
+            <div className={h.pillars}>
+              {PILLARS.map((item) => (
+                <article key={item.title} className={h.pillar}>
+                  <span className={h.stepIcon}>{item.icon}</span>
+                  <h3 className={h.h3}>{item.title}</h3>
+                  <p className={h.p}>{item.text}</p>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
 
