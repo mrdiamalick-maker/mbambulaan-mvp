@@ -283,7 +283,7 @@ export function AtlasPro({ points, totals }: { points: AtlasPoint[]; totals: { v
             {layer === "etat" && (["critique", "vigilance", "stable"] as const).map((h) => (
               <span key={h}><i style={{ background: HEALTH[h].fill }} />{HEALTH[h].label}</span>
             ))}
-            {layer === "remontees" && <span><i style={{ background: "#009BD1" }} />Taille : messages compris · halo : actif depuis 48 h</span>}
+            {layer === "remontees" && <span><i style={{ background: "#009BD1" }} />Taille : remontées du terrain · halo : actif depuis 48 h</span>}
             {layer === "situations" && (<><span><i style={{ background: "#F48A80" }} />Avec priorité haute ou critique</span><span><i style={{ background: "#9FD6F2" }} />Sans urgence</span></>)}
             {layer === "infrastructures" && (<><span><i style={{ background: "#F48A80" }} />Équipement à l&apos;arrêt</span><span><i style={{ background: "#F2B347" }} />Fragile</span><span><i style={{ background: "#9FD6F2" }} />En état</span></>)}
           </div>

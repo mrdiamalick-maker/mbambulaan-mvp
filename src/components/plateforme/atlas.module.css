@@ -97,7 +97,7 @@
   pointer-events: none;
 }
 
-.pulse { animation: pulse 2.2s ease-out infinite; }
+.pulse { animation: pulse 2.2s ease-out infinite; pointer-events: none; }
 @keyframes pulse {
   0% { transform: scale(1); opacity: 0.9; }
   100% { transform: scale(2.6); opacity: 0; }
@@ -224,3 +224,4 @@
   .mapWrap { height: auto; }
   .map { height: 400px; }
 }
+.map > path, .map > rect, .map > text, .map > g:not(.point) { pointer-events: none; }
