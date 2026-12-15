@@ -17,7 +17,10 @@ const nextConfig: NextConfig = {
       { source: "/etat/:path*", destination: "/espace/etat", permanent: false },
       { source: "/app", destination: "/espace", permanent: false },
       { source: "/app/:path*", destination: "/espace", permanent: false },
-      { source: "/design-foundations", destination: "/", permanent: false }
+      { source: "/design-foundations", destination: "/", permanent: false },
+      { source: "/solutions", destination: "/partager", permanent: false },
+      { source: "/opportunites", destination: "/mbambulaan", permanent: false },
+      { source: "/opportunites/:path*", destination: "/mbambulaan", permanent: false }
     ];
   },
   // La livraison publique est une recette démontrable. Un déploiement relié à

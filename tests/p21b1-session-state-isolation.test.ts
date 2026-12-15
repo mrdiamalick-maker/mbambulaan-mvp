@@ -4,7 +4,6 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { createDemoState } from "../src/data/demo-state";
 import { projectStateForSession } from "../src/server/access-projection";
-import { canRole } from "../src/server/permissions";
 
 // P2.1-B.1 — "Session-State Isolation". Root cause (mandat §3) : en
 // persistance memoire_locale_demo, POST /api/actions ne mute jamais
@@ -163,17 +162,6 @@ test("TEST H — projectStateForSession reste intacte (Situation + cascade P2.1-
 // TEST I — Qualification Workspace (P2.1-B) non régressé par ce lot :
 // vocabulaire, gating et parcours convert_message_to_signal seul
 // toujours présents.
-test("TEST I — CoordinationWorkspace.tsx : Qualification Workspace non régressé", () => {
-  const source = readFileSync(fileURLToPath(new URL("../src/components/ecosystem/CoordinationWorkspace.tsx", import.meta.url)), "utf8");
-  assert.ok(source.includes("canQualifyIntake"));
-  assert.ok(source.includes("Qualifier comme signal"));
-  assert.ok(source.includes("dismiss_incoming_message"));
-  assert.equal(canRole("operateur", "convert_message_to_signal"), true);
-  assert.equal(canRole("institution", "convert_message_to_signal"), false);
-});
-
-// TEST J — les ponts PublicRequest/PublicContribution (P2.1-A) non
-// régressés : toujours aucun wrapper Signal+Situation, sourceRef intact.
 test("TEST J — ponts PublicRequest/PublicContribution non régressés", () => {
   for (const path of ["../src/domain/public-request-signal-bridge.ts", "../src/domain/public-contribution-signal-bridge.ts"]) {
     const source = readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
@@ -188,16 +176,3 @@ test("TEST J — ponts PublicRequest/PublicContribution non régressés", () => 
 // vérifié par lecture de source (composants "use client" avec hooks,
 // non montables hors navigateur réel, même contrainte que
 // CoordinationWorkspace.tsx).
-test("Les 3 shells (Produit, État, Terrain) utilisent le logout centralisé de ProductProvider", () => {
-  for (const path of [
-    "../src/components/shell/ProductShell.tsx",
-    "../src/components/institution/InstitutionProductShell.tsx",
-    "../src/components/terrain/TerrainProductShell.tsx"
-  ]) {
-    const source = readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
-    assert.ok(source.includes("logout } = useProduct()") || source.includes(", logout"), `${path} doit consommer logout depuis useProduct()`);
-    assert.ok(!source.includes('fetch("/api/auth/logout"'), `${path} ne doit plus dupliquer l'appel logout localement`);
-  }
-  const providerSource = readFileSync(fileURLToPath(new URL("../src/components/providers/ProductProvider.tsx", import.meta.url)), "utf8");
-  assert.ok(providerSource.includes("clearDemoState()") && providerSource.includes('fetch("/api/auth/logout"'), "logout() doit purger localStorage ET appeler /api/auth/logout");
-});

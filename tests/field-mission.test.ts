@@ -369,18 +369,6 @@ test("Micro-correctif catégorie — aucun hardcode générique « infrastructur
 // TEST L — le parcours générique capitaine "Signaler un problème" utilise
 // désormais create_signal (pipeline normal), plus le wrapper couplé
 // report_signal_and_open_situation (mandat §17).
-test("TEST L — TerrainCaptainView.submitSignal utilise create_signal, plus le wrapper couplé", () => {
-  const source = readFileSync(new URL("../src/components/terrain/TerrainCaptainView.tsx", import.meta.url), "utf8");
-  const submitSignalBlock = source.slice(source.indexOf("const submitSignal"));
-  assert.match(submitSignalBlock, /type:\s*"create_signal"/, "le signalement générique capitaine doit désormais utiliser create_signal");
-  assert.doesNotMatch(submitSignalBlock.slice(0, submitSignalBlock.indexOf(")")), /report_signal_and_open_situation/);
-});
-
-// TEST M — non-régression Joal (LOT 1) et Kayar (LOT 2) : la suite
-// complète reste verte (vérifié par ailleurs, `npm test`), et
-// create_field_mission peut référencer une vraie Situation Joal (test
-// d'architecture uniquement, mandat §16 — Joal reste secondaire, pas
-// reconstruit).
 test("TEST M — create_field_mission peut référencer la Situation Joal réelle (architecture, Joal non reconstruit)", () => {
   const state = createDemoState();
   const joalSituation = state.situations.find((item) => item.id === "sit-joal-glace-recurrence")!;

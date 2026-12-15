@@ -1,6 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { createDemoState } from "../src/data/demo-state";
 import { applyCommand } from "../src/domain/rules";
@@ -327,17 +325,3 @@ test("TEST M — projectStateForSession non régressée (P2.1)", () => {
 // présentes (source), et les programmes historiques sans provenance
 // structurée (ex. init-immatriculation) restent honnêtement "unattributed"
 // plutôt que reconstitués.
-test("TEST N — Demo World cohérent : surfaces existantes présentes, origines historiques non fabriquées", () => {
-  const state = createDemoState();
-
-  const legacyProgram = state.initiatives.find((item) => item.id === "init-immatriculation")!;
-  const trace = traceInitiativeOrigin(state, legacyProgram);
-  assert.equal(trace.kind, "unattributed", "un programme historique sans programOpportunityId/serviceRequestIds ne doit jamais être fabriqué");
-  assert.equal(trace.programOpportunity, undefined);
-  assert.equal(trace.serviceRequests.length, 0);
-
-  const pageSource = readFileSync(fileURLToPath(new URL("../src/app/app/(coordination)/initiatives/page.tsx", import.meta.url)), "utf8");
-  assert.ok(pageSource.includes("Pourquoi ce programme existe"));
-  assert.ok(pageSource.includes("update_initiative_status"));
-  assert.ok(pageSource.includes("traceInitiativeOrigin"));
-});

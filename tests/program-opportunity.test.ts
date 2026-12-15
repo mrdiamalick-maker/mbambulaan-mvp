@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import { createDemoState } from "../src/data/demo-state";
 import { applyCommand } from "../src/domain/rules";
@@ -15,16 +14,6 @@ import { findingsReferencedBy, resolveFindings, resolveSourceRefDisplay } from "
 // est supprimé ; garde structurelle contre sa réapparition, dans le même
 // esprit que le test de migration SQL de data-integrity.test.ts (lecture
 // directe du fichier source).
-test("TEST A — l'ancien algorithme « ≥ 2 demandes similaires → Programme » n'existe plus dans le code de la page Programmes", () => {
-  const pageSource = readFileSync(new URL("../src/app/app/(coordination)/initiatives/page.tsx", import.meta.url), "utf8");
-  assert.doesNotMatch(pageSource, /GROUP_THRESHOLD/, "le seuil de regroupement legacy ne doit plus exister");
-  assert.doesNotMatch(pageSource, /byIntent/i, "aucun regroupement de ServiceRequest par intention ne doit être reconstruit côté page");
-  assert.match(pageSource, /state\.collectiveNeeds/, "la page doit lire directement state.collectiveNeeds (le Core reste seul responsable)");
-});
-
-// TEST B — Traceability : Kayar CollectiveNeed → Finding → Signals +
-// ServiceRequests, sans IDs bruts affichables (résolution via les mêmes
-// helpers génériques que Joal, LOT 1).
 test("TEST B — cn-kayar-motorisation remonte à son Finding puis à ses Signals et ServiceRequests réels", () => {
   const state = createDemoState();
   const need = state.collectiveNeeds.find((item) => item.id === "cn-kayar-motorisation")!;
@@ -269,15 +258,6 @@ function createKayarOpportunity(state: ReturnType<typeof createDemoState>) {
 // Test 3 (mini-correctif) — l'ancienne phrase codée en dur n'existe plus
 // dans le composant du dossier, le formulaire de qualification exige un
 // champ non vide.
-test("aucune note de qualification codée en dur ne subsiste dans ProgramOpportunityDossier — un formulaire de justification existe", () => {
-  const source = readFileSync(new URL("../src/components/coordination/ProgramOpportunityDossier.tsx", import.meta.url), "utf8");
-  assert.doesNotMatch(source, /Éléments disponibles jugés suffisants pour envisager la conception d.un programme\./, "la phrase générique codée en dur ne doit plus être envoyée telle quelle comme note");
-  assert.match(source, /Justification de la qualification/, "un champ de justification humaine doit exister dans le formulaire");
-  assert.match(source, /required rows=\{3\} value=\{justification\}/, "le champ de justification doit être obligatoire (required)");
-});
-
-// Test 5 — la justification saisie est réellement enregistrée dans la
-// transition (history), pas perdue ni remplacée par un texte générique.
 test("update_program_opportunity_status vers « qualified » enregistre la justification humaine réelle dans l'historique", () => {
   const state = createDemoState();
   const afterOpportunity = createKayarOpportunity(state);

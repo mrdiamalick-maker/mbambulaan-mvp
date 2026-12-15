@@ -65,14 +65,13 @@ export function SiteFooter() {
             <div className={s.footerCol}>
               <span className={s.footerTitle}>Produit</span>
               <Link href="/#demo" className={s.footerLink}>Essayer</Link>
-              <Link href="/solutions" className={s.footerLink}>Comment ça marche</Link>
+              <Link href="/#fonctionnement" className={s.footerLink}>Comment ça marche</Link>
               <Link href="/connexion" className={s.footerLink}>Se connecter</Link>
             </div>
             <div className={s.footerCol}>
               <span className={s.footerTitle}>Explorer</span>
               <Link href="/atlas" className={s.footerLink}>Atlas des territoires</Link>
               <Link href="/decouvrir" className={s.footerLink}>Découvrir la filière</Link>
-              <Link href="/opportunites" className={s.footerLink}>Opportunités</Link>
               <Link href="/mbambulaan" className={s.footerLink}>Le programme</Link>
             </div>
             <div className={s.footerCol}>
