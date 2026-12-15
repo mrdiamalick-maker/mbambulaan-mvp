@@ -27,15 +27,15 @@ export default async function ReseauPage() {
     <Shell space="hub" active="reseau" ctx={ctx} counts={{ relations: hubCounts(state).toProcess }}>
       <div className={pf.page}>
         <PageHead
-          over="Réseau et relais"
-          title="Les acteurs, les relais terrain et les postes de quai"
-          lead="Qui est dans le réseau, où, et avec quels services. Les relais et les postes de quai sont les yeux de Mbàmbulaan sur chaque quai."
+          over="Mbàmbulaan Hub · Réseau et relais"
+          title="L'équipe du programme sur chaque quai"
+          lead="Les relais et les postes de quai sont les yeux de Mbàmbulaan sur le littoral : recrutés sur place, formés, ils font remonter l'information et préviennent les acteurs de l'issue. Ce sont les emplois que crée le programme, avec les opérateurs du Hub."
         />
         <div className={`${pf.grid} ${pf.g4}`}>
           <Stat label="Acteurs du réseau" value={eco.actors} detail={`${eco.byRole.length} métiers`} />
           <Stat tone="blue" label="Relais et postes de quai" value={eco.relays} detail="Font remonter l'information du quai" />
           <Stat label="Organisations" value={eco.organizations} detail="GIE, collectifs, entreprises" />
-          <Stat label="Contacts WhatsApp inscrits" value={eco.whatsappContacts} detail="Inscrits par le parcours WhatsApp" />
+          <Stat label="Contacts inscrits par message" value={eco.whatsappContacts} detail="Inscrits par le parcours message" />
         </div>
         <div className={pf.split}>
           <Card title="Relais terrain et postes de quai" sub={`${relays.length} relais`}>

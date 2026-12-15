@@ -22,10 +22,10 @@ import { inter, poppins } from "./fonts";
 // fonctionnement en trois étapes et les impacts qui intéressent l'État et
 // ses partenaires. Le reste du site vit dans les pages dédiées.
 
-const STEPS: Array<{ icon: ReactNode; title: string; text: string }> = [
-  { icon: <MessageCircle size={26} />, title: "Le terrain signale", text: "Pêcheurs, mareyeurs, transformatrices : par un appel, le relais du quai ou un message vocal, dans leur langue." },
-  { icon: <Radar size={26} />, title: "Le Hub vérifie et suit", text: "Des opérateurs formés qualifient chaque signal et le suivent jusqu'au résultat." },
-  { icon: <Landmark size={26} />, title: "L'État décide", text: "Une vue nationale à jour, quai par quai, et des projets étayés pour les partenaires." }
+const STEPS: Array<{ icon: ReactNode; space: string; title: string; text: string; jobs?: string }> = [
+  { icon: <MessageCircle size={26} />, space: "Terrain", title: "Le terrain signale", text: "Pêcheurs, mareyeurs, transformatrices : par un appel, le relais du quai ou un message vocal, dans leur langue." },
+  { icon: <Radar size={26} />, space: "Hub", title: "Le Hub vérifie et suit", text: "Relais et opérateurs formés qualifient chaque signal, le suivent jusqu'au résultat et préviennent celui qui a signalé.", jobs: "Des emplois pour les jeunes du littoral" },
+  { icon: <Landmark size={26} />, space: "État", title: "L'État décide", text: "Une vue nationale à jour, quai par quai, et des projets étayés pour les partenaires." }
 ];
 
 const IMPACTS: Array<{ icon: ReactNode; title: string; text: string }> = [
@@ -88,17 +88,21 @@ export function LaunchPage() {
           <div className={s.wrap}>
             <div className={h.head}>
               <span className={s.over}>Comment ça marche</span>
-              <h2 className={h.h2}>Un signal du quai, suivi jusqu&apos;au résultat.</h2>
+              <h2 className={h.h2}>Trois espaces, un seul fil : du quai à la décision.</h2>
             </div>
             <ol className={h.steps}>
               {STEPS.map((step, index) => (
-                <li key={step.title} className={h.step}>
+                <li key={step.title} className={`${h.step} ${step.jobs ? h.stepHub : ""}`}>
                   <span className={h.stepTop}>
                     <span className={h.stepIcon}>{step.icon}</span>
                     <span className={h.stepNum}>{index + 1}</span>
                   </span>
-                  <h3 className={h.h3}>{step.title}</h3>
-                  <p className={h.p}>{step.text}</p>
+                  <span className={h.stepBody}>
+                    <span className={h.space}>Espace {step.space}</span>
+                    <h3 className={h.h3}>{step.title}</h3>
+                    <p className={h.p}>{step.text}</p>
+                    {step.jobs && <span className={h.jobs}>{step.jobs}</span>}
+                  </span>
                 </li>
               ))}
             </ol>

@@ -8,6 +8,7 @@ import { atlasData } from "@/domain/plateforme-atlas";
 import { kpis, priorityViews } from "@/domain/plateforme-analytics";
 import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
+import { SpaceChain } from "@/components/plateforme/SpaceChain";
 import {
   alertsWithNames,
   decisionQueue,
@@ -53,6 +54,7 @@ export default async function EtatVueNationale() {
   return (
     <Shell space="etat" active="vue" ctx={ctx} counts={{ decisions: queue.length }}>
       <div className={pf.page}>
+        <SpaceChain current="etat" spaces={ctx.spaces} />
         <PageHead
           over="Mbàmbulaan État · Tour de contrôle nationale"
           title="Le littoral, du quai à la décision"

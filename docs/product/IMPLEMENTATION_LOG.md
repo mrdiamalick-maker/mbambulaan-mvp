@@ -573,3 +573,4 @@ Nouvelle plateforme sous `/espace`, dans la Charte Mbàmbulaan (Poppins/Inter au
 - Visite guidée en 7 étapes (État, Atlas, Priorités, Terrain, Hub, Impacts, Note) avec reprise et sortie libre.
 - Nouvelle page État « Impacts et financements » : emploi, sécurité, climat et littoral, économie bleue, femmes transformatrices, transparence ; indicateurs calculés, sources citées, cadre de résultats du pilote.
 - Priorité « Climat, littoral et environnement » ; navigation mobile sur une ligne ; libellés WhatsApp neutralisés côté État.
+- Frontière Terrain → Hub → État rappelée en tête de chaque accueil d'espace (qui y travaille, ce qu'on y fait) ; accueil public « Trois espaces, un seul fil » avec le Hub mis en avant ; bandeau « Des emplois pour les jeunes du littoral » sur l'accueil du Hub ; page Réseau et relais présentée comme l'équipe du programme ; visite guidée en 8 étapes (ajout « Hub · des emplois sur chaque quai »).

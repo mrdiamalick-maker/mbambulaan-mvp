@@ -33,3 +33,10 @@ test("les impacts couvrent six domaines finançables, chacun avec une source et 
     assert.ok(v.levers.length > 0);
   }
 });
+
+test("chaque accueil d'espace rappelle la frontière Terrain → Hub → État, et le Hub montre les emplois créés", () => {
+  for (const [path, space] of [["../src/app/espace/etat/page.tsx", "etat"], ["../src/app/espace/hub/page.tsx", "hub"], ["../src/app/espace/terrain/page.tsx", "terrain"]]) {
+    assert.ok(read(path).includes(`<SpaceChain current="${space}"`), path);
+  }
+  assert.ok(read("../src/app/espace/hub/page.tsx").includes("Des emplois pour les jeunes du littoral"));
+});

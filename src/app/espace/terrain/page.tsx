@@ -2,6 +2,7 @@ import { Shell } from "@/components/plateforme/Shell";
 import { PageHead, pf } from "@/components/plateforme/ui";
 import { TerrainPhone } from "@/components/plateforme/TerrainPhone";
 import { requireSpace } from "@/server/plateforme-access";
+import { SpaceChain } from "@/components/plateforme/SpaceChain";
 import { isBeta } from "@/server/platform-mode";
 import { ActorsValue } from "@/components/plateforme/ActorsValue";
 
@@ -13,6 +14,7 @@ export default async function TerrainPage() {
     return (
       <Shell space="terrain" active="whatsapp" ctx={ctx}>
         <div className={pf.page}>
+        <SpaceChain current="terrain" spaces={ctx.spaces} />
           <PageHead
             over="Mbàmbulaan Terrain"
             title="Ce que Mbàmbulaan apporte aux acteurs du quai"
@@ -26,6 +28,7 @@ export default async function TerrainPage() {
   return (
     <Shell space="terrain" active="whatsapp" ctx={ctx}>
       <div className={pf.page}>
+        <SpaceChain current="terrain" spaces={ctx.spaces} />
         <PageHead
           over="Mbàmbulaan Terrain · Canal message"
           title="Le quai parle, Mbàmbulaan comprend"
