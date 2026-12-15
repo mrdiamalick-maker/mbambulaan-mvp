@@ -190,7 +190,7 @@ async function ensureBootstrapAdmin(normalizedEmail: string) {
   const email = process.env.MBAMBULAAN_ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.MBAMBULAAN_ADMIN_PASSWORD;
   if (!email || !password || email !== normalizedEmail) return;
-  if (!database() && process.env.MBAMBULAAN_MODE !== "beta") return;
+  if (!database() && process.env.MBAMBULAAN_MODE !== "beta" && process.env.MBAMBULAAN_DATA !== "simulation") return;
   await createAccount({
     email,
     password,
@@ -206,7 +206,7 @@ async function findStoredByEmail(email: string): Promise<StoredAccount | null> {
   if (!db) {
     await ensureDemoAccount();
     let found = memoryAccounts.find((account) => account.email === normalized) ?? null;
-    if (!found && process.env.MBAMBULAAN_MODE === "beta") {
+    if (!found && (process.env.MBAMBULAAN_MODE === "beta" || process.env.MBAMBULAAN_DATA === "simulation")) {
       await ensureBootstrapAdmin(normalized);
       found = memoryAccounts.find((account) => account.email === normalized) ?? null;
     }
