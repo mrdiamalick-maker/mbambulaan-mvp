@@ -3,7 +3,6 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, Boxes, Cpu, Database, Handshake, Landmark, MessageCircle, Network, Radar, Recycle, Rocket, Ship, Warehouse } from "lucide-react";
 import { SitePage, SiteHero, site as s } from "@/components/site/SitePage";
-import { PHOTOS } from "@/data/public-v2-content";
 
 // Le programme : pourquoi maintenant, les trois espaces, les trois piliers
 // (plateforme, accélérateur, conseil), la vision de l'équipe et qui porte
@@ -58,7 +57,7 @@ export default function MbambulaanPage() {
         }
         aside={
           <div style={{ position: "relative", aspectRatio: "4 / 3", borderRadius: 30, overflow: "hidden", background: "#0A2F55" }}>
-            <Image src={PHOTOS.pir} alt="Pirogues sur une plage de débarquement au Sénégal" fill sizes="(min-width: 900px) 40vw, 100vw" style={{ objectFit: "cover" }} priority />
+            <Image src="/images/photos/accueil-littoral.jpg" alt="Débarquement du poisson à l'aube sur une plage du littoral sénégalais" fill sizes="(min-width: 900px) 40vw, 100vw" style={{ objectFit: "cover" }} priority />
           </div>
         }
       />
@@ -118,7 +117,7 @@ export default function MbambulaanPage() {
         </div>
       </section>
 
-      <section className={`${s.section} ${s.sectionNight}`}>
+      <section className={`${s.section} ${s.sectionNight}`} style={{ background: "linear-gradient(rgba(4,36,66,0.93), rgba(4,36,66,0.96)), url('/images/photos/port-connexion.jpg') center / cover no-repeat" }}>
         <div className={s.wrap}>
           <div className={s.sectionHead}>
             <span className={s.over} style={{ color: "#9FD6F2" }}>Notre vision</span>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ClipboardCheck, Database, FileStack, GraduationCap, Map as MapIcon, Megaphone } from "lucide-react";
 import { Shell } from "@/components/plateforme/Shell";
-import { PageHead, pf } from "@/components/plateforme/ui";
+import { PageHead, pf, PhotoBand } from "@/components/plateforme/ui";
 import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
 import { decisionQueue, maturityLabels, projectPortfolio } from "@/domain/plateforme";
@@ -56,6 +56,7 @@ export default async function AccelerateurPage() {
           lead="Mbàmbulaan ne se contente pas d'observer. L'équipe repère les opportunités économiques dans ce que le terrain remonte, les transforme en projets, accompagne ceux qui les portent et appuie l'État dans le pilotage. Mbàmbulaan identifie ; la priorisation se fait avec l'État."
           takeaway="Mbàmbulaan transforme ce que le terrain signale en opportunités économiques, puis en projets finançables."
         />
+        <PhotoBand src="/images/photos/port-connexion.jpg" alt="Des pirogues au premier plan, un grand port de commerce au loin" title="Relier la pêche artisanale aux ports, aux marchés et aux investisseurs." text="Mbàmbulaan identifie les opportunités ; la priorisation se fait avec l'État." />
 
         <ol className={a.pipe} aria-label="Du signal au programme">
           {steps.map((step, i) => (

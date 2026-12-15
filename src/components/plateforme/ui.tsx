@@ -94,3 +94,14 @@ export function Bar({ ratio, tone = "blue", dark }: { ratio: number; tone?: "blu
 export function Empty({ children }: { children: ReactNode }) {
   return <div className={s.empty}>{children}</div>;
 }
+
+// Bandeau photo : une image du terrain et une phrase, pour donner un visage
+// aux chiffres. Les photos sont des illustrations.
+export function PhotoBand({ src, alt, title, text }: { src: string; alt: string; title: string; text?: string }) {
+  return (
+    <section className={s.photoBand} style={{ backgroundImage: `linear-gradient(100deg, rgba(4,36,66,0.94) 25%, rgba(4,36,66,0.35) 100%), url(${src})` }} role="img" aria-label={alt}>
+      <span className={s.photoTitle}>{title}</span>
+      {text && <span className={s.photoText}>{text}</span>}
+    </section>
+  );
+}

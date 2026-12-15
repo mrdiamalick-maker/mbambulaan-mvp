@@ -26,15 +26,15 @@ import { inter, poppins } from "./fonts";
 // ses partenaires. Le reste du site vit dans les pages dédiées.
 
 const STEPS: Array<{ icon: ReactNode; space: string; title: string; text: string; jobs?: string; photo: string; alt: string }> = [
-  { icon: <MessageCircle size={26} />, space: "Terrain", title: "Le terrain signale", text: "Pêcheurs, mareyeurs, transformatrices : par un appel, le relais du quai ou un message vocal, dans leur langue.", photo: "/images/public-v2/quai.jpg", alt: "Débarquement du poisson sur une plage du littoral" },
-  { icon: <Radar size={26} />, space: "Hub", title: "Le Hub vérifie et suit", text: "Relais et opérateurs formés qualifient chaque signal, le suivent jusqu'au résultat et préviennent celui qui a signalé.", jobs: "Des emplois pour les jeunes du littoral", photo: "/images/public-v2/relais.jpg", alt: "Un relais terrain échange avec des acteurs du quai" },
-  { icon: <Landmark size={26} />, space: "État", title: "L'État décide", text: "Une vue nationale à jour, quai par quai, et des projets étayés pour les partenaires.", photo: "/images/atlas-cover.jpg", alt: "Le littoral sénégalais vu d'en haut, pirogues dans la baie" }
+  { icon: <MessageCircle size={26} />, space: "Terrain", title: "Le terrain signale", text: "Pêcheurs, mareyeurs, transformatrices : par un appel, le relais du quai ou un message vocal, dans leur langue.", photo: "/images/photos/terrain-signal.jpg", alt: "Une transformatrice signale un problème par téléphone depuis son site de fumage" },
+  { icon: <Radar size={26} />, space: "Hub", title: "Le Hub vérifie et suit", text: "Relais et opérateurs formés qualifient chaque signal, le suivent jusqu'au résultat et préviennent celui qui a signalé.", jobs: "Des emplois pour les jeunes du littoral", photo: "/images/photos/hub-relais.jpg", alt: "Une relais terrain échange avec deux pêcheurs, tablette en main" },
+  { icon: <Landmark size={26} />, space: "État", title: "L'État décide", text: "Une vue nationale à jour, quai par quai, et des projets étayés pour les partenaires.", photo: "/images/photos/etat-decision.jpg", alt: "Des responsables étudient une carte du littoral en réunion" }
 ];
 
-const PILLARS: Array<{ icon: ReactNode; title: string; text: string }> = [
-  { icon: <Radar size={24} />, title: "Une plateforme", text: "Voir le littoral quai par quai et suivre chaque signal jusqu'au résultat." },
-  { icon: <Rocket size={24} />, title: "Un accélérateur d'opportunités", text: "Repérer dans le terrain les opportunités économiques, en faire des projets et accompagner ceux qui les portent." },
-  { icon: <Handshake size={24} />, title: "Un partenaire conseil de l'État", text: "Pilotage de programmes, montage de projets finançables, études, formation, concertation nationale." }
+const PILLARS: Array<{ icon: ReactNode; title: string; text: string; photo: string; alt: string }> = [
+  { icon: <Radar size={24} />, title: "Une plateforme", text: "Voir le littoral quai par quai et suivre chaque signal jusqu'au résultat.", photo: "/images/photos/hub-coordination.jpg", alt: "Une équipe de coordination devant une carte du littoral" },
+  { icon: <Rocket size={24} />, title: "Un accélérateur d'opportunités", text: "Repérer dans le terrain les opportunités économiques, en faire des projets et accompagner ceux qui les portent.", photo: "/images/photos/quai-froid.jpg", alt: "De la glace versée sur le poisson frais au quai" },
+  { icon: <Handshake size={24} />, title: "Un partenaire conseil de l'État", text: "Pilotage de programmes, montage de projets finançables, études, formation, concertation nationale.", photo: "/images/photos/jeunes-formation.jpg", alt: "Une formation de jeunes du littoral sur la plage" }
 ];
 
 const IMPACTS: Array<{ icon: ReactNode; title: string; text: string }> = [
@@ -66,7 +66,7 @@ export function LaunchPage() {
       </header>
 
       <main>
-        <section className={s.hero}>
+        <section className={s.hero} style={{ background: "linear-gradient(100deg, rgba(4,36,66,0.97) 0%, rgba(4,36,66,0.88) 50%, rgba(4,36,66,0.72) 100%), url('/images/photos/accueil-littoral.jpg') center / cover no-repeat" }}>
           <div className={`${s.wrap} ${h.heroGrid}`}>
             <div className={h.heroCopy}>
               <span className={s.pill}>
@@ -132,6 +132,7 @@ export function LaunchPage() {
             <div className={h.pillars}>
               {PILLARS.map((item) => (
                 <article key={item.title} className={h.pillar}>
+                  <span className={h.pillarPhoto}><Image src={item.photo} alt={item.alt} fill sizes="(min-width: 960px) 33vw, 100vw" style={{ objectFit: "cover" }} /></span>
                   <span className={h.stepIcon}>{item.icon}</span>
                   <h3 className={h.h3}>{item.title}</h3>
                   <p className={h.p}>{item.text}</p>

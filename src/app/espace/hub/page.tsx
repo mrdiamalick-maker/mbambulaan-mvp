@@ -57,7 +57,7 @@ export default async function HubPage() {
           title="Tout ce qui arrive du terrain, en direct"
           lead="Le Hub est le cœur du programme : des relais sur chaque quai et des opérateurs formés vérifient chaque signal, ouvrent les situations, mobilisent les bons acteurs et préviennent celui qui a signalé. Ce qui est traité ici remonte à l'État."
         />
-        <section className={pf.cardNight} style={{ borderRadius: 16, padding: "20px 24px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 18, alignItems: "center" }}>
+        <section className={pf.cardNight} style={{ background: "linear-gradient(100deg, rgba(4,36,66,0.96) 30%, rgba(4,36,66,0.75)), url('/images/photos/jeunes-formation.jpg') center / cover no-repeat", borderRadius: 16, padding: "22px 24px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 18, alignItems: "center" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             <span style={{ font: "600 12px var(--font-ui)", textTransform: "uppercase", color: "#9FD6F2" }}>Des emplois pour les jeunes du littoral</span>
             <span style={{ font: "600 18px/1.35 var(--font-display, Poppins)" }}>Un relais de confiance par quai, des opérateurs formés au Hub : de nouveaux métiers sur place.</span>

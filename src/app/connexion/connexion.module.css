@@ -42,3 +42,5 @@
 .discoverNote { font-size: 13.5px; opacity: 0.92; }
 .cardOver { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; color: #004c93; }
 .cardLead { margin: 0; font-size: 14.5px; line-height: 1.5; color: #69727d; }
+
+.page { background: linear-gradient(100deg, rgba(4, 36, 66, 0.97) 0%, rgba(4, 36, 66, 0.9) 55%, rgba(4, 36, 66, 0.8) 100%), url("/images/photos/accueil-littoral.jpg") center / cover no-repeat; }

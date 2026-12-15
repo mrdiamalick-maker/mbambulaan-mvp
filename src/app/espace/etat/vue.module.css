@@ -1,4 +1,4 @@
-.hero { position: relative; overflow: hidden; border-radius: 16px; color: #ffffff; background: #042442 url("/images/atlas-cover.jpg") center / cover no-repeat; }
+.hero { position: relative; overflow: hidden; border-radius: 16px; color: #ffffff; background: #042442 url("/images/photos/accueil-littoral.jpg") center / cover no-repeat; }
 .hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(4, 36, 66, 0.97) 0%, rgba(4, 36, 66, 0.9) 45%, rgba(4, 36, 66, 0.55) 100%); }
 .heroInner { position: relative; display: flex; flex-direction: column; gap: 16px; padding: clamp(22px, 3.5vw, 40px); max-width: 920px; }
 .over { font-size: 12px; font-weight: 600; text-transform: uppercase; color: #9fd6f2; }

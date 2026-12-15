@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, BriefcaseBusiness, LifeBuoy, Waves, Fish, HandHeart, Scale } from "lucide-react";
 import type { ReactNode } from "react";
 import { Shell } from "@/components/plateforme/Shell";
-import { PageHead, pf } from "@/components/plateforme/ui";
+import { PageHead, pf, PhotoBand } from "@/components/plateforme/ui";
 import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
 import { decisionQueue } from "@/domain/plateforme";
@@ -50,6 +50,7 @@ export default async function ImpactsPage() {
           lead="Emploi des jeunes, sécurité en mer, climat, économie bleue, inclusion des femmes, transparence : ce que Mbàmbulaan change sur le littoral, mesuré en continu, et ce que les partenaires peuvent financer."
           takeaway="Chaque franc investi dans Mbàmbulaan se relie à des emplois, des vies protégées, du poisson sauvé et des décisions tracées."
         />
+        <PhotoBand src="/images/photos/littoral-climat.jpg" alt="Un village de pêcheurs protège son quai de l'érosion" title="Emploi, sécurité, climat, économie bleue : des impacts concrets sur chaque quai." />
 
         <section className={i.why} aria-label="Pourquoi maintenant">
           {WHY.map((w) => (

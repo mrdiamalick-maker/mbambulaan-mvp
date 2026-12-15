@@ -81,3 +81,9 @@
   .finalActions { width: 100%; }
   .finalActions a:first-child { width: 100%; justify-content: center; }
 }
+
+.pillar { overflow: hidden; }
+.pillarPhoto { position: relative; display: block; height: 170px; margin: -24px -24px 6px; background: #0a2f55; }
+@media (max-width: 640px) {
+  .pillarPhoto { grid-column: 1 / -1; height: 140px; margin: -16px -16px 12px; }
+}

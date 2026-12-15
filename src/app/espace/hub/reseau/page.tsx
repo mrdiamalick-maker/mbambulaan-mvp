@@ -1,5 +1,5 @@
 import { Shell } from "@/components/plateforme/Shell";
-import { Card, PageHead, Pill, Stat, pf } from "@/components/plateforme/ui";
+import { Card, PageHead, Pill, Stat, pf, PhotoBand } from "@/components/plateforme/ui";
 import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
 import { hubCounts } from "@/domain/plateforme-live";
@@ -31,6 +31,7 @@ export default async function ReseauPage() {
           title="L'équipe du programme sur chaque quai"
           lead="Les relais et les postes de quai sont les yeux de Mbàmbulaan sur le littoral : recrutés sur place, formés, ils font remonter l'information et préviennent les acteurs de l'issue. Ce sont les emplois que crée le programme, avec les opérateurs du Hub."
         />
+        <PhotoBand src="/images/photos/hub-relais.jpg" alt="Une relais terrain échange avec des pêcheurs" title="Des relais recrutés sur place, formés, sur chaque quai." text="Les premiers emplois créés par le programme, avec les opérateurs du Hub." />
         <div className={`${pf.grid} ${pf.g4}`}>
           <Stat label="Acteurs du réseau" value={eco.actors} detail={`${eco.byRole.length} métiers`} />
           <Stat tone="blue" label="Relais et postes de quai" value={eco.relays} detail="Font remonter l'information du quai" />
