@@ -583,3 +583,11 @@ Nouvelle plateforme sous `/espace`, dans la Charte Mbàmbulaan (Poppins/Inter au
 - /mbambulaan : pourquoi maintenant (faits sourcés), trois espaces, trois piliers, vision de l'équipe (jumeau numérique, plateforme de données, infrastructures, ports de Dakar et Ndayane, économie circulaire et solidaire, petite échelle), deux chemins de croissance.
 - Connexion : deux entrées seulement, « Découvrir la plateforme » et « Se connecter » (équipe et partenaires du pilote) ; accès directs de démonstration retirés.
 - Accueil : photos dans les trois espaces ; en-tête et pied de page simplifiés. Accélérateur : pistes et offre de conseil reprises des idées de l'équipe.
+
+## 2026-12-15 — Lot 2 : espace État
+
+- Vue nationale refaite en briefing : bandeau photo « Le littoral, cette semaine » avec une phrase de synthèse et quatre chiffres, fil en direct Terrain → Hub → État, alertes à anticiper, priorités, Atlas, liens vers impacts, accélérateur et note.
+- Navigation de l'État regroupée en trois temps : Voir, Décider, Développer ; Hub : Traiter, Le réseau. Entrée active soulignée.
+- Chaque page État porte une ligne « À retenir » calculée sur les données.
+- « Note pour le cabinet » devient « Note de situation » (pour le ministre et les décideurs).
+- Décisions : les 15 plus urgentes et 8 alertes affichées.

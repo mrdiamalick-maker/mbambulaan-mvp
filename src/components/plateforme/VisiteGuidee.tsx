@@ -18,7 +18,7 @@ const STEPS = [
   { href: "/espace/hub/reseau", title: "Hub · des emplois sur chaque quai", text: "Un relais de confiance par quai, des opérateurs formés au Hub : des métiers nouveaux pour les jeunes du littoral." },
   { href: "/espace/etat/impacts", title: "État · impacts et financements", text: "Emploi, sécurité, climat, économie bleue, inclusion des femmes : ce que le programme change, mesuré, et ce que les partenaires peuvent financer." },
   { href: "/espace/etat/accelerateur", title: "Accélérateur et conseil", text: "Plus qu'une plateforme : l'équipe repère les opportunités économiques, les transforme en projets et accompagne l'État dans le pilotage." },
-  { href: "/espace/etat/note", title: "État · la note pour le cabinet", text: "Une page de synthèse, à jour, prête à imprimer ou à envoyer." }
+  { href: "/espace/etat/note", title: "État · la note de situation", text: "Une page de synthèse pour le ministre et les décideurs, à jour, prête à imprimer ou à envoyer." }
 ];
 
 const COOKIE = "mbambulaan_visite";

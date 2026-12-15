@@ -46,6 +46,7 @@ export default async function InfrastructuresPage({ searchParams }: { searchPara
           over="Infrastructures du littoral"
           title="Froid, glace, pesée, transport : ce qui tient et ce qui lâche"
           lead="L'état de chaque équipement, la capacité réellement disponible, et depuis quand l'information n'a pas été mise à jour. C'est la base pour prévenir les pannes et prioriser les investissements."
+          takeaway={`${totals.indisponible} équipements à l'arrêt et ${totals.fragile} fragiles sur ${totals.total} suivis : chaque panne de froid, c'est du poisson perdu.`}
         />
 
         <div className={`${pf.grid} ${pf.g4}`}>

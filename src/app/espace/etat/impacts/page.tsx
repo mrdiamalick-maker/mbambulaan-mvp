@@ -48,6 +48,7 @@ export default async function ImpactsPage() {
           over="Mbàmbulaan État · Impacts et financements"
           title="Un programme qui se finance par ses impacts"
           lead="Emploi des jeunes, sécurité en mer, climat, économie bleue, inclusion des femmes, transparence : ce que Mbàmbulaan change sur le littoral, mesuré en continu, et ce que les partenaires peuvent financer."
+          takeaway="Chaque franc investi dans Mbàmbulaan se relie à des emplois, des vies protégées, du poisson sauvé et des décisions tracées."
         />
 
         <section className={i.why} aria-label="Pourquoi maintenant">
@@ -100,7 +101,7 @@ export default async function ImpactsPage() {
           <span>{isBeta() ? "Indicateurs calculés sur les données du pilote." : "Indicateurs calculés sur les données de démonstration. Aucun partenaire n'est engagé à ce stade."}</span>
           <span className={i.links}>
             <Link href="/espace/etat/portefeuille" className={pf.link}>Projets à financer <ArrowRight size={16} /></Link>
-            <Link href="/espace/etat/note" className={pf.link}>Note pour le cabinet <ArrowRight size={16} /></Link>
+            <Link href="/espace/etat/note" className={pf.link}>Note de situation <ArrowRight size={16} /></Link>
           </span>
         </div>
       </div>

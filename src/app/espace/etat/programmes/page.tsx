@@ -26,6 +26,7 @@ export default async function ProgrammesPage() {
           over="Suivi des programmes"
           title="Des situations du terrain aux programmes financés"
           lead={`Chaque programme garde le lien avec les situations qui l'ont fait naître, son budget, ses financements et ses indicateurs. ${isBeta() ? "Les montants sont ceux saisis lors de l'instruction." : "Les montants sont ceux du jeu de démonstration."}`}
+          takeaway={`${programmes.length} programmes pour ${formatFcfa(budget)} ; ${formatFcfa(toMobilize)} restent à mobiliser auprès des partenaires.`}
         />
 
         <div className={`${pf.grid} ${pf.g4}`}>

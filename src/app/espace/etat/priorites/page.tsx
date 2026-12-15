@@ -19,6 +19,7 @@ export default async function PrioritesPage() {
   const views = priorityViews(state);
   const totalVoices = views.reduce((s, v) => s + v.voices, 0);
 
+  const top = [...views].sort((a, b) => b.open - a.open)[0];
   return (
     <Shell space="etat" active="priorites" ctx={ctx} counts={{ decisions: decisionQueue(state).length }}>
       <div className={pf.page}>
@@ -26,6 +27,7 @@ export default async function PrioritesPage() {
           over="Mbàmbulaan État · Priorités nationales"
           title="Ce que l'État demande, ce que le terrain dit"
           lead="Les priorités affichées par l'État pour la pêche artisanale, et pour chacune ce qui remonte des quais, ce qui est en cours et ce qui est réglé. Le rattachement est calculé à partir du sujet de chaque remontée."
+          takeaway={top ? `Priorité la plus active : ${top.title.toLowerCase()}, avec ${top.open} situations ouvertes et ${top.voices} remontées du terrain.` : undefined}
         />
 
         <div className={p.grid}>

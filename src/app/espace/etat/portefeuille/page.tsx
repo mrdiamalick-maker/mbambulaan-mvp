@@ -30,6 +30,7 @@ export default async function PortefeuillePage() {
           title="Des besoins du terrain aux projets finançables"
           lead="Chaque projet naît de ce que le terrain remonte, avec ses preuves, ses territoires et les partenaires de développement qu'il serait pertinent d'approcher. La priorisation se fait avec l'État ; aucun partenaire n'est engagé à ce jour."
           aside={<PrintButton label="Exporter le portefeuille" />}
+          takeaway={`${projects.length} projets nés du terrain, dont ${ready} prêts à présenter aux partenaires, appuyés par ${proofs} preuves venues des quais.`}
         />
         <Link href="/espace/etat/opportunites" className={pf.link} style={{ alignSelf: "flex-start" }}>Voir le détail des besoins remontés <ArrowRight size={16} /></Link>
         <div className={`${pf.grid} ${pf.g4}`}>

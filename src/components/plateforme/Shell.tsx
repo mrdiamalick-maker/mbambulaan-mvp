@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import {
   ArrowLeftRight,
   ClipboardList,
@@ -38,33 +38,34 @@ interface NavItem {
   label: string;
   href: string;
   icon: ReactNode;
+  group?: string;
 }
 
 const ICON = { size: 18, strokeWidth: 1.9 } as const;
 
 export const NAV: Record<Space, NavItem[]> = {
   etat: [
-    { key: "vue", label: "Vue nationale", href: "/espace/etat", icon: <Landmark {...ICON} /> },
-    { key: "priorites", label: "Priorités nationales", href: "/espace/etat/priorites", icon: <Target {...ICON} /> },
-    { key: "atlas", label: "Atlas du littoral", href: "/espace/etat/atlas", icon: <MapIcon {...ICON} /> },
-    { key: "tableaux", label: "Tableaux de bord", href: "/espace/etat/tableaux", icon: <ChartColumn {...ICON} /> },
-    { key: "territoires", label: "Quais et territoires", href: "/espace/etat/territoires", icon: <MapPinned {...ICON} /> },
-    { key: "infrastructures", label: "Infrastructures", href: "/espace/etat/infrastructures", icon: <Snowflake {...ICON} /> },
-    { key: "portefeuille", label: "Projets à financer", href: "/espace/etat/portefeuille", icon: <HandCoins {...ICON} /> },
-    { key: "programmes", label: "Programmes", href: "/espace/etat/programmes", icon: <ClipboardList {...ICON} /> },
-    { key: "decisions", label: "Décisions et alertes", href: "/espace/etat/decisions", icon: <ListChecks {...ICON} /> },
-    { key: "impacts", label: "Impacts et financements", href: "/espace/etat/impacts", icon: <Leaf {...ICON} /> },
-    { key: "accelerateur", label: "Accélérateur et conseil", href: "/espace/etat/accelerateur", icon: <Rocket {...ICON} /> },
-    { key: "note", label: "Note pour le cabinet", href: "/espace/etat/note", icon: <FileText {...ICON} /> }
+    { key: "vue", group: "Voir", label: "Vue nationale", href: "/espace/etat", icon: <Landmark {...ICON} /> },
+    { key: "atlas", group: "Voir", label: "Atlas du littoral", href: "/espace/etat/atlas", icon: <MapIcon {...ICON} /> },
+    { key: "priorites", group: "Voir", label: "Priorités nationales", href: "/espace/etat/priorites", icon: <Target {...ICON} /> },
+    { key: "territoires", group: "Voir", label: "Quais et territoires", href: "/espace/etat/territoires", icon: <MapPinned {...ICON} /> },
+    { key: "tableaux", group: "Voir", label: "Tableaux de bord", href: "/espace/etat/tableaux", icon: <ChartColumn {...ICON} /> },
+    { key: "decisions", group: "Décider", label: "Décisions et alertes", href: "/espace/etat/decisions", icon: <ListChecks {...ICON} /> },
+    { key: "infrastructures", group: "Décider", label: "Infrastructures", href: "/espace/etat/infrastructures", icon: <Snowflake {...ICON} /> },
+    { key: "programmes", group: "Décider", label: "Programmes", href: "/espace/etat/programmes", icon: <ClipboardList {...ICON} /> },
+    { key: "impacts", group: "Développer", label: "Impacts et financements", href: "/espace/etat/impacts", icon: <Leaf {...ICON} /> },
+    { key: "portefeuille", group: "Développer", label: "Projets à financer", href: "/espace/etat/portefeuille", icon: <HandCoins {...ICON} /> },
+    { key: "accelerateur", group: "Développer", label: "Accélérateur et conseil", href: "/espace/etat/accelerateur", icon: <Rocket {...ICON} /> },
+    { key: "note", group: "Développer", label: "Note de situation", href: "/espace/etat/note", icon: <FileText {...ICON} /> }
   ],
   hub: [
-    { key: "tour", label: "Tour de contrôle", href: "/espace/hub", icon: <Gauge {...ICON} /> },
-    { key: "capter", label: "Capter un signal", href: "/espace/hub/capter", icon: <ClipboardPen {...ICON} /> },
-    { key: "relations", label: "Besoins et capacités", href: "/espace/hub/relations", icon: <ArrowLeftRight {...ICON} /> },
-    { key: "situations", label: "Situations", href: "/espace/hub/situations", icon: <Waypoints {...ICON} /> },
-    { key: "equipements", label: "Équipements", href: "/espace/hub/equipements", icon: <Snowflake {...ICON} /> },
-    { key: "reseau", label: "Réseau et relais", href: "/espace/hub/reseau", icon: <Network {...ICON} /> },
-    { key: "equipe", label: "Équipe et accès", href: "/espace/hub/equipe", icon: <UsersRound {...ICON} /> }
+    { key: "tour", group: "Traiter", label: "Tour de contrôle", href: "/espace/hub", icon: <Gauge {...ICON} /> },
+    { key: "capter", group: "Traiter", label: "Capter un signal", href: "/espace/hub/capter", icon: <ClipboardPen {...ICON} /> },
+    { key: "relations", group: "Traiter", label: "Besoins et capacités", href: "/espace/hub/relations", icon: <ArrowLeftRight {...ICON} /> },
+    { key: "situations", group: "Traiter", label: "Situations", href: "/espace/hub/situations", icon: <Waypoints {...ICON} /> },
+    { key: "equipements", group: "Le réseau", label: "Équipements", href: "/espace/hub/equipements", icon: <Snowflake {...ICON} /> },
+    { key: "reseau", group: "Le réseau", label: "Réseau et relais", href: "/espace/hub/reseau", icon: <Network {...ICON} /> },
+    { key: "equipe", group: "Le réseau", label: "Équipe et accès", href: "/espace/hub/equipe", icon: <UsersRound {...ICON} /> }
   ],
   terrain: [
     { key: "whatsapp", label: "Pour les acteurs", href: "/espace/terrain", icon: <MessageCircle {...ICON} /> },
@@ -111,12 +112,15 @@ export function Shell({
           )}
 
           <nav className={s.navList} data-pf-nav aria-label={`Navigation ${SPACE_NAMES[space]}`}>
-            {NAV[space].filter((item) => item.key !== "equipe" || (ctx.session.role === "administrateur" && !ctx.session.demo)).map((item) => (
-              <Link key={item.key} href={item.href} className={`${s.navItem} ${item.key === active ? s.navOn : ""}`} aria-current={item.key === active ? "page" : undefined}>
+            {NAV[space].filter((item) => item.key !== "equipe" || (ctx.session.role === "administrateur" && !ctx.session.demo)).map((item, index, list) => (
+              <Fragment key={item.key}>
+              {item.group && item.group !== list[index - 1]?.group ? <span className={s.navGroup}>{item.group}</span> : null}
+              <Link href={item.href} className={`${s.navItem} ${item.key === active ? s.navOn : ""}`} aria-current={item.key === active ? "page" : undefined}>
                 {item.icon}
                 {item.label}
                 {counts?.[item.key] ? <span className={s.navCount}>{counts[item.key]}</span> : null}
               </Link>
+              </Fragment>
             ))}
           </nav>
 

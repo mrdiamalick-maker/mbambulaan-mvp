@@ -6,15 +6,20 @@ import { isBeta } from "@/server/platform-mode";
 
 export { s as pf };
 
-export function PageHead({ over, title, lead, aside }: { over: string; title: string; lead?: ReactNode; aside?: ReactNode }) {
+export function PageHead({ over, title, lead, aside, takeaway }: { over: string; title: string; lead?: ReactNode; aside?: ReactNode; takeaway?: ReactNode }) {
   return (
-    <header className={s.head}>
-      <div className={s.headText}>
-        <span className={s.over}>{over}</span>
-        <h1 className={s.title}>{title}</h1>
-        {lead && <p className={s.lead}>{lead}</p>}
+    <header className={s.headWrap}>
+      <div className={s.head}>
+        <div className={s.headText}>
+          <span className={s.over}>{over}</span>
+          <h1 className={s.title}>{title}</h1>
+          {lead && <p className={s.lead}>{lead}</p>}
+        </div>
+        {aside ?? <span className={s.demoTag}>{isBeta() ? "Version bêta · pilote" : "Données de démonstration"}</span>}
       </div>
-      {aside ?? <span className={s.demoTag}>{isBeta() ? "Version bêta · pilote" : "Données de démonstration"}</span>}
+      {takeaway && (
+        <p className={s.takeaway}><span className={s.takeawayLabel}>À retenir</span>{takeaway}</p>
+      )}
     </header>
   );
 }

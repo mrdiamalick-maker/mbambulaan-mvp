@@ -24,6 +24,7 @@ export default async function DecisionsPage() {
   });
   const critical = alerts.filter((a) => a.attentionLevel === "critique").length;
 
+  const oldest = queue.reduce((m, q) => Math.max(m, q.ageDays), 0);
   return (
     <Shell space="etat" active="decisions" ctx={ctx} counts={{ decisions: queue.length }}>
       <div className={pf.page}>
@@ -31,6 +32,7 @@ export default async function DecisionsPage() {
           over="Aide à la décision"
           title="Ce qui attend une décision, et ce qu'il faut anticiper"
           lead="Les situations à arbitrer, classées par priorité puis par ancienneté. À côté, les alertes du moteur de croisement : des règles fixes, sans boîte noire. L'outil propose, l'humain vérifie et décide."
+          takeaway={`${queue.length} situations attendent une décision, dont ${queue.filter((q) => q.priority === "critique").length} critiques. La plus ancienne attend depuis ${oldest} jours.`}
         />
         <div className={`${pf.grid} ${pf.g4}`}>
           <Stat tone="blue" label="Décisions attendues" value={queue.length} detail={`${queue.filter((q) => q.priority === "critique").length} critiques`} />
@@ -50,7 +52,7 @@ export default async function DecisionsPage() {
                     <tr><th>Priorité</th><th>Situation</th><th>Territoire</th><th>Étape</th><th className={pf.num}>Âge</th></tr>
                   </thead>
                   <tbody>
-                    {queue.map((item) => (
+                    {queue.slice(0, 15).map((item) => (
                       <tr key={item.id}>
                         <td><PriorityPill priority={item.priority} /></td>
                         <td style={{ minWidth: 240 }}>
@@ -64,13 +66,14 @@ export default async function DecisionsPage() {
                     ))}
                   </tbody>
                 </table>
+                {queue.length > 15 && <p className={pf.note}>Les 15 plus urgentes sont affichées sur {queue.length}. Les autres restent accessibles depuis les fiches des territoires et le suivi des situations.</p>}
               </div>
             )}
           </Card>
 
           <Card title="Alertes à anticiper" sub={SIGNAL_CROSSING_DECISION_BOUNDARY}>
             <div className={pf.list}>
-              {shown.map((alert) => (
+              {shown.slice(0, 8).map((alert) => (
                 <div key={alert.id} className={pf.item}>
                   <TriangleAlert size={18} color={alert.attentionLevel === "critique" ? "#C0362C" : "#985A00"} style={{ flex: "none", marginTop: 2 }} />
                   <div className={pf.itemBody}>
@@ -83,7 +86,7 @@ export default async function DecisionsPage() {
                 </div>
               ))}
             </div>
-            {alerts.length > shown.length && <p className={pf.note}>Et {alerts.length - shown.length} autres alertes du même type, visibles sur les fiches des territoires.</p>}
+            {alerts.length > Math.min(8, shown.length) && <p className={pf.note}>Et {alerts.length - Math.min(8, shown.length)} autres alertes, visibles sur les fiches des territoires.</p>}
           </Card>
         </div>
       </div>

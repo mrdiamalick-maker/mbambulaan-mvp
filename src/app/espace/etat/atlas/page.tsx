@@ -19,6 +19,7 @@ export default async function AtlasPage() {
           over="Mbàmbulaan État · Atlas du littoral"
           title="Atlas du littoral"
           lead="Chaque quai à sa place réelle, avec ce qui en remonte. Changez de couche, zoomez sur une façade, touchez un territoire pour ouvrir sa fiche."
+          takeaway={`${points.length} territoires suivis en continu ; ${points.filter((p) => p.health === "critique").length} en situation critique, ${points.filter((p) => p.health === "vigilance").length} en vigilance.`}
         />
         <AtlasPro points={points} totals={totals} />
         <p className={pf.small} style={{ margin: 0 }}>

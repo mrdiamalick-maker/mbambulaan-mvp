@@ -30,6 +30,7 @@ export default async function OpportunitesPage() {
           over="Besoins et opportunités"
           title="Des besoins du terrain aux projets qui créent de la valeur"
           lead="Ce que les acteurs demandent, où et combien de fois. Les besoins qui reviennent deviennent des pistes économiques à instruire avec l'État et les partenaires."
+          takeaway={`${openNeeds} besoins ouverts sur les quais : autant d'opportunités économiques pour ceux qui y répondent.`}
         />
 
         <div className={`${pf.grid} ${pf.g4}`}>

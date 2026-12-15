@@ -15,6 +15,7 @@ export default async function TerritoiresPage() {
   const territories = territorySummaries(state);
   const regions = [...new Set(territories.map((t) => t.region))];
 
+  const criticalNames = territories.filter((t) => t.health === "critique").map((t) => t.name);
   return (
     <Shell space="etat" active="territoires" ctx={ctx} counts={{ decisions: decisionQueue(state).length }}>
       <div className={pf.page}>
@@ -22,6 +23,7 @@ export default async function TerritoiresPage() {
           over="Cartographie des quais"
           title={`${territories.length} territoires, ${territories.reduce((s, t) => s + t.quais, 0)} quais, ${state.sites.length} sites`}
           lead="Pour chaque territoire : son état, ses équipements, son activité de pêche, ses acteurs et ce qui y attend une réponse. Cliquez sur un territoire pour ouvrir sa fiche."
+          takeaway={criticalNames.length ? `${criticalNames.length} territoires demandent une attention immédiate : ${criticalNames.slice(0, 4).join(", ")}.` : "Aucun territoire en situation critique."}
         />
         <div className={pf.split} style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 0.55fr)" }}>
           <Card title="Tous les territoires" sub={`${regions.length} régions : ${regions.join(", ")}`}>

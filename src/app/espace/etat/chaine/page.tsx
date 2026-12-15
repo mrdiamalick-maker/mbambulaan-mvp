@@ -22,6 +22,7 @@ export default async function ChainePage() {
           over="Traçabilité"
           title="Du signal au résultat, situation par situation"
           lead="Ouvrez une situation pour voir toute sa chaîne : qui a signalé quoi, par quel canal, avec quel niveau de confiance, ce qui a été décidé, et ce qui en est sorti."
+          takeaway={`${chain[0]?.value ?? 0} signaux reçus, ${chain[chain.length - 1]?.value ?? 0} résultats obtenus : rien n'entre dans une décision sans signal d'origine.`}
         />
         <Card>
           <div className={pf.chain}>

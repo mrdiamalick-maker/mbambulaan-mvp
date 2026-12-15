@@ -62,6 +62,7 @@ export default async function TableauxPage() {
           over="Mbàmbulaan État · Tableaux de bord"
           title="La dynamique du littoral, semaine après semaine"
           lead="Ce qui remonte, ce qui se règle et en combien de temps, ce qui relie les acteurs. Tout est calculé à partir des messages et des dossiers enregistrés, sur les douze dernières semaines."
+          takeaway={indicators[0] ? `${indicators[0].label} : ${indicators[0].value}${indicators[0].delta !== undefined ? `, ${indicators[0].delta >= 0 ? "en hausse" : "en baisse"} de ${Math.abs(indicators[0].delta)} % sur 12 semaines` : ""}. Le terrain parle, et de plus en plus.` : undefined}
         />
 
         <div className={d.kpis}>

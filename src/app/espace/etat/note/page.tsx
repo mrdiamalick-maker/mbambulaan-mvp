@@ -13,7 +13,7 @@ const PRIORITY_RANK = { critique: 0, haute: 1, moyenne: 2, faible: 3 } as const;
 const fmtLong = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 const fmtShort = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" });
 
-// Note de situation : une page, à transmettre au cabinet. Tout est calculé
+// Note de situation : une page pour le ministre et les décideurs. Tout est calculé
 // à partir des données de la plateforme au moment de l'ouverture.
 export default async function NotePage() {
   const ctx = await requireSpace("etat", "/espace/etat/note");
@@ -36,7 +36,7 @@ export default async function NotePage() {
     <Shell space="etat" active="note" ctx={ctx} counts={{ decisions: pending }}>
       <div className={n.wrap}>
         <div className={n.actions}>
-          <p>Une page à transmettre au cabinet. Elle se met à jour à chaque ouverture.</p>
+          <p>Une page de synthèse pour le ministre et les décideurs. Elle se met à jour à chaque ouverture.</p>
           <PrintButton label="Enregistrer en PDF" />
         </div>
 
