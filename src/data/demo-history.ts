@@ -335,7 +335,14 @@ export function shiftDemoDates(state: ProductState, now = Date.now()): ProductSt
   if (!max) return state;
   const offset = now - DAY - max;
   const walk = (value: unknown): unknown => {
-    if (typeof value === "string") return ISO.test(value) ? new Date(new Date(value).getTime() + offset).toISOString() : value;
+    if (typeof value === "string") {
+      if (!ISO.test(value)) return value;
+      const t = new Date(value).getTime();
+      // Ce qui a été créé pendant l'amorçage (déjà daté d'aujourd'hui) ne
+      // bouge pas : seul l'historique de juillet-août est recalé.
+      if (t > max + 30 * DAY) return value;
+      return new Date(t + offset).toISOString();
+    }
     if (Array.isArray(value)) return value.map(walk);
     if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, walk(v)]));
     return value;

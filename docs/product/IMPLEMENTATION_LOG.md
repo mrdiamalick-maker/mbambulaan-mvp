@@ -545,3 +545,14 @@ Nouvelle plateforme sous `/espace`, dans la Charte Mbàmbulaan (Poppins/Inter au
 - Espace État : nouvel écran **Priorités nationales** (sécurité en mer, infrastructures, transformation, marché, moyens de production, littoral), bandeau sur la vue nationale ; carte « Par où arrivent les signaux ».
 - Indicateurs : les remontées comptent tous les canaux (`voices()` dans `plateforme-analytics.ts`), sans double compte des signaux tirés d'un message.
 - Démo : environ 58 % des remontées arrivent par appel, relais ou poste de quai ; messages accentués, quantités réalistes.
+
+## 2026-12-15 — Audit exigeant : premières corrections
+
+- Le Hub affiche « Reçu par le site public » : les messages de Contact et Partager ne restent plus sans lecteur (action « Pris en charge »). Titre des signaux publics lisible, territoire reconnu par son identifiant.
+- Chaîne du signal au résultat cohérente : plus de double compte, plus d'étape « Constats » héritée, jamais plus de situations réglées que de situations.
+- Alertes lisibles : dates en clair, durées en jours et heures, codes traduits ; trois alertes au plus par règle.
+- Démo : plus aucune date dans le futur (programmes, journal, messages des scénarios).
+- Anciens espaces (/app, /etat V3, /private-v3, /design-foundations) redirigés vers la plateforme actuelle. Code conservé en attendant la validation de sa suppression.
+- Navigation État ramenée à 9 entrées ; « Besoins et opportunités » et « Du signal au résultat » accessibles depuis Projets à financer et Tableaux de bord.
+- Hub : indicateurs tous canaux (remontées, situations ouvertes) ; colonnes de suivi limitées à 12 dossiers ; textes centrés sur le signal.
+- Charte : interlettrage 0 partout dans la plateforme.

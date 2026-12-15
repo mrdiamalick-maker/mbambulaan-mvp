@@ -32,14 +32,21 @@ export default async function SituationsPage() {
           {COLUMNS.map((col) => {
             const items = state.situations
               .filter((s) => col.statuses.includes(s.status as SituationStatus))
-              .sort((a, b) => rank(a.priority) - rank(b.priority));
+              .sort((a, b) => {
+                const last = (x: typeof a) => x.history[0]?.at ?? "";
+                // Les dossiers aboutis : les plus récents d'abord ; les autres :
+                // les plus urgents, puis les plus récents.
+                if (col.statuses.includes("reglee")) return last(b).localeCompare(last(a));
+                return rank(a.priority) - rank(b.priority) || last(b).localeCompare(last(a));
+              });
+            const shown = items.slice(0, 12);
             return (
               <section key={col.title} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <h2 className={pf.cardTitle}>{col.title}</h2>
                   <span className={`${pf.pill} ${pf.pNeutral}`}>{items.length}</span>
                 </div>
-                {items.map((s) => (
+                {shown.map((s) => (
                   <article key={s.id} className={pf.card} style={{ padding: 16, gap: 8 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
                       <span className={pf.small}>{territoryName(state, s.territoryId)}</span>
@@ -49,6 +56,7 @@ export default async function SituationsPage() {
                     <span className={pf.small}>{s.nextStep}</span>
                   </article>
                 ))}
+                {items.length > shown.length && <span className={pf.small}>Et {items.length - shown.length} autre{items.length - shown.length > 1 ? "s" : ""}, plus {col.statuses.includes("reglee") ? "anciennes" : "récentes ou moins urgentes"}.</span>}
               </section>
             );
           })}

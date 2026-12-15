@@ -103,7 +103,7 @@
 .pill {
   align-self: flex-start; display: inline-flex; align-items: center; gap: 10px;
   border: 1px solid var(--night-line); border-radius: 999px; padding: 8px 16px;
-  font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: var(--sky-soft); text-transform: uppercase;
+  font-size: 12px; font-weight: 700; letter-spacing: 0; color: var(--sky-soft); text-transform: uppercase;
 }
 .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--sky); flex: none; }
 .dotLive { position: relative; }
@@ -142,7 +142,7 @@
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .qualCard { align-self: flex-start; width: 88%; background: #fff; border: 1px solid var(--line); border-radius: 16px 16px 16px 4px; overflow: hidden; animation: rise .35s ease both; }
 .qualTop { padding: 10px 14px 8px; display: flex; flex-direction: column; gap: 2px; }
-.overSm { font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em; color: var(--sky-text); text-transform: uppercase; }
+.overSm { font-size: 10.5px; font-weight: 700; letter-spacing: 0; color: var(--sky-text); text-transform: uppercase; }
 .qualTitle { font-family: var(--display); font-weight: 600; font-size: 15px; }
 .qualRows { border-top: 1px solid var(--line); padding: 8px 14px 10px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
 .qualRow { display: flex; justify-content: space-between; gap: 8px; }
@@ -168,7 +168,7 @@
 /* ---------- Bandeau défilant ---------- */
 .band { background: var(--blue); color: #fff; overflow: hidden; padding: 18px 0; }
 .bandTrack { display: flex; width: max-content; animation: marquee 40s linear infinite; }
-.bandItem { font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; padding: 0 22px; display: inline-flex; align-items: center; gap: 44px; white-space: nowrap; }
+.bandItem { font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: uppercase; padding: 0 22px; display: inline-flex; align-items: center; gap: 44px; white-space: nowrap; }
 .bandItem::after { content: "·"; color: var(--sky-soft); }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
@@ -178,7 +178,7 @@
 .sectionDark { background: var(--night); color: #fff; }
 .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: clamp(40px, 5vw, 56px); }
 .headText { display: flex; flex-direction: column; gap: 14px; max-width: 720px; }
-.over { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: var(--sky-text); text-transform: uppercase; }
+.over { font-size: 12px; font-weight: 700; letter-spacing: 0; color: var(--sky-text); text-transform: uppercase; }
 .overDark { color: var(--sky-soft); }
 .h2 { margin: 0; font-size: clamp(30px, 3.8vw, 46px); line-height: 1.1; font-weight: 700; color: var(--blue); letter-spacing: 0; }
 .h2Dark { color: #fff; }
@@ -199,7 +199,7 @@
 .p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink-muted); }
 .pOnBlue { color: var(--blue-soft); }
 .pOnNight { color: var(--ink-muted-dark); }
-.stepNum { font-size: 15px; font-weight: 700; color: var(--sky-text); font-family: var(--ui); letter-spacing: 0.08em; }
+.stepNum { font-size: 15px; font-weight: 700; color: var(--sky-text); font-family: var(--ui); letter-spacing: 0; }
 .stepNumOnBlue { color: var(--sky-soft); }
 
 /* ---------- Démo live ---------- */

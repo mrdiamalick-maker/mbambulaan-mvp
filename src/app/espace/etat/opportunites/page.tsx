@@ -24,7 +24,7 @@ export default async function OpportunitesPage() {
     .sort((a, b) => b.opp.score - a.opp.score);
 
   return (
-    <Shell space="etat" active="opportunites" ctx={ctx} counts={{ decisions: decisionQueue(state).length }}>
+    <Shell space="etat" active="portefeuille" ctx={ctx} counts={{ decisions: decisionQueue(state).length }}>
       <div className={pf.page}>
         <PageHead
           over="Besoins et opportunités"

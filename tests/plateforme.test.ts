@@ -35,10 +35,12 @@ function receive(state: ProductState, rawContent: string, key: string) {
 test("la chaîne du signal au résultat ne compte que des objets réels", () => {
   const state = createDemoState();
   const chain = signalChain(state);
-  assert.deepEqual(chain.map((c) => c.key), ["signaux", "constats", "situations", "decisions", "resultats"]);
-  assert.equal(chain[0].value, state.signals.length);
-  assert.equal(chain[2].value, state.situations.length);
-  assert.equal(chain[3].value, state.decisions.length);
+  assert.deepEqual(chain.map((c) => c.key), ["signaux", "situations", "decisions", "resultats"]);
+  // Un signal tiré d'un message n'est pas compté deux fois.
+  assert.equal(chain[0].value, state.signals.filter((s) => s.sourceRef?.objectType !== "terrain_interaction").length + businessInteractions(state).filter((i) => i.intent !== "non_classifie").length);
+  assert.equal(chain[1].value, state.situations.length);
+  assert.equal(chain[2].value, state.decisions.length);
+  assert.ok(chain[3].value <= chain[1].value, "jamais plus de situations réglées que de situations");
 });
 
 test("les messages d'inscription ne gonflent pas les signaux", () => {

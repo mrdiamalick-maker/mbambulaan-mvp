@@ -7,6 +7,8 @@ import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
 import { hubLive } from "@/domain/plateforme-live";
 import { alertsWithNames, situationStatusLabels, territoryName } from "@/domain/plateforme";
+import { PublicTakenButton } from "@/components/plateforme/HubCapture";
+import { getPendingPublicRequests } from "@/server/public-repository";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +17,15 @@ export default async function HubPage() {
   const state = await getState();
   const live = hubLive(state);
   const alerts = alertsWithNames(state).slice(0, 5);
+  // Ce que le public a envoyé depuis le site (Contact, Partager une
+  // information) : rien ne doit rester sans lecteur.
+  let fromPublic: Awaited<ReturnType<typeof getPendingPublicRequests>> = [];
+  try {
+    fromPublic = (await getPendingPublicRequests()).slice(0, 8);
+  } catch {
+    fromPublic = [];
+  }
+  const fmtDay = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const toQualify = state.situations
     .filter((s) => s.status === "recue" || s.status === "qualification")
     .sort((a, b) => ["critique", "haute", "moyenne", "faible"].indexOf(a.priority) - ["critique", "haute", "moyenne", "faible"].indexOf(b.priority))
@@ -26,12 +37,33 @@ export default async function HubPage() {
         <PageHead
           over="Mbàmbulaan Hub · Tour de contrôle"
           title="Tout ce qui arrive du terrain, en direct"
-          lead="Les messages entrent, Mbàmbulaan les qualifie, le Hub relie les besoins aux offres et traite les situations. Ce qui est traité ici remonte à l'État."
+          lead="Les signaux arrivent par tous les canaux, Mbàmbulaan les comprend, le Hub vérifie, ouvre les situations et mobilise les bons acteurs. Ce qui est traité ici remonte à l'État."
         />
         <HubCounters initial={live} />
         <div className={pf.split}>
           <HubFeed initial={live} />
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            {fromPublic.length > 0 && (
+              <Card title="Reçu par le site public" sub="Messages envoyés depuis Contact et Partager une information. Lisez-les, puis marquez-les pris en charge.">
+                <div className={pf.list}>
+                  {fromPublic.map((r) => (
+                    <div key={r.id} className={pf.item}>
+                      <div className={pf.itemBody}>
+                        <span className={pf.itemTitle}>{r.description.length > 140 ? `${r.description.slice(0, 140)}…` : r.description}</span>
+                        <span className={pf.itemMeta}>
+                          {r.reference} · {fmtDay.format(new Date(r.createdAt))}
+                          {r.territory ? ` · ${r.territory}` : ""}
+                          {r.contactName && r.contactName !== "Anonyme" ? ` · ${r.contactName}` : ""}
+                          {r.phone ? ` · ${r.phone}` : r.email ? ` · ${r.email}` : ""}
+                          {r.coreSignalStatus === "synced" ? " · signal créé" : ""}
+                        </span>
+                      </div>
+                      <PublicTakenButton id={r.id} />
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            )}
             <HubRelations initial={live} compact />
             <Card title="Situations à qualifier" action={<Link href="/espace/hub/situations" className={pf.link}>Toutes <ArrowRight size={16} /></Link>}>
               <div className={pf.list}>

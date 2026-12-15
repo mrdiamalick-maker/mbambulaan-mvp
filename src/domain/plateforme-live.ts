@@ -45,7 +45,7 @@ export function liveFeed(state: ProductState, limit = 25, territoryId?: string):
     at: item.receivedAt,
     channel: signalChannelLabels[item.channel] ?? item.channel,
     kind: INTENT_LABELS[item.intent] ?? item.intent,
-    title: item.interpretation?.summary ? capitalize(item.interpretation.summary) : item.rawContent,
+    title: item.interpretation?.summary ? capitalize(item.interpretation.summary).replace(/\.$/, "") : item.rawContent,
     detail: `« ${item.rawContent} »`,
     territory: territoryName(state, item.territoryId ?? item.interpretation?.territoryId),
     territoryId: item.territoryId ?? item.interpretation?.territoryId,
@@ -122,6 +122,8 @@ export function relationViews(state: ProductState): RelationView[] {
 export function hubCounts(state: ProductState) {
   return {
     messages: state.terrainInteractions.length,
+    voices: state.terrainInteractions.filter((i) => i.intent !== "non_classifie").length + state.signals.filter((sg) => sg.sourceRef?.objectType !== "terrain_interaction").length,
+    openSituations: state.situations.filter((sit) => sit.status !== "reglee" && sit.status !== "resultat").length,
     contacts: state.conversations.filter((c) => c.onboardingStage === "complet").length,
     needs: state.terrainNeeds.filter((n) => n.status === "active").length,
     offers: state.terrainCapacities.filter((c) => c.status === "active").length,

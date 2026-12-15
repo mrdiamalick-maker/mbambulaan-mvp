@@ -4,7 +4,7 @@ import { Shell } from "@/components/plateforme/Shell";
 import { Card, Empty, PageHead, Pill, PriorityPill, Stat, pf } from "@/components/plateforme/ui";
 import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
-import { alertsWithNames, decisionQueue, situationStatusLabels } from "@/domain/plateforme";
+import { alertsWithNames, decisionQueue, formatAlertFact, situationStatusLabels } from "@/domain/plateforme";
 import { SIGNAL_CROSSING_DECISION_BOUNDARY } from "@/domain/signal-crossing";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +14,14 @@ export default async function DecisionsPage() {
   const state = await getState();
   const queue = decisionQueue(state);
   const alerts = alertsWithNames(state);
+  // Trois alertes au plus par règle, pour que la liste montre la variété
+  // des risques plutôt que la répétition d'une seule règle.
+  const perRule = new Map<string, number>();
+  const shown = alerts.filter((a) => {
+    const n = perRule.get(a.ruleId) ?? 0;
+    perRule.set(a.ruleId, n + 1);
+    return n < 3;
+  });
   const critical = alerts.filter((a) => a.attentionLevel === "critique").length;
 
   return (
@@ -51,7 +59,7 @@ export default async function DecisionsPage() {
                         </td>
                         <td><Link href={`/espace/etat/territoires/${item.territoryId}`} className={pf.rowLink} style={{ fontWeight: 500 }}>{item.territory}</Link></td>
                         <td><Pill tone="grey">{situationStatusLabels[item.status] ?? item.status}</Pill></td>
-                        <td className={pf.num}>{item.ageDays} j</td>
+                        <td className={pf.num} style={{ whiteSpace: "nowrap" }}>{item.ageDays} j</td>
                       </tr>
                     ))}
                   </tbody>
@@ -62,7 +70,7 @@ export default async function DecisionsPage() {
 
           <Card title="Alertes à anticiper" sub={SIGNAL_CROSSING_DECISION_BOUNDARY}>
             <div className={pf.list}>
-              {alerts.slice(0, 12).map((alert) => (
+              {shown.map((alert) => (
                 <div key={alert.id} className={pf.item}>
                   <TriangleAlert size={18} color={alert.attentionLevel === "critique" ? "#C0362C" : "#985A00"} style={{ flex: "none", marginTop: 2 }} />
                   <div className={pf.itemBody}>
@@ -70,12 +78,12 @@ export default async function DecisionsPage() {
                     <span className={pf.itemMeta}>
                       <Link href={`/espace/etat/territoires/${alert.territoryId}`} className={pf.rowLink} style={{ fontWeight: 500 }}>{alert.territory}</Link> · {alert.sourceRefs.length} source{alert.sourceRefs.length > 1 ? "s" : ""}
                     </span>
-                    <span className={pf.itemMeta}>{alert.facts.slice(0, 2).map((f) => `${f.label} : ${f.value}${f.unit ? ` ${f.unit}` : ""}`).join(" · ")}</span>
+                    <span className={pf.itemMeta}>{alert.facts.slice(0, 2).map(formatAlertFact).join(" · ")}</span>
                   </div>
                 </div>
               ))}
             </div>
-            {alerts.length > 12 && <p className={pf.note}>Et {alerts.length - 12} autres alertes, visibles sur les fiches des territoires.</p>}
+            {alerts.length > shown.length && <p className={pf.note}>Et {alerts.length - shown.length} autres alertes du même type, visibles sur les fiches des territoires.</p>}
           </Card>
         </div>
       </div>

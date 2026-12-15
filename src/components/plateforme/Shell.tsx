@@ -9,13 +9,11 @@ import {
   UsersRound,
   Gauge,
   Landmark,
-  Lightbulb,
   ListChecks,
   MapPinned,
   MessageCircle,
   Network,
   Radio,
-  Route,
   Snowflake,
   Waypoints,
   Map as MapIcon,
@@ -48,11 +46,9 @@ export const NAV: Record<Space, NavItem[]> = {
     { key: "tableaux", label: "Tableaux de bord", href: "/espace/etat/tableaux", icon: <ChartColumn {...ICON} /> },
     { key: "territoires", label: "Quais et territoires", href: "/espace/etat/territoires", icon: <MapPinned {...ICON} /> },
     { key: "infrastructures", label: "Infrastructures", href: "/espace/etat/infrastructures", icon: <Snowflake {...ICON} /> },
-    { key: "opportunites", label: "Besoins et opportunités", href: "/espace/etat/opportunites", icon: <Lightbulb {...ICON} /> },
     { key: "portefeuille", label: "Projets à financer", href: "/espace/etat/portefeuille", icon: <HandCoins {...ICON} /> },
     { key: "programmes", label: "Programmes", href: "/espace/etat/programmes", icon: <ClipboardList {...ICON} /> },
-    { key: "decisions", label: "Décisions et alertes", href: "/espace/etat/decisions", icon: <ListChecks {...ICON} /> },
-    { key: "chaine", label: "Du signal au résultat", href: "/espace/etat/chaine", icon: <Route {...ICON} /> }
+    { key: "decisions", label: "Décisions et alertes", href: "/espace/etat/decisions", icon: <ListChecks {...ICON} /> }
   ],
   hub: [
     { key: "tour", label: "Tour de contrôle", href: "/espace/hub", icon: <Gauge {...ICON} /> },

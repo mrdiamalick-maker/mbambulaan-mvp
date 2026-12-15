@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { Shell } from "@/components/plateforme/Shell";
 import { Card, PageHead, Pill, Stat, pf } from "@/components/plateforme/ui";
 import { PrintButton } from "@/components/plateforme/PrintButton";
@@ -26,6 +28,7 @@ export default async function PortefeuillePage() {
           lead="Chaque projet naît de ce que le terrain remonte, avec ses preuves, ses territoires et les partenaires de développement qu'il serait pertinent d'approcher. La priorisation se fait avec l'État ; aucun partenaire n'est engagé à ce jour."
           aside={<PrintButton label="Exporter le portefeuille" />}
         />
+        <Link href="/espace/etat/opportunites" className={pf.link} style={{ alignSelf: "flex-start" }}>Voir le détail des besoins remontés <ArrowRight size={16} /></Link>
         <div className={`${pf.grid} ${pf.g4}`}>
           <Stat label="Projets identifiés" value={projects.length} detail="Pistes économiques de la note d'octobre 2026" />
           <Stat tone="blue" label="Prêts à instruire avec l'État" value={ready} detail="Preuves suffisantes sur au moins 3 territoires" />

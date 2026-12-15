@@ -157,20 +157,20 @@ export function businessInteractions(state: ProductState) {
 }
 
 export function signalChain(state: ProductState): ChainStep[] {
-  const whatsapp = businessInteractions(state).length;
+  const messages = businessInteractions(state).filter((i) => i.intent !== "non_classifie").length;
+  const fromSignals = state.signals.filter((s) => s.sourceRef?.objectType !== "terrain_interaction").length;
   const decidedSituations = new Set(state.decisions.map((d) => d.situationId).filter(Boolean));
   const settled = state.situations.filter((s) => s.status === ("reglee" as SituationStatus) || s.status === ("resultat" as SituationStatus)).length;
   return [
     {
       key: "signaux",
-      label: "Signaux reçus",
-      value: state.signals.length + whatsapp,
-      detail: `${state.signals.length} signaux structurés · ${whatsapp} message${whatsapp > 1 ? "s" : ""} WhatsApp`
+      label: "Remontées du terrain",
+      value: messages + fromSignals,
+      detail: `${fromSignals} par appel, relais, poste de quai ou site · ${messages} par message`
     },
-    { key: "constats", label: "Constats", value: state.findings.length, detail: "Signaux recoupés en un constat" },
-    { key: "situations", label: "Situations", value: state.situations.length, detail: `${state.situations.filter(isOpenSituation).length} encore ouvertes` },
+    { key: "situations", label: "Situations suivies", value: state.situations.length, detail: `${state.situations.filter(isOpenSituation).length} encore ouvertes` },
     { key: "decisions", label: "Décisions", value: state.decisions.length, detail: `${decidedSituations.size} situations décidées` },
-    { key: "resultats", label: "Résultats", value: settled + state.results.length, detail: `${settled} situations abouties · ${state.results.length} résultat de programme documenté` }
+    { key: "resultats", label: "Situations réglées", value: settled, detail: `${state.results.length} résultat${state.results.length > 1 ? "s" : ""} de programme documenté${state.results.length > 1 ? "s" : ""} en plus` }
   ];
 }
 
@@ -608,6 +608,25 @@ export function decisionQueue(state: ProductState): DecisionItem[] {
       };
     })
     .sort((a, b) => PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority] || b.ageDays - a.ageDays);
+}
+
+// Un fait d'alerte en mots lisibles : dates en clair, durées en jours et
+// heures, codes internes traduits.
+export function formatAlertFact(fact: { label: string; value: string | number; unit?: string }): string {
+  let value = String(fact.value);
+  if (/^\d{4}-\d{2}-\d{2}T/.test(value)) {
+    value = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).format(new Date(value));
+  } else if (fact.unit === "min" && typeof fact.value === "number") {
+    const days = Math.floor(fact.value / 1440);
+    const hours = Math.round((fact.value % 1440) / 60);
+    value = days ? `${days} j${hours ? ` ${hours} h` : ""}` : `${hours} h`;
+    return `${fact.label} : ${value}`;
+  } else if (situationStatusLabels[value as SituationStatus]) {
+    value = situationStatusLabels[value as SituationStatus];
+  } else if (["critique", "haute", "moyenne", "faible"].includes(value)) {
+    value = value.charAt(0).toUpperCase() + value.slice(1);
+  }
+  return `${fact.label} : ${value}${fact.unit && fact.unit !== "min" ? ` ${fact.unit}` : ""}`;
 }
 
 export function alertsWithNames(state: ProductState): Array<SignalCrossingAlert & { territory: string }> {

@@ -10,33 +10,19 @@ const appEntry = readFileSync(new URL("../src/app/app/page.tsx", import.meta.url
 const etatLayout = readFileSync(new URL("../src/app/etat/layout.tsx", import.meta.url), "utf8");
 const privateV3Page = readFileSync(new URL("../src/app/private-v3/page.tsx", import.meta.url), "utf8");
 
-test("/etat est la route privée canonique et /private-v3 devient un alias de migration", () => {
-  assert.match(middleware, /"\/etat\/:path\*"/);
-  assert.match(etatLayout, /currentSession\(\)/);
-  assert.match(etatLayout, /session\.role !== "institution"/);
-  assert.match(nextConfig, /source: "\/private-v3", destination: "\/etat"/);
+// Décembre 2026 : la plateforme Terrain · Hub · État (/espace) remplace les
+// anciens espaces. Toute ancienne adresse y est redirigée.
+test("les anciens espaces (/etat, /private-v3, /app) redirigent vers /espace", () => {
+  assert.match(nextConfig, /source: "\/private-v3", destination: "\/espace\/etat"/);
+  assert.match(nextConfig, /source: "\/etat", destination: "\/espace\/etat"/);
+  assert.match(nextConfig, /source: "\/app\/:path\*", destination: "\/espace"/);
   assert.match(privateV3Page, /redirect\("\/etat"\)/);
+  assert.match(etatLayout, /currentSession\(\)/);
 });
 
 test("la connexion institutionnelle via /app aboutit au nouvel /etat", () => {
   assert.match(appEntry, /session\?\.role === "institution"\) redirect\("\/etat"\)/);
   assert.doesNotMatch(appEntry, /institution"\) redirect\("\/app\/etat"\)/);
-});
-
-test("les anciens deep links État sont redirigés vers leur écran V3 équivalent", () => {
-  const expected = [
-    ["/app/etat", "/etat"],
-    ["/app/etat/territoires", "/etat?ecran=atlas"],
-    ["/app/etat/situations", "/etat?ecran=situations"],
-    ["/app/etat/arbitrages", "/etat?ecran=arbitrages"],
-    ["/app/etat/programmes", "/etat?ecran=programmes"],
-    ["/app/etat/rapport", "/etat?ecran=resultats"],
-    ["/app/etat/redevabilite", "/etat?ecran=arbitrages"]
-  ];
-
-  for (const [source, destination] of expected) {
-    assert.ok(nextConfig.includes(`source: "${source}", destination: "${destination}"`), `${source} doit rediriger vers ${destination}`);
-  }
 });
 
 test("les deep links V3 n'acceptent que les dix écrans connus (G2.1 : + territoires/opportunites)", () => {

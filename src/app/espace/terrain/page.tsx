@@ -16,7 +16,7 @@ export default async function TerrainPage() {
           <PageHead
             over="Mbàmbulaan Terrain"
             title="Ce que Mbàmbulaan apporte aux acteurs du quai"
-            lead="Un message sur WhatsApp, et Mbàmbulaan trouve la glace, le transport, l'acheteur ou le prestataire qu'il faut, puis suit la situation jusqu'au résultat. À montrer aux acteurs sur le quai."
+            lead="Un appel, un mot au relais, une déclaration au poste de quai ou un message : le signal est pris en charge, l'acteur est tenu informé, et la situation est suivie jusqu'au résultat. À montrer aux acteurs sur le quai."
           />
           <ActorsValue />
         </div>

@@ -31,7 +31,7 @@ export default async function TracePage({ params }: { params: Promise<{ id: stri
   const { situation, steps } = trace;
 
   return (
-    <Shell space="etat" active="chaine" ctx={ctx} counts={{ decisions: decisionQueue(state).length }}>
+    <Shell space="etat" active="tableaux" ctx={ctx} counts={{ decisions: decisionQueue(state).length }}>
       <div className={pf.page}>
         <Link href="/espace/etat/chaine" className={pf.link}><ArrowLeft size={16} /> Toutes les situations</Link>
         <PageHead

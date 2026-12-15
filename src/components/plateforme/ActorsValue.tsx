@@ -34,9 +34,9 @@ export function ActorsValue() {
         <section className={s.card}>
           <h2 className={s.cardTitle}>Comment joindre Mbàmbulaan</h2>
           <div className={s.list}>
-            <div className={s.item}><div className={s.itemBody}><span className={s.itemTitle}>Par WhatsApp</span><span className={s.itemMeta}>Un message suffit, en quelques mots. Pendant le pilote, les messages sont reçus et saisis par l&apos;équipe Mbàmbulaan, en attendant la ligne WhatsApp officielle.</span></div></div>
-            <div className={s.item}><div className={s.itemBody}><span className={s.itemTitle}>Par le relais de votre quai</span><span className={s.itemMeta}>Le relais transmet vos besoins et vos difficultés depuis le poste de quai.</span></div></div>
             <div className={s.item}><div className={s.itemBody}><span className={s.itemTitle}>Par téléphone</span><span className={s.itemMeta}>L&apos;équipe note votre appel et vous rappelle avec une réponse.</span></div></div>
+            <div className={s.item}><div className={s.itemBody}><span className={s.itemTitle}>Par le relais de votre quai</span><span className={s.itemMeta}>Le relais transmet vos besoins et vos difficultés depuis le poste de quai.</span></div></div>
+            <div className={s.item}><div className={s.itemBody}><span className={s.itemTitle}>Par message (WhatsApp)</span><span className={s.itemMeta}>Un message suffit, en quelques mots. Pendant le pilote, les messages sont reçus et saisis par l&apos;équipe Mbàmbulaan, en attendant la ligne WhatsApp officielle.</span></div></div>
           </div>
         </section>
       </div>

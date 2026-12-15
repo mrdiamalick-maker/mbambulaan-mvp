@@ -16,7 +16,7 @@ export default async function ChainePage() {
     .sort((a, b) => b.steps.length - a.steps.length);
 
   return (
-    <Shell space="etat" active="chaine" ctx={ctx} counts={{ decisions: decisionQueue(state).length }}>
+    <Shell space="etat" active="tableaux" ctx={ctx} counts={{ decisions: decisionQueue(state).length }}>
       <div className={pf.page}>
         <PageHead
           over="Traçabilité"
@@ -34,14 +34,14 @@ export default async function ChainePage() {
             ))}
           </div>
         </Card>
-        <Card title={`${rows.length} situations`} sub="Classées par longueur de chaîne documentée.">
+        <Card title={`${rows.length} situations`} sub={rows.length > 25 ? "Les 25 chaînes les plus complètes, du signal au résultat." : "Classées par longueur de chaîne documentée."}>
           <div className={pf.tableBox}>
             <table className={pf.table}>
               <thead>
                 <tr><th>Situation</th><th>Territoire</th><th>Priorité</th><th>Étape</th><th>Chaîne documentée</th></tr>
               </thead>
               <tbody>
-                {rows.map(({ s, steps }) => (
+                {rows.slice(0, 25).map(({ s, steps }) => (
                   <tr key={s.id}>
                     <td style={{ minWidth: 260 }}><Link href={`/espace/etat/chaine/${s.id}`} className={pf.rowLink}>{s.title}</Link><div className={pf.small}>{s.reference}</div></td>
                     <td>{territoryName(state, s.territoryId)}</td>

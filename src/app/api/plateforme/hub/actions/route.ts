@@ -12,6 +12,7 @@ import {
   situationWait
 } from "@/server/plateforme-actions";
 import type { DecisionType, Priority, Signal } from "@/domain/types";
+import { markPublicRequestInStudy } from "@/server/public-repository";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +61,10 @@ export async function POST(request: NextRequest) {
         break;
       case "decision":
         await recordDecision(session, str("situationId"), str("decisionType") as DecisionType, str("rationale"));
+        break;
+      case "public_taken":
+        if (!str("id")) throw new ActionError("Demande inconnue.");
+        await markPublicRequestInStudy(str("id"));
         break;
       default:
         return NextResponse.json({ error: "Action inconnue." }, { status: 400 });

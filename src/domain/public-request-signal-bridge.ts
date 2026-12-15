@@ -51,7 +51,7 @@ export function publicRequestSourceToSignalChannel(source: PublicRequestInput["s
 // (Signal.territoryId optionnel depuis LOT 0.4).
 export function resolvePublicRequestTerritoryId(territories: Territory[], declaredTerritory: string | undefined): string | undefined {
   if (!declaredTerritory) return undefined;
-  return territories.find((item) => item.name.localeCompare(declaredTerritory, "fr", { sensitivity: "base" }) === 0)?.id;
+  return territories.find((item) => item.id === declaredTerritory || item.name.localeCompare(declaredTerritory, "fr", { sensitivity: "base" }) === 0)?.id;
 }
 
 // attemptPublicRequestSignalSync (Correction Product Review, LOT 0,
@@ -120,7 +120,7 @@ export async function attemptPublicRequestSignalSync(
         type: "create_signal",
         actorId: "act-espace-public",
         territoryId,
-        title: `${request.intent} — demande de l'espace public`,
+        title: `Site public : ${request.description.length > 70 ? `${request.description.slice(0, 70).trim()}…` : request.description}`,
         description: request.description,
         channel: publicRequestSourceToSignalChannel(request.source),
         // sourceRef (P2.1-A, mandat "Intake Traceability & Data Access

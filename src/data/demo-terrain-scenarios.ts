@@ -192,7 +192,7 @@ export function applyDemoTerrainScenarios(state: ProductState, now = Date.now())
   let next = state;
   const knownTerritories = () => next.territories.map((t) => ({ id: t.id, name: t.name }));
   let seq = 0;
-  const at = (daysAgo: number) => new Date(now - daysAgo * DAY + (seq += 1) * 60_000).toISOString();
+  const at = (daysAgo: number) => new Date(Math.min(now - 60_000, now - daysAgo * DAY + (seq += 1) * 60_000)).toISOString();
 
   const reply = (address: string, interactionId: string | undefined, sentAt: string) => {
     const conversation = next.conversations.find((c) => c.channelAddress === address)!;
@@ -273,7 +273,7 @@ export function applyDemoTerrainScenarios(state: ProductState, now = Date.now())
     });
     const coordination = next.terrainCoordinations.find((c) => c.matchId === match.id);
     if (!coordination) continue;
-    const when = new Date(new Date(need.createdAt).getTime() + 2 * 3_600_000).toISOString();
+    const when = new Date(Math.min(now - 60_000, new Date(need.createdAt).getTime() + 2 * 3_600_000)).toISOString();
     for (const notification of coordination.notifications) {
       const target = notification.target === "demandeur" ? coordination.requesterActorId : coordination.providerActorId;
       const conversation = next.conversations.find((c) => c.actorId === target);

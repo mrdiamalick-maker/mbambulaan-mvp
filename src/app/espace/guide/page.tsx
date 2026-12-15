@@ -12,7 +12,7 @@ const GUIDE = [
     space: "Mbàmbulaan Terrain",
     who: "Les acteurs du quai et les relais",
     steps: [
-      ["Un acteur écrit sur WhatsApp", "Un besoin, une offre ou un problème, en quelques mots. Pendant le pilote, l'équipe Mbàmbulaan reçoit ces messages et les saisit."],
+      ["Un acteur signale", "Un problème, un besoin ou une offre : par appel au Hub, auprès de son relais, au poste de quai ou par message. Pendant le pilote, l'équipe Mbàmbulaan reçoit ces signaux et les saisit."],
       ["Le relais déclare depuis le poste de quai", "Panne, besoin, offre, débarquement ou pirogue en retard : un formulaire simple, sur téléphone."],
       ["L'acteur reçoit une réponse", "Une intervention, une capacité mobilisée ou un suivi : il voit ce que Mbàmbulaan lui apporte."]
     ]

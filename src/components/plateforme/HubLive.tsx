@@ -69,9 +69,9 @@ export function HubCounters({ initial }: { initial: HubLiveData }) {
   const { data } = useHubLive(initial);
   const c = data.counts;
   const items = [
-    { label: "Messages WhatsApp traités", value: c.messages, detail: `${c.contacts} contact${c.contacts > 1 ? "s" : ""} inscrit${c.contacts > 1 ? "s" : ""}` },
-    { label: "Besoins actifs", value: c.needs, detail: "Reçus du terrain" },
-    { label: "Offres actives", value: c.offers, detail: "Glace, transport, acheteurs" },
+    { label: "Remontées reçues", value: c.voices, detail: "Appels, relais, postes de quai, messages" },
+    { label: "Situations ouvertes", value: c.openSituations, detail: "Suivies jusqu'au résultat" },
+    { label: "Besoins actifs", value: c.needs, detail: `${c.offers} capacité${c.offers > 1 ? "s" : ""} disponible${c.offers > 1 ? "s" : ""} dans le réseau` },
     { label: "Besoins à traiter", value: c.toProcess, detail: `${c.coordinations} déjà lancée${c.coordinations > 1 ? "s" : ""}`, blue: true }
   ];
   return (

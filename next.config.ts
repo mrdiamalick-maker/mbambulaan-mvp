@@ -7,16 +7,17 @@ const nextConfig: NextConfig = {
   // Les redirections restent temporaires jusqu'à validation du lot : le
   // navigateur ne doit pas mémoriser définitivement une migration qui n'a
   // pas encore été intégrée ni déployée.
+  // Les anciens espaces (/app, /etat V3, /private-v3) sont remplacés par la
+  // plateforme Terrain · Hub · État (/espace). On y redirige toute ancienne
+  // adresse : un seul produit visible, aucun lien mort.
   async redirects() {
     return [
-      { source: "/private-v3", destination: "/etat", permanent: false },
-      { source: "/app/etat", destination: "/etat", permanent: false },
-      { source: "/app/etat/territoires", destination: "/etat?ecran=atlas", permanent: false },
-      { source: "/app/etat/situations", destination: "/etat?ecran=situations", permanent: false },
-      { source: "/app/etat/arbitrages", destination: "/etat?ecran=arbitrages", permanent: false },
-      { source: "/app/etat/programmes", destination: "/etat?ecran=programmes", permanent: false },
-      { source: "/app/etat/rapport", destination: "/etat?ecran=resultats", permanent: false },
-      { source: "/app/etat/redevabilite", destination: "/etat?ecran=arbitrages", permanent: false }
+      { source: "/private-v3", destination: "/espace/etat", permanent: false },
+      { source: "/etat", destination: "/espace/etat", permanent: false },
+      { source: "/etat/:path*", destination: "/espace/etat", permanent: false },
+      { source: "/app", destination: "/espace", permanent: false },
+      { source: "/app/:path*", destination: "/espace", permanent: false },
+      { source: "/design-foundations", destination: "/", permanent: false }
     ];
   },
   // La livraison publique est une recette démontrable. Un déploiement relié à

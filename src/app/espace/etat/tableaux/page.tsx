@@ -147,7 +147,7 @@ export default async function TableauxPage() {
         <Card
           title="Activité par territoire"
           sub="Classés par remontées. La courbe montre les douze dernières semaines."
-          action={<Link href="/espace/etat/atlas" className={pf.link}>Voir sur l&apos;Atlas <ArrowRight size={16} /></Link>}
+          action={<span style={{ display: "flex", gap: 16, flexWrap: "wrap" }}><Link href="/espace/etat/atlas" className={pf.link}>Voir sur l&apos;Atlas <ArrowRight size={16} /></Link><Link href="/espace/etat/chaine" className={pf.link}>Suivre une situation du signal au résultat <ArrowRight size={16} /></Link></span>}
         >
           <div className={d.table}>
             <div className={`${d.trow} ${d.thead}`}>

@@ -224,3 +224,27 @@ export function OpenSituationButton({ kind, id, compact }: { kind: "signal" | "i
     </span>
   );
 }
+
+export function PublicTakenButton({ id }: { id: string }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  return (
+    <button
+      type="button"
+      className={`${s.btn} ${s.btnSky}`}
+      style={{ minHeight: 36, padding: "0 12px", fontSize: 13, flex: "none" }}
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true);
+        try {
+          await post({ kind: "public_taken", id });
+          router.refresh();
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      {busy ? <Loader2 size={14} className="animate-spin" /> : null} Pris en charge
+    </button>
+  );
+}
