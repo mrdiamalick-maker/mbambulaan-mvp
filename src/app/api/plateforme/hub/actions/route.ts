@@ -6,7 +6,10 @@ import {
   captureWhatsapp,
   openSituationFromInteraction,
   openSituationFromSignal,
+  markActorInformed,
   recordDecision,
+  registerInfrastructure,
+  updateInfrastructure,
   situationResult,
   situationStep,
   situationWait
@@ -61,6 +64,30 @@ export async function POST(request: NextRequest) {
         break;
       case "decision":
         await recordDecision(session, str("situationId"), str("decisionType") as DecisionType, str("rationale"));
+        break;
+      case "infra_register": {
+        const num = (key: string) => (typeof body[key] === "string" && str(key).trim() !== "" ? Number(str(key)) : undefined);
+        await registerInfrastructure(session, {
+          territoryId: str("territoryId"),
+          name: str("name"),
+          kind: str("infraKind"),
+          status: str("status"),
+          theoreticalCapacity: num("theoreticalCapacity"),
+          availableCapacity: num("availableCapacity"),
+          unit: str("unit")
+        });
+        break;
+      }
+      case "infra_update":
+        await updateInfrastructure(session, {
+          infrastructureId: str("id"),
+          status: str("status"),
+          availableCapacity: str("availableCapacity").trim() !== "" ? Number(str("availableCapacity")) : undefined,
+          note: str("note")
+        });
+        break;
+      case "inform_actor":
+        await markActorInformed(session, str("situationId"), str("channel"));
         break;
       case "public_taken":
         if (!str("id")) throw new ActionError("Demande inconnue.");

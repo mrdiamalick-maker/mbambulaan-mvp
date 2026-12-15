@@ -17,6 +17,7 @@ import {
   Snowflake,
   Waypoints,
   Map as MapIcon,
+  FileText,
   Target,
   ChartColumn
 } from "lucide-react";
@@ -48,13 +49,15 @@ export const NAV: Record<Space, NavItem[]> = {
     { key: "infrastructures", label: "Infrastructures", href: "/espace/etat/infrastructures", icon: <Snowflake {...ICON} /> },
     { key: "portefeuille", label: "Projets à financer", href: "/espace/etat/portefeuille", icon: <HandCoins {...ICON} /> },
     { key: "programmes", label: "Programmes", href: "/espace/etat/programmes", icon: <ClipboardList {...ICON} /> },
-    { key: "decisions", label: "Décisions et alertes", href: "/espace/etat/decisions", icon: <ListChecks {...ICON} /> }
+    { key: "decisions", label: "Décisions et alertes", href: "/espace/etat/decisions", icon: <ListChecks {...ICON} /> },
+    { key: "note", label: "Note pour le cabinet", href: "/espace/etat/note", icon: <FileText {...ICON} /> }
   ],
   hub: [
     { key: "tour", label: "Tour de contrôle", href: "/espace/hub", icon: <Gauge {...ICON} /> },
     { key: "capter", label: "Capter un signal", href: "/espace/hub/capter", icon: <ClipboardPen {...ICON} /> },
     { key: "relations", label: "Besoins et capacités", href: "/espace/hub/relations", icon: <ArrowLeftRight {...ICON} /> },
     { key: "situations", label: "Situations", href: "/espace/hub/situations", icon: <Waypoints {...ICON} /> },
+    { key: "equipements", label: "Équipements", href: "/espace/hub/equipements", icon: <Snowflake {...ICON} /> },
     { key: "reseau", label: "Réseau et relais", href: "/espace/hub/reseau", icon: <Network {...ICON} /> },
     { key: "equipe", label: "Équipe et accès", href: "/espace/hub/equipe", icon: <UsersRound {...ICON} /> }
   ],

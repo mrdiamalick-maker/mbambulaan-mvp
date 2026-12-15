@@ -5,7 +5,7 @@ import { Shell } from "@/components/plateforme/Shell";
 import { Card, PageHead, Pill, PriorityPill, pf } from "@/components/plateforme/ui";
 import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
-import { decisionQueue, formatDate, situationStatusLabels, situationTrace, territoryName } from "@/domain/plateforme";
+import { historyLabel, decisionQueue, formatDate, situationStatusLabels, situationTrace, territoryName } from "@/domain/plateforme";
 
 export const dynamic = "force-dynamic";
 
@@ -86,7 +86,7 @@ export default async function TracePage({ params }: { params: Promise<{ id: stri
                 {situation.history.map((h) => (
                   <div key={h.id} className={pf.item} style={{ padding: "10px 0" }}>
                     <div className={pf.itemBody}>
-                      <span className={pf.itemTitle} style={{ fontSize: 13.5 }}>{h.label}</span>
+                      <span className={pf.itemTitle} style={{ fontSize: 13.5 }}>{historyLabel(h.label)}</span>
                       <span className={pf.itemMeta}>{formatDate(h.at)}</span>
                     </div>
                   </div>

@@ -248,3 +248,27 @@ export function PublicTakenButton({ id }: { id: string }) {
     </button>
   );
 }
+
+export function InformButton({ situationId, channel }: { situationId: string; channel: string }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  return (
+    <button
+      type="button"
+      className={`${s.btn} ${s.btnLine}`}
+      style={{ minHeight: 36, padding: "0 12px", fontSize: 13, flex: "none" }}
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true);
+        try {
+          await post({ kind: "inform_actor", situationId, channel });
+          router.refresh();
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      {busy ? <Loader2 size={14} className="animate-spin" /> : null} Prévenu
+    </button>
+  );
+}

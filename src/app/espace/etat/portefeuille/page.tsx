@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { LaunchProgrammeButton } from "@/components/plateforme/LaunchProgramme";
 import { Shell } from "@/components/plateforme/Shell";
 import { Card, PageHead, Pill, Stat, pf } from "@/components/plateforme/ui";
 import { PrintButton } from "@/components/plateforme/PrintButton";
@@ -15,6 +16,8 @@ export default async function PortefeuillePage() {
   const ctx = await requireSpace("etat", "/espace/etat/portefeuille");
   const state = await getState();
   const projects = projectPortfolio(state);
+  const launched = new Map(state.initiatives.filter((i) => i.portfolioProjectId).map((i) => [i.portfolioProjectId!, i.title]));
+  const canLaunch = ctx.session.role === "institution" || ctx.session.role === "administrateur";
   const ready = projects.filter((p) => p.maturity === "pret").length;
   const territories = new Set(projects.flatMap((p) => p.territories));
   const proofs = projects.reduce((sum, p) => sum + p.field, 0);
@@ -84,6 +87,17 @@ export default async function PortefeuillePage() {
                 </div>
                 <span className={pf.small}>Cibles possibles selon leurs domaines d&apos;intervention habituels. Aucun contact ni engagement à ce jour.</span>
               </div>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", paddingTop: 14, borderTop: "1px solid #DCE3EA" }}>
+              {launched.get(project.id) ? (
+                <Link href="/espace/etat/programmes" className={pf.link}>Programme en cadrage : {launched.get(project.id)} <ArrowRight size={16} /></Link>
+              ) : project.maturity === "a_documenter" ? (
+                <span className={pf.small}>À documenter davantage avant de lancer un programme.</span>
+              ) : canLaunch ? (
+                <LaunchProgrammeButton projectId={project.id} />
+              ) : (
+                <span className={pf.small}>Le lancement d&apos;un programme est réservé à l&apos;État.</span>
+              )}
             </div>
           </Card>
         ))}

@@ -7,7 +7,7 @@ import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
 import { hubLive } from "@/domain/plateforme-live";
 import { alertsWithNames, situationStatusLabels, territoryName } from "@/domain/plateforme";
-import { PublicTakenButton } from "@/components/plateforme/HubCapture";
+import { InformButton, PublicTakenButton } from "@/components/plateforme/HubCapture";
 import { getPendingPublicRequests } from "@/server/public-repository";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +25,19 @@ export default async function HubPage() {
   } catch {
     fromPublic = [];
   }
+  // Boucle fermée : les situations réglées dont l'acteur n'a pas encore été
+  // prévenu (signal venu par appel, relais, poste de quai ou site).
+  const CHANNEL_WORD: Record<string, string> = { telephone: "appel", terrain: "relais", poste_quai: "poste de quai", espace_public: "site public", whatsapp_structure: "message" };
+  const since = Date.now() - 21 * 86_400_000;
+  const toInform = state.situations
+    .filter((sit) => (sit.status === "resultat" || sit.status === "reglee") && !sit.history.some((h) => h.label === "inform_actor"))
+    .map((sit) => {
+      const resultAt = sit.history.find((h) => h.label === "record_result")?.at ?? sit.history[0]?.at ?? "";
+      const signal = state.signals.find((sg) => sit.signalIds.includes(sg.id));
+      return { sit, resultAt, channel: CHANNEL_WORD[signal?.channel ?? ""] ?? "appel" };
+    })
+    .filter((x) => new Date(x.resultAt).getTime() >= since)
+    .sort((a, b) => b.resultAt.localeCompare(a.resultAt));
   const fmtDay = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const toQualify = state.situations
     .filter((s) => s.status === "recue" || s.status === "qualification")
@@ -43,6 +56,22 @@ export default async function HubPage() {
         <div className={pf.split}>
           <HubFeed initial={live} />
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            {toInform.length > 0 && (
+              <Card title="À prévenir de l'issue" sub="Situations réglées dont l'acteur attend encore une réponse. Prévenez-le par le canal par lequel il a signalé.">
+                <div className={pf.list}>
+                  {toInform.slice(0, 5).map(({ sit, channel }) => (
+                    <div key={sit.id} className={pf.item}>
+                      <div className={pf.itemBody}>
+                        <span className={pf.itemTitle}>{sit.title}</span>
+                        <span className={pf.itemMeta}>{territoryName(state, sit.territoryId)} · signalé par {channel}{sit.result ? ` · ${sit.result}` : ""}</span>
+                      </div>
+                      <InformButton situationId={sit.id} channel={channel} />
+                    </div>
+                  ))}
+                </div>
+                {toInform.length > 5 && <p className={pf.note}>Et {toInform.length - 5} autre{toInform.length - 5 > 1 ? "s" : ""}.</p>}
+              </Card>
+            )}
             {fromPublic.length > 0 && (
               <Card title="Reçu par le site public" sub="Messages envoyés depuis Contact et Partager une information. Lisez-les, puis marquez-les pris en charge.">
                 <div className={pf.list}>

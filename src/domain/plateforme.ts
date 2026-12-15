@@ -612,6 +612,26 @@ export function decisionQueue(state: ProductState): DecisionItem[] {
 
 // Un fait d'alerte en mots lisibles : dates en clair, durées en jours et
 // heures, codes internes traduits.
+// Libellés lisibles des étapes de l'historique d'une situation (certaines
+// étapes sont enregistrées sous le nom technique de la commande).
+const HISTORY_LABELS: Record<string, string> = {
+  promote_signal_to_situation: "Situation ouverte",
+  qualify: "Qualifiée",
+  prioritize: "Priorité confirmée",
+  coordinate: "Coordination engagée",
+  start_intervention: "Intervention démarrée",
+  record_result: "Résultat enregistré",
+  close: "Situation clôturée",
+  wait: "Mise en attente",
+  resume: "Reprise",
+  inform_actor: "Acteur prévenu de l'issue",
+  create_decision: "Décision enregistrée"
+};
+
+export function historyLabel(label: string): string {
+  return HISTORY_LABELS[label] ?? label;
+}
+
 export function formatAlertFact(fact: { label: string; value: string | number; unit?: string }): string {
   let value = String(fact.value);
   if (/^\d{4}-\d{2}-\d{2}T/.test(value)) {

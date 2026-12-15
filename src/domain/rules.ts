@@ -7,6 +7,7 @@ import type {
   Decision,
   Evidence,
   HistoryEntry,
+  Infrastructure,
   Initiative,
   Lot,
   Opportunity,
@@ -134,6 +135,10 @@ const transitions: Record<
     | "send_channel_message"
     | "receive_coordination_reply"
     | "register_actor"
+    | "register_infrastructure"
+    | "update_infrastructure_status"
+    | "inform_actor"
+    | "launch_programme_from_project"
     | "apply_terrain_interpretation"
     | "correct_terrain_interpretation"
     | "promote_terrain_interaction"
@@ -1041,6 +1046,79 @@ export function applyCommand(state: ProductState, command: Command): ProductStat
     };
     return withAudit(next, command.actorId, "acteur", command.newActorId, "register_actor", `Inscription de ${name}.`);
   }
+  if (command.type === "register_infrastructure") {
+    const name = command.name.trim();
+    if (!name) throw new Error("Le nom de l'équipement est obligatoire.");
+    if (!state.territories.some((t) => t.id === command.territoryId)) throw new Error("Territoire inconnu.");
+    if (state.infrastructures.some((i) => i.id === command.infrastructureId)) throw new Error("Cet équipement existe déjà.");
+    const site = state.sites.find((s) => s.territoryId === command.territoryId);
+    const theoretical = Math.max(0, command.theoreticalCapacity ?? 0);
+    const available = Math.min(theoretical || Infinity, Math.max(0, command.availableCapacity ?? (command.status === "indisponible" ? 0 : theoretical)));
+    const infrastructure: Infrastructure = {
+      id: command.infrastructureId,
+      territoryId: command.territoryId,
+      siteId: site?.id ?? "",
+      organizationId: "",
+      name,
+      type: command.kind,
+      status: command.status,
+      theoreticalCapacity: theoretical,
+      availableCapacity: Number.isFinite(available) ? available : 0,
+      unit: command.unit?.trim() || "",
+      trust: "declaree",
+      updatedAt: timestamp()
+    };
+    const next = { ...state, infrastructures: [...state.infrastructures, infrastructure] };
+    return withAudit(next, command.actorId, "infrastructure", infrastructure.id, "register_infrastructure", `Équipement enregistré : ${name}.`);
+  }
+  if (command.type === "launch_programme_from_project") {
+    if (!command.title.trim() || !command.objective.trim()) throw new Error("Titre et objectif du programme obligatoires.");
+    if (state.initiatives.some((i) => i.portfolioProjectId === command.projectId && i.status !== "terminee")) {
+      throw new Error("Un programme est déjà lancé pour ce projet.");
+    }
+    const territoryIds = command.territoryIds.filter((tid) => state.territories.some((t) => t.id === tid));
+    const initiative: Initiative = {
+      id: id("init"),
+      title: command.title.trim(),
+      territoryIds,
+      situationIds: [],
+      objective: command.objective.trim(),
+      status: "cadrage",
+      ownerId: command.actorId,
+      budgetStatus: "a_estimer",
+      funding: [],
+      indicators: [],
+      portfolioProjectId: command.projectId
+    };
+    const next = { ...state, initiatives: [initiative, ...state.initiatives] };
+    return withAudit(next, command.actorId, "initiative", initiative.id, "launch_programme_from_project", `${initiative.title} — cadrage lancé depuis le portefeuille`);
+  }
+  if (command.type === "inform_actor") {
+    const situation = state.situations.find((x) => x.id === command.situationId);
+    if (!situation) throw new Error("Situation inconnue.");
+    const entry = history(command.actorId, "inform_actor", `Acteur prévenu de l'issue (${command.channel})${command.note ? ` — ${command.note.trim()}` : ""}`);
+    const next = { ...state, situations: state.situations.map((x) => (x.id === situation.id ? { ...x, history: [entry, ...x.history] } : x)) };
+    return withAudit(next, command.actorId, "situation", situation.id, "inform_actor", entry.detail);
+  }
+  if (command.type === "update_infrastructure_status") {
+    const current = state.infrastructures.find((i) => i.id === command.infrastructureId);
+    if (!current) throw new Error("Équipement inconnu.");
+    const available =
+      command.availableCapacity !== undefined
+        ? Math.max(0, command.availableCapacity)
+        : command.status === "indisponible"
+          ? 0
+          : command.status === "operationnelle" && current.availableCapacity === 0
+            ? current.theoreticalCapacity
+            : current.availableCapacity;
+    const next = {
+      ...state,
+      infrastructures: state.infrastructures.map((i) =>
+        i.id === current.id ? { ...i, status: command.status, availableCapacity: i.theoreticalCapacity ? Math.min(i.theoreticalCapacity, available) : available, updatedAt: timestamp() } : i
+      )
+    };
+    return withAudit(next, command.actorId, "infrastructure", current.id, "update_infrastructure_status", `${current.name} : ${command.status}${command.note ? ` — ${command.note.trim()}` : ""}.`);
+  }
   if (command.type === "apply_terrain_interpretation") {
     return applyTerrainInterpretation(state, command);
   }
@@ -1331,6 +1409,10 @@ export type WorkflowAction = Exclude<
   | "send_channel_message"
   | "receive_coordination_reply"
   | "register_actor"
+  | "register_infrastructure"
+  | "update_infrastructure_status"
+  | "inform_actor"
+  | "launch_programme_from_project"
   | "apply_terrain_interpretation"
   | "correct_terrain_interpretation"
   | "promote_terrain_interaction"

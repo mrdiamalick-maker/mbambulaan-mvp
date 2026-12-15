@@ -105,6 +105,8 @@ const CHANNEL_PREFIX: Record<string, string> = {
   poste_quai: "Déclaré au poste de quai"
 };
 
+const CHANNEL_SHORT: Record<string, string> = { telephone: "appel", terrain: "relais", poste_quai: "poste de quai" };
+
 const THEME_CATEGORY: Record<string, Signal["category"]> = {
   glace_besoin: "production",
   glace_offre: "production",
@@ -272,6 +274,8 @@ export function applyDemoHistory(state: ProductState, now = Date.now()): Product
         if (stages >= 4 && !step(1.2, { type: "coordinate", situationId: id, actorId: COORDINATOR })) continue;
         if (stages >= 4 && !step(1.6, { type: "start_intervention", situationId: id, actorId: COORDINATOR })) continue;
         if (stages >= 6 && !step(2 + rand() * 8, { type: "record_result", situationId: id, actorId: COORDINATOR, result: plan.result, confirmation: plan.confirmation })) continue;
+        // L'acteur est prévenu de l'issue, le plus souvent dans la journée.
+        if (stages >= 6 && rand() < 0.85) step(10.5, { type: "inform_actor", situationId: id, actorId: COORDINATOR, channel: channel === "whatsapp_structure" ? "message" : CHANNEL_SHORT[channel] });
         if (stages >= 6) step(11, { type: "close", situationId: id, actorId: COORDINATOR });
       }
     }

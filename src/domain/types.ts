@@ -1812,6 +1812,9 @@ export interface Initiative {
   // additif, ne migre aucune donnée existante.
   programOpportunityId?: string;
   serviceRequestIds?: string[];
+  // Projet à financer (portefeuille de l'espace État) dont le programme est
+  // issu, quand il est lancé depuis ce portefeuille (déc. 2026).
+  portfolioProjectId?: string;
 }
 
 // ProgrammeOrganizationEngagement (P2.5-B, mandat "Ecosystem Mobilization
@@ -2654,6 +2657,28 @@ export type Command =
   // acteur du quai suivi par l'équipe. Jamais d'acteur fabriqué : nom, rôle
   // et territoires viennent de la saisie.
   | { type: "register_actor"; actorId: string; newActorId: string; name: string; role: Role; territoryIds: string[]; phone?: string }
+  // register_infrastructure / update_infrastructure_status (plateforme,
+  // déc. 2026) — le registre réel des équipements : quai, glace, froid,
+  // fumoir, marché… Saisi par le Hub à partir du terrain, jamais déduit.
+  | {
+      type: "register_infrastructure";
+      actorId: string;
+      infrastructureId: string;
+      territoryId: string;
+      name: string;
+      kind: Infrastructure["type"];
+      status: Infrastructure["status"];
+      theoreticalCapacity?: number;
+      availableCapacity?: number;
+      unit?: string;
+    }
+  | { type: "update_infrastructure_status"; actorId: string; infrastructureId: string; status: Infrastructure["status"]; availableCapacity?: number; note?: string }
+  // inform_actor (déc. 2026) — la boucle est fermée : l'acteur qui a
+  // signalé est prévenu de l'issue. Consigné dans l'historique.
+  | { type: "inform_actor"; actorId: string; situationId: string; channel: string; note?: string }
+  // launch_programme_from_project (déc. 2026) — l'État lance le cadrage d'un
+  // programme à partir d'un projet du portefeuille, étayé par le terrain.
+  | { type: "launch_programme_from_project"; actorId: string; projectId: string; title: string; objective: string; territoryIds: string[] }
   // apply_terrain_interpretation (Sprint T02) — même discipline que
   // receive_channel_message : SANS actorId, webhook uniquement (le
   // pipeline IA tourne côté pont de canal, pas dans une session humaine).

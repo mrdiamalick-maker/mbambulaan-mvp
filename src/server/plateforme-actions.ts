@@ -4,7 +4,7 @@ import { dispatch, getState } from "@/server/repository";
 import { canRole } from "@/server/permissions";
 import { processInboundWhatsappMessage } from "@/server/whatsapp-inbound";
 import type { Session } from "@/server/session";
-import type { Command, DecisionType, Priority, Signal } from "@/domain/types";
+import type { Infrastructure, Command, DecisionType, Priority, Signal } from "@/domain/types";
 
 // Actions du Hub, opéré par l'équipe Mbàmbulaan. Chaque action passe par
 // une commande du domaine (dispatch) et par le même contrôle de rôle que le
@@ -150,9 +150,110 @@ export async function situationWait(session: Session, situationId: string, reaso
 export async function situationResult(session: Session, situationId: string, result: string, confirmation: string) {
   if (!result.trim()) throw new ActionError("Décrivez le résultat obtenu.");
   await run(session, { type: "record_result", situationId, actorId: session.actorId, result: result.trim(), confirmation: confirmation.trim() || "Confirmation à recueillir" });
+  await informMessageAuthors(session, situationId, result.trim());
+}
+
+// La boucle est fermée : quand le signal est venu d'un message, l'acteur
+// reçoit l'issue sur le même canal. Les autres canaux (appel, relais, poste
+// de quai, site) apparaissent dans le Hub, à prévenir par l'équipe.
+async function informMessageAuthors(session: Session, situationId: string, result: string) {
+  const state = await getState();
+  const situation = state.situations.find((x) => x.id === situationId);
+  if (!situation) return;
+  const addresses = new Set<string>();
+  for (const signalId of situation.signalIds) {
+    const signal = state.signals.find((sg) => sg.id === signalId);
+    const ref = signal?.sourceRef;
+    if (!ref || ref.objectType !== "terrain_interaction") continue;
+    const interaction = state.terrainInteractions.find((i) => i.id === ref.objectId);
+    const conversation = interaction?.actorId ? state.conversations.find((c) => c.actorId === interaction.actorId) : undefined;
+    if (conversation) addresses.add(conversation.channelAddress);
+  }
+  for (const address of addresses) {
+    await dispatch(
+      {
+        type: "send_channel_message",
+        channel: "whatsapp",
+        channelAddress: address,
+        body: `Mbàmbulaan : la situation que vous avez signalée (${situation.title}) est réglée. ${result} Merci pour votre signalement.`,
+        sentAt: new Date().toISOString()
+      },
+      `pf-action:inform:${situationId}:${address}`
+    );
+  }
+  if (addresses.size) {
+    await dispatch({ type: "inform_actor", actorId: session.actorId, situationId, channel: "message" }, `pf-action:inform_actor:${situationId}:message`);
+  }
+}
+
+export async function markActorInformed(session: Session, situationId: string, channel: string) {
+  if (!HUB_ROLES.has(session.role)) throw new ActionError("Votre rôle ne permet pas cette action.");
+  await dispatch({ type: "inform_actor", actorId: session.actorId, situationId, channel: channel || "appel" }, `pf-action:inform_actor:${situationId}:${crypto.randomUUID()}`);
 }
 
 export async function recordDecision(session: Session, situationId: string, decisionType: DecisionType, rationale: string) {
   if (!rationale.trim()) throw new ActionError("Expliquez la décision en une phrase.");
   await run(session, { type: "create_decision", situationId, actorId: session.actorId, decisionType, rationale: rationale.trim() });
+}
+
+// ---------- Registre des infrastructures (réel) ----------
+const HUB_ROLES = new Set(["administrateur", "coordinateur", "operateur"]);
+const INFRA_KINDS = new Set(["fabrique_glace", "chambre_froide", "quai", "marche", "balance", "transport", "transformation"]);
+const INFRA_STATUSES = new Set(["operationnelle", "fragile", "indisponible"]);
+
+export async function registerInfrastructure(
+  session: Session,
+  input: { territoryId: string; name: string; kind: string; status: string; theoreticalCapacity?: number; availableCapacity?: number; unit?: string }
+) {
+  if (!HUB_ROLES.has(session.role)) throw new ActionError("Votre rôle ne permet pas cette action.");
+  if (!INFRA_KINDS.has(input.kind)) throw new ActionError("Choisissez un type d'équipement.");
+  if (!INFRA_STATUSES.has(input.status)) throw new ActionError("Choisissez un état.");
+  if (!input.name.trim()) throw new ActionError("Donnez un nom à l'équipement.");
+  const id = `infra-${crypto.randomUUID().slice(0, 8)}`;
+  await dispatch(
+    {
+      type: "register_infrastructure",
+      actorId: session.actorId,
+      infrastructureId: id,
+      territoryId: input.territoryId,
+      name: input.name,
+      kind: input.kind as Infrastructure["type"],
+      status: input.status as Infrastructure["status"],
+      theoreticalCapacity: input.theoreticalCapacity,
+      availableCapacity: input.availableCapacity,
+      unit: input.unit
+    },
+    `pf-action:register_infrastructure:${id}`
+  );
+  return id;
+}
+
+export async function updateInfrastructure(session: Session, input: { infrastructureId: string; status: string; availableCapacity?: number; note?: string }) {
+  if (!HUB_ROLES.has(session.role)) throw new ActionError("Votre rôle ne permet pas cette action.");
+  if (!INFRA_STATUSES.has(input.status)) throw new ActionError("Choisissez un état.");
+  await dispatch(
+    { type: "update_infrastructure_status", actorId: session.actorId, infrastructureId: input.infrastructureId, status: input.status as Infrastructure["status"], availableCapacity: input.availableCapacity, note: input.note },
+    `pf-action:update_infrastructure_status:${crypto.randomUUID()}`
+  );
+}
+
+// ---------- Du projet au programme ----------
+export async function launchProgrammeFromProject(session: Session, projectId: string) {
+  if (session.role !== "administrateur" && session.role !== "institution") throw new ActionError("Seuls l'État et l'administration lancent un programme.");
+  const state = await getState();
+  const { projectPortfolio } = await import("@/domain/plateforme");
+  const project = projectPortfolio(state).find((p) => p.id === projectId);
+  if (!project) throw new ActionError("Projet introuvable.");
+  const territoryIds = state.territories.filter((t) => project.territories.includes(t.name)).map((t) => t.id);
+  await dispatch(
+    {
+      type: "launch_programme_from_project",
+      actorId: session.actorId,
+      projectId,
+      title: project.title,
+      objective: `${project.tomorrow} Point de départ : ${project.today}`,
+      territoryIds
+    },
+    `pf-action:launch_programme:${projectId}`
+  );
 }

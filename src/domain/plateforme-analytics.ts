@@ -164,11 +164,13 @@ export function kpis(state: ProductState, now = Date.now()): Kpi[] {
   const solved = weekly.map((w) => w.reglees);
   const relations = weekly.map((w) => w.relations);
   const delays = resolutionDelays(state);
+  const settledAll = state.situations.filter((sit) => sit.status === "resultat" || sit.status === "reglee");
+  const informedShare = settledAll.length ? Math.round((settledAll.filter((sit) => sit.history.some((h) => h.label === "inform_actor")).length / settledAll.length) * 100) : undefined;
   const talking = new Set(state.terrainInteractions.filter(isVoice).map((i) => i.actorId).filter(Boolean)).size;
   return [
     { key: "remontees", label: "Remontées du terrain", value: voiceTrend.reduce((a, b) => a + b, 0), detail: "Tous canaux, 12 dernières semaines", trend: voiceTrend, delta: delta(voiceTrend) },
     { key: "acteurs", label: "Acteurs identifiés", value: talking, detail: `${actors[actors.length - 1] ?? 0} actifs cette semaine`, trend: actors, delta: delta(actors) },
-    { key: "reglees", label: "Situations réglées", value: solved.reduce((a, b) => a + b, 0), detail: delays.median !== undefined ? `Délai médian ${delays.median.toFixed(1).replace(".", ",")} jours` : "Délai non mesuré", trend: solved, delta: delta(solved) },
+    { key: "reglees", label: "Situations réglées", value: solved.reduce((a, b) => a + b, 0), detail: `${delays.median !== undefined ? `Délai médian ${delays.median.toFixed(1).replace(".", ",")} j` : "Délai non mesuré"}${informedShare !== undefined ? ` · ${informedShare} % des acteurs prévenus` : ""}`, trend: solved, delta: delta(solved) },
     { key: "relations", label: "Besoins pris en charge", value: relations.reduce((a, b) => a + b, 0), detail: `${state.terrainCoordinations.filter((c) => c.status === "terminee").length} échanges aboutis`, trend: relations, delta: delta(relations) }
   ];
 }
