@@ -67,6 +67,7 @@ export default async function NotePage() {
 
           <section className={n.section}>
             <h2 className={n.h2}>Les priorités nationales vues du terrain</h2>
+            <div className={n.tableBox}>
             <table className={n.table}>
               <thead><tr><th>Priorité</th><th>Remontées</th><th>Ouvertes</th><th>Dont urgentes</th><th>Réglées</th><th>Quai le plus concerné</th></tr></thead>
               <tbody>
@@ -82,6 +83,7 @@ export default async function NotePage() {
                 ))}
               </tbody>
             </table>
+            </div>
           </section>
 
           <div className={n.cols}>

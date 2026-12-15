@@ -556,3 +556,12 @@ Nouvelle plateforme sous `/espace`, dans la Charte Mbàmbulaan (Poppins/Inter au
 - Navigation État ramenée à 9 entrées ; « Besoins et opportunités » et « Du signal au résultat » accessibles depuis Projets à financer et Tableaux de bord.
 - Hub : indicateurs tous canaux (remontées, situations ouvertes) ; colonnes de suivi limitées à 12 dossiers ; textes centrés sur le signal.
 - Charte : interlettrage 0 partout dans la plateforme.
+
+## 2026-12-15 — Tenir la promesse faite à l'État, et ménage complet
+
+- **Registre des équipements (réel)** : Hub › Équipements. Enregistrer un quai, une fabrique de glace, une chambre froide, un fumoir, un marché et son état ; changer l'état en un geste. Commandes `register_infrastructure`, `update_infrastructure_status`. Alimente l'Atlas, Infrastructures, la note et les priorités.
+- **Note pour le cabinet** : État › Note pour le cabinet. Une page A4 (PDF par le navigateur) : en bref, priorités nationales, points d'attention, équipements en difficulté, quais sous tension, projets à financer.
+- **Retour à l'acteur** : à l'enregistrement du résultat, l'acteur venu par message reçoit l'issue sur ce canal ; les autres (appel, relais, poste de quai, site) apparaissent dans le Hub « À prévenir de l'issue ». Commande `inform_actor` ; part des acteurs prévenus dans les indicateurs.
+- **Du projet au programme** : État › Projets à financer › « Lancer le cadrage du programme » (État ou administration). Commande `launch_programme_from_project`, `Initiative.portfolioProjectId`.
+- **Historique lisible** : étapes traduites (« Priorité confirmée », « Résultat enregistré »…).
+- **Ménage** : suppression des anciens espaces (/app, /etat V3, /private-v3, /design-foundations), du modèle V3, des API orphelines (ministry, coordination, admin, events, simulateur WhatsApp, contributions) et de 218 fichiers orphelins ; tests du code supprimé retirés. /solutions → /partager, /opportunites → /mbambulaan. Code passé d'environ 65 000 à 28 000 lignes. Conservés volontairement : ProductProvider (verrou localStorage) et ses API (/api/state, /api/actions, /api/demo/reset), le garde DEMO_MODE.
