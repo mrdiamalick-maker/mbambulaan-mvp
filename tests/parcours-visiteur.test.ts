@@ -60,3 +60,13 @@ test("les pages publiques retirées redirigent, et la connexion n'offre que deux
   assert.ok(!login.includes("DEMO_ACCESS"), "plus d'accès directs de démonstration en plus de la visite");
   assert.ok(read("../src/app/contact/page.tsx").includes("SITUATION_KINDS"), "signaler une situation se fait depuis /contact");
 });
+
+test("la visite suit l'ordre du réel : Terrain, puis Hub, puis État, puis ce que ça rapporte", () => {
+  const tour = read("../src/components/plateforme/VisiteGuidee.tsx");
+  const pos = (href: string) => tour.indexOf(`href: "${href}"`);
+  assert.ok(pos("/espace/terrain") < pos("/espace/hub"));
+  assert.ok(pos("/espace/hub") < pos("/espace/etat"));
+  assert.ok(pos("/espace/etat") < pos("/espace/etat/impacts"));
+  assert.ok(tour.includes("Joal-Fadiouth"), "un fil rouge concret");
+  assert.ok(read("../src/app/visite/route.ts").includes("/espace/terrain"), "la visite commence sur le terrain");
+});
