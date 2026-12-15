@@ -18,12 +18,15 @@ import {
   Waypoints,
   Map as MapIcon,
   FileText,
+  Leaf,
   Target,
   ChartColumn
 } from "lucide-react";
 import s from "./pf.module.css";
 import { inter, poppins } from "@/components/launch/fonts";
 import { LogoutButton } from "./LogoutButton";
+import { VisiteGuidee } from "./VisiteGuidee";
+import { ScrollActive } from "./ScrollActive";
 import { roleLabels } from "@/domain/plateforme";
 import type { Space, SpaceContext } from "@/server/plateforme-access";
 import { isBeta } from "@/server/platform-mode";
@@ -50,6 +53,7 @@ export const NAV: Record<Space, NavItem[]> = {
     { key: "portefeuille", label: "Projets à financer", href: "/espace/etat/portefeuille", icon: <HandCoins {...ICON} /> },
     { key: "programmes", label: "Programmes", href: "/espace/etat/programmes", icon: <ClipboardList {...ICON} /> },
     { key: "decisions", label: "Décisions et alertes", href: "/espace/etat/decisions", icon: <ListChecks {...ICON} /> },
+    { key: "impacts", label: "Impacts et financements", href: "/espace/etat/impacts", icon: <Leaf {...ICON} /> },
     { key: "note", label: "Note pour le cabinet", href: "/espace/etat/note", icon: <FileText {...ICON} /> }
   ],
   hub: [
@@ -105,11 +109,11 @@ export function Shell({
             </nav>
           )}
 
-          <nav className={s.navList} aria-label={`Navigation ${SPACE_NAMES[space]}`}>
-            {NAV[space].filter((item) => item.key !== "equipe" || ctx.session.role === "administrateur").map((item) => (
+          <nav className={s.navList} data-pf-nav aria-label={`Navigation ${SPACE_NAMES[space]}`}>
+            {NAV[space].filter((item) => item.key !== "equipe" || (ctx.session.role === "administrateur" && !ctx.session.demo)).map((item) => (
               <Link key={item.key} href={item.href} className={`${s.navItem} ${item.key === active ? s.navOn : ""}`} aria-current={item.key === active ? "page" : undefined}>
                 {item.icon}
-                {item.key === "whatsapp" && !isBeta() ? "WhatsApp" : item.label}
+                {item.label}
                 {counts?.[item.key] ? <span className={s.navCount}>{counts[item.key]}</span> : null}
               </Link>
             ))}
@@ -138,7 +142,7 @@ export function Shell({
             <LogoutButton className={s.logout} />
           </div>
         </aside>
-        <main className={s.content}>{children}</main>
+        <main className={s.content}><ScrollActive />{children}{ctx.session.demo && <VisiteGuidee />}</main>
       </div>
     </div>
   );

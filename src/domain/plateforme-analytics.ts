@@ -354,9 +354,9 @@ const PRIORITY_DEFS: Array<{ key: string; title: string; stateAsk: string; answe
   },
   {
     key: "environnement",
-    title: "Littoral, hygiène et environnement",
-    stateAsk: "Restaurer les habitats, assainir les sites de débarquement, s'adapter au changement climatique.",
-    answer: "Érosion, eaux usées, déchets : ce que vivent les quais, daté et localisé.",
+    title: "Climat, littoral et environnement",
+    stateAsk: "S'adapter au changement climatique, protéger le littoral et assainir les sites de débarquement ; faire de l'économie bleue un levier durable.",
+    answer: "Érosion, houle, eaux usées, déchets : ce que vivent les quais, daté et localisé, pour orienter les investissements d'adaptation.",
     themes: ["Hygiène et assainissement", "Érosion et houle"],
     categories: ["qualite"]
   }
@@ -407,4 +407,111 @@ export function priorityViews(state: ProductState, now = Date.now()): PriorityVi
     }
     return view;
   });
+}
+
+
+// --- Impacts et financements -------------------------------------------
+// Six domaines d'impact que finance la coopération (emploi, sécurité,
+// climat, économie bleue, inclusion, gouvernance). Chaque indicateur est
+// calculé sur l'état ; aucun n'est saisi à la main.
+export interface ImpactIndicator { label: string; value: string }
+export interface ImpactView {
+  key: string;
+  title: string;
+  why: string;
+  source: string;
+  indicators: ImpactIndicator[];
+  levers: string;
+}
+
+export function impactViews(state: ProductState, now = Date.now()): ImpactView[] {
+  const pv = new Map(priorityViews(state, now).map((v) => [v.key, v]));
+  const get = (k: string) => pv.get(k)!;
+  const all = voices(state);
+  const covered = new Set(all.map((v) => v.territoryId).filter(Boolean)).size;
+  const infra = state.infrastructures;
+  const cold = infra.filter((i) => i.type === "fabrique_glace" || i.type === "chambre_froide");
+  const coldOk = cold.filter((i) => i.status === "operationnelle").length;
+  const transformatrices = state.actors.filter((a) => a.role === "transformateur").length;
+  const settled = state.situations.filter((s) => s.status === "reglee" || s.status === "resultat");
+  const informed = settled.filter((s) => s.history.some((h) => h.label === "inform_actor")).length;
+  const delays = resolutionDelays(state);
+  const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)} %` : "—");
+  const env = get("environnement");
+  const envQuays = env.territories.length;
+  const n = (x: number) => new Intl.NumberFormat("fr-FR").format(x);
+  return [
+    {
+      key: "emploi",
+      title: "Emploi des jeunes du littoral",
+      why: "Le programme crée des métiers sur place : un relais de confiance par quai, des opérateurs formés au Hub. Une perspective locale pour les jeunes des zones de départ.",
+      source: "Modèle du pilote Mbàmbulaan",
+      indicators: [
+        { label: "Quais couverts", value: n(covered) },
+        { label: "Postes de relais terrain (un par quai)", value: n(covered) },
+        { label: "Remontées traitées par le Hub", value: n(all.length) }
+      ],
+      levers: "Emploi des jeunes et formation (UE, GIZ, OIT, AFD)"
+    },
+    {
+      key: "securite",
+      title: "Sécurité en mer et prévention",
+      why: "Les pêcheurs dénoncent le manque de moyens pour localiser une pirogue en détresse. Une alerte donnée tôt depuis le quai, suivie jusqu'au retour, sauve des vies.",
+      source: "RFI, février 2026",
+      indicators: [
+        { label: "Alertes de sécurité reçues", value: n(get("securite").voices) },
+        { label: "Situations réglées", value: n(get("securite").settled) },
+        { label: "Délai médian de règlement (toutes situations)", value: delays.median !== undefined ? `${delays.median.toFixed(1).replace(".", ",")} j` : "—" }
+      ],
+      levers: "Prévention des risques en mer, protection civile, coopération maritime"
+    },
+    {
+      key: "climat",
+      title: "Climat et protection du littoral",
+      why: "Le Sénégal compte 718 km de côtes. D'ici 2080, jusqu'à 75 % du littoral pourrait être exposé à un risque élevé. Savoir où l'érosion frappe les quais oriente l'adaptation.",
+      source: "Ministère des Pêches, 2025 ; Fondation Heinrich Böll, 2026",
+      indicators: [
+        { label: "Remontées climat et littoral", value: n(env.voices) },
+        { label: "Quais les plus exposés suivis", value: n(envQuays) },
+        { label: "Situations ouvertes", value: n(env.open) }
+      ],
+      levers: "Adaptation et résilience côtière (Banque mondiale WACA, AFD, Fonds bleu, FEM)"
+    },
+    {
+      key: "economie_bleue",
+      title: "Économie bleue et souveraineté alimentaire",
+      why: "Les pertes après capture de la pêche artisanale sont estimées entre 15 et 50 %. Chaque machine à glace remise en service, c'est du poisson sauvé, des revenus et moins d'émissions évitables.",
+      source: "FAO",
+      indicators: [
+        { label: "Équipements de froid suivis", value: n(cold.length) },
+        { label: "En service", value: `${n(coldOk)} · ${pct(coldOk, cold.length)}` },
+        { label: "Remontées marché et débarquements", value: n(get("marche").voices) }
+      ],
+      levers: "Chaîne du froid, infrastructures de quai, financement de l'économie bleue (JICA, AFD, Banque mondiale)"
+    },
+    {
+      key: "femmes",
+      title: "Inclusion des femmes transformatrices",
+      why: "Le Président appelle à renforcer la place des femmes dans les chaînes de valeur de l'économie bleue. Leurs sites et leurs besoins deviennent visibles et finançables.",
+      source: "Présidence de la République, juillet 2026",
+      indicators: [
+        { label: "Transformatrices identifiées", value: n(transformatrices) },
+        { label: "Remontées transformation", value: n(get("transformation").voices) },
+        { label: "Situations réglées", value: n(get("transformation").settled) }
+      ],
+      levers: "Autonomisation économique des femmes, aires de transformation (UE, AFD, ONU Femmes)"
+    },
+    {
+      key: "gouvernance",
+      title: "Transparence et redevabilité",
+      why: "Chaque signal est daté, sourcé et suivi ; chaque décision laisse une trace. Les partenaires voient où va leur argent et ce qui a changé sur le terrain.",
+      source: "Journée mondiale de la pêche 2026 : transparence et redevabilité",
+      indicators: [
+        { label: "Situations réglées et tracées", value: n(settled.length) },
+        { label: "Auteurs prévenus de l'issue", value: pct(informed, settled.length) },
+        { label: "Situations avec délai mesuré", value: n(delays.count) }
+      ],
+      levers: "Gouvernance des pêches, suivi-évaluation des projets (tous partenaires)"
+    }
+  ];
 }

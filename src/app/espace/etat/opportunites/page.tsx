@@ -43,7 +43,7 @@ export default async function OpportunitesPage() {
           <div className={pf.tableBox}>
             <table className={pf.table}>
               <thead>
-                <tr><th>Besoin</th><th className={pf.num}>Ouverts</th><th className={pf.num}>Couverts</th><th className={pf.num}>Par WhatsApp</th><th>Territoires les plus concernés</th></tr>
+                <tr><th>Besoin</th><th className={pf.num}>Ouverts</th><th className={pf.num}>Couverts</th><th className={pf.num}>Par message</th><th>Territoires les plus concernés</th></tr>
               </thead>
               <tbody>
                 {needs.map((need) => (

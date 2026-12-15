@@ -50,8 +50,12 @@
 }
 .content { flex: 999 1 600px; min-width: 0; }
 @media (max-width: 900px) {
-  .sidebar { position: static; height: auto; max-width: none; flex-basis: 100%; gap: 14px; padding: 16px; }
-  .navList { flex-direction: row !important; flex-wrap: wrap; }
+  .sidebar { position: static; height: auto; max-width: none; flex-basis: 100%; gap: 10px; padding: 12px 16px; }
+  .brand { flex-direction: row; align-items: baseline; gap: 10px; padding: 0; }
+  .brandName { font-size: 20px; }
+  .navList { flex-direction: row !important; flex-wrap: nowrap; overflow-x: auto; gap: 4px; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .navList::-webkit-scrollbar { display: none; }
+  .navItem { flex: none; white-space: nowrap; scroll-snap-align: start; }
   .sideFoot { display: none !important; }
 }
 

@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export default async function EquipePage() {
   const ctx = await requireSpace("hub", "/espace/hub/equipe");
-  if (ctx.session.role !== "administrateur") redirect("/espace/hub");
+  if (ctx.session.role !== "administrateur" || ctx.session.demo) redirect("/espace/hub");
   const state = await getState();
   const accounts = await listAccounts();
   const self = accounts.find((a) => a.actorId === ctx.session.actorId);

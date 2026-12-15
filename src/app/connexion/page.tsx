@@ -76,6 +76,9 @@ function LoginForm() {
             <span className={s.brand}>Mbàmbulaan</span>
             <h1 className={s.title}>Accéder à la plateforme</h1>
             <p className={s.lead}>Terrain, Hub et État : une même plateforme, du message envoyé sur le quai jusqu&apos;à la décision.</p>
+            <p className={s.lead} style={{ fontSize: 15 }}>
+              Vous découvrez Mbàmbulaan ? <a href="/visite" style={{ color: "inherit", fontWeight: 600 }}>Lancer la visite guidée</a>, sans identifiant.
+            </p>
             {DEMO && (
               <div className={s.demo}>
                 <span className={s.over}>Accès de démonstration</span>

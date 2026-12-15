@@ -455,7 +455,7 @@ export function opportunityTracks(state: ProductState): OpportunityTrack[] {
       evidence: [
         { label: "Équipements de froid fragiles ou à l'arrêt", value: coldImpaired.length },
         { label: "Demandes de conservation ouvertes", value: coldRequests.length },
-        { label: "Messages WhatsApp sur la glace et le froid", value: waCold.length },
+        { label: "Messages sur la glace et le froid", value: waCold.length },
         { label: "Signaux d'infrastructure", value: infraSignals.length }
       ],
       examples: [],
@@ -803,7 +803,7 @@ export function promiseProof(state: ProductState) {
     voir: [
       { label: "Territoires où le terrain s'exprime", value: `${covered.size} / ${state.territories.length}` },
       { label: "Canaux de remontée actifs", value: `${channels.size}` },
-      { label: "Messages WhatsApp qualifiés", value: `${voices.length}` }
+      { label: "Messages qualifiés", value: `${voices.length}` }
     ],
     agir: [
       { label: "Besoins réglés par le réseau", value: `${done}` },

@@ -565,3 +565,11 @@ Nouvelle plateforme sous `/espace`, dans la Charte Mbàmbulaan (Poppins/Inter au
 - **Du projet au programme** : État › Projets à financer › « Lancer le cadrage du programme » (État ou administration). Commande `launch_programme_from_project`, `Initiative.portfolioProjectId`.
 - **Historique lisible** : étapes traduites (« Priorité confirmée », « Résultat enregistré »…).
 - **Ménage** : suppression des anciens espaces (/app, /etat V3, /private-v3, /design-foundations), du modèle V3, des API orphelines (ministry, coordination, admin, events, simulateur WhatsApp, contributions) et de 218 fichiers orphelins ; tests du code supprimé retirés. /solutions → /partager, /opportunites → /mbambulaan. Code passé d'environ 65 000 à 28 000 lignes. Conservés volontairement : ProductProvider (verrou localStorage) et ses API (/api/state, /api/actions, /api/demo/reset), le garde DEMO_MODE.
+
+## 2026-12-15 — Parcours du premier visiteur, impacts et financements
+
+- Accueil resserré (4,5 écrans sur mobile au lieu de 17) : une action principale « Découvrir la plateforme », la vidéo de présentation, le fonctionnement en trois étapes, six impacts finançables. Démo en direct, faux bouton « Démo » et sections redondantes retirés (LiveDemo, Reveal, /api/demo/essai supprimés).
+- `/visite` : ouvre la plateforme sans identifiant, uniquement quand les données sont simulées (sinon renvoi vers la connexion). Session marquée `demo` : pas d'accès à l'administration des comptes.
+- Visite guidée en 7 étapes (État, Atlas, Priorités, Terrain, Hub, Impacts, Note) avec reprise et sortie libre.
+- Nouvelle page État « Impacts et financements » : emploi, sécurité, climat et littoral, économie bleue, femmes transformatrices, transparence ; indicateurs calculés, sources citées, cadre de résultats du pilote.
+- Priorité « Climat, littoral et environnement » ; navigation mobile sur une ligne ; libellés WhatsApp neutralisés côté État.

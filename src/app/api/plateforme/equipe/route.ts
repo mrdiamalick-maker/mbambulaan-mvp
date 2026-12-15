@@ -16,7 +16,7 @@ const TEAM_ROLES: Role[] = ["administrateur", "coordinateur", "operateur", "inst
 async function requireAdmin() {
   const session = await currentSession();
   if (!session) return { error: NextResponse.json({ error: "Session absente ou expirée." }, { status: 401 }) };
-  if (session.role !== "administrateur") return { error: NextResponse.json({ error: "Réservé à l'administration." }, { status: 403 }) };
+  if (session.role !== "administrateur" || session.demo) return { error: NextResponse.json({ error: "Réservé à l'administration." }, { status: 403 }) };
   return { session };
 }
 

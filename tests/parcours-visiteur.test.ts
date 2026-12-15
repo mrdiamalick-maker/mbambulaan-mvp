@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { createDemoState } from "../src/data/demo-state";
+import { impactViews } from "../src/domain/plateforme-analytics";
+
+const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+
+test("l'accueil propose une seule action principale : la visite guidée, sans identifiant", () => {
+  const page = read("../src/components/launch/LaunchPage.tsx");
+  assert.ok(page.includes('href="/visite"'));
+  assert.ok(page.includes("Découvrir la plateforme"));
+  assert.ok(!page.includes("LiveDemo") && !page.includes("Demander une démo"), "plus de démo en direct ni de faux bouton démo");
+  for (const theme of ["Emploi des jeunes", "Sécurité en mer", "Climat et littoral", "Économie bleue", "Femmes transformatrices", "Transparence"]) {
+    assert.ok(page.includes(theme), theme);
+  }
+});
+
+test("la visite n'ouvre la plateforme que sur des données simulées, et jamais l'administration des comptes", () => {
+  const route = read("../src/app/visite/route.ts");
+  assert.ok(route.includes("if (databaseUrl()) return NextResponse.redirect(`${origin}/connexion`)"));
+  assert.ok(route.includes("demo: true"));
+  assert.ok(read("../src/app/api/plateforme/equipe/route.ts").includes('session.role !== "administrateur" || session.demo'));
+  assert.ok(read("../src/app/espace/hub/equipe/page.tsx").includes("ctx.session.demo"));
+});
+
+test("les impacts couvrent six domaines finançables, chacun avec une source et des indicateurs calculés", () => {
+  const views = impactViews(createDemoState());
+  assert.deepEqual(views.map((v) => v.key), ["emploi", "securite", "climat", "economie_bleue", "femmes", "gouvernance"]);
+  for (const v of views) {
+    assert.ok(v.source.length > 0, `${v.key} sourcé`);
+    assert.equal(v.indicators.length, 3);
+    assert.ok(v.levers.length > 0);
+  }
+});
