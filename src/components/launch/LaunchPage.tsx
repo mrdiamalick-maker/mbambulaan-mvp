@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
@@ -24,10 +25,10 @@ import { inter, poppins } from "./fonts";
 // fonctionnement en trois étapes et les impacts qui intéressent l'État et
 // ses partenaires. Le reste du site vit dans les pages dédiées.
 
-const STEPS: Array<{ icon: ReactNode; space: string; title: string; text: string; jobs?: string }> = [
-  { icon: <MessageCircle size={26} />, space: "Terrain", title: "Le terrain signale", text: "Pêcheurs, mareyeurs, transformatrices : par un appel, le relais du quai ou un message vocal, dans leur langue." },
-  { icon: <Radar size={26} />, space: "Hub", title: "Le Hub vérifie et suit", text: "Relais et opérateurs formés qualifient chaque signal, le suivent jusqu'au résultat et préviennent celui qui a signalé.", jobs: "Des emplois pour les jeunes du littoral" },
-  { icon: <Landmark size={26} />, space: "État", title: "L'État décide", text: "Une vue nationale à jour, quai par quai, et des projets étayés pour les partenaires." }
+const STEPS: Array<{ icon: ReactNode; space: string; title: string; text: string; jobs?: string; photo: string; alt: string }> = [
+  { icon: <MessageCircle size={26} />, space: "Terrain", title: "Le terrain signale", text: "Pêcheurs, mareyeurs, transformatrices : par un appel, le relais du quai ou un message vocal, dans leur langue.", photo: "/images/public-v2/quai.jpg", alt: "Débarquement du poisson sur une plage du littoral" },
+  { icon: <Radar size={26} />, space: "Hub", title: "Le Hub vérifie et suit", text: "Relais et opérateurs formés qualifient chaque signal, le suivent jusqu'au résultat et préviennent celui qui a signalé.", jobs: "Des emplois pour les jeunes du littoral", photo: "/images/public-v2/relais.jpg", alt: "Un relais terrain échange avec des acteurs du quai" },
+  { icon: <Landmark size={26} />, space: "État", title: "L'État décide", text: "Une vue nationale à jour, quai par quai, et des projets étayés pour les partenaires.", photo: "/images/atlas-cover.jpg", alt: "Le littoral sénégalais vu d'en haut, pirogues dans la baie" }
 ];
 
 const PILLARS: Array<{ icon: ReactNode; title: string; text: string }> = [
@@ -53,8 +54,9 @@ export function LaunchPage() {
           <Link href="/" className={s.brand} aria-label="Mbàmbulaan, accueil">Mbàmbulaan</Link>
           <nav className={s.navLinks} aria-label="Navigation principale">
             <a href="#video" className={s.navLink}>Vidéo</a>
-            <a href="#programme" className={s.navLink}>Le programme</a>
+            <a href="#programme" className={s.navLink}>Comment ça marche</a>
             <a href="#impacts" className={s.navLink}>Impacts</a>
+            <Link href="/mbambulaan" className={s.navLink}>Le programme</Link>
           </nav>
           <div className={h.navActions}>
             <Link href="/connexion" className={h.login}>Connexion</Link>
@@ -101,6 +103,9 @@ export function LaunchPage() {
             <ol className={h.steps}>
               {STEPS.map((step, index) => (
                 <li key={step.title} className={`${h.step} ${step.jobs ? h.stepHub : ""}`}>
+                  <span className={h.stepPhoto}>
+                    <Image src={step.photo} alt={step.alt} fill sizes="(min-width: 960px) 33vw, 100vw" style={{ objectFit: "cover" }} />
+                  </span>
                   <span className={h.stepTop}>
                     <span className={h.stepIcon}>{step.icon}</span>
                     <span className={h.stepNum}>{index + 1}</span>
@@ -182,18 +187,17 @@ export function LaunchPage() {
               <div className={s.footerCol}>
                 <span className={s.footerTitle}>Plateforme</span>
                 <a href="/visite" className={s.footerLink}>Visite guidée</a>
-                <Link href="/connexion" className={s.footerLink}>Connexion de l&apos;équipe</Link>
+                <Link href="/connexion" className={s.footerLink}>Connexion</Link>
               </div>
               <div className={s.footerCol}>
-                <span className={s.footerTitle}>Explorer</span>
+                <span className={s.footerTitle}>Programme</span>
                 <Link href="/mbambulaan" className={s.footerLink}>Le programme</Link>
-                <Link href="/atlas" className={s.footerLink}>Atlas des territoires</Link>
-                <Link href="/decouvrir" className={s.footerLink}>Découvrir la filière</Link>
+                <a href="#impacts" className={s.footerLink}>Impacts</a>
               </div>
               <div className={s.footerCol}>
                 <span className={s.footerTitle}>Contact</span>
                 <Link href="/contact" className={s.footerLink}>Nous écrire</Link>
-                <Link href="/partager" className={s.footerLink}>Partager une information</Link>
+                <Link href="/contact?profil=signaler" className={s.footerLink}>Signaler une situation</Link>
               </div>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ClipboardCheck, FileStack, GraduationCap, Map as MapIcon, Megaphone } from "lucide-react";
+import { ArrowRight, ClipboardCheck, Database, FileStack, GraduationCap, Map as MapIcon, Megaphone } from "lucide-react";
 import { Shell } from "@/components/plateforme/Shell";
 import { PageHead, pf } from "@/components/plateforme/ui";
 import { getState } from "@/server/repository";
@@ -16,18 +16,19 @@ export const dynamic = "force-dynamic";
 // identifie les opportunités ; la priorisation se fait avec l'État.
 
 const PISTES = [
-  { title: "Glace et froid solaires", text: "Des fabriques de glace et chambres froides alimentées au solaire sur les quais mal desservis.", who: "Pêcheurs, mareyeurs" },
-  { title: "Transformation modernisée", text: "Des aires de transformation équipées et salubres, gérées par les groupements de femmes.", who: "Femmes transformatrices" },
-  { title: "Transport frigorifique mutualisé", text: "Acheminer le poisson frais vers les marchés de l'intérieur sans rupture du froid.", who: "Mareyeurs, transporteurs" },
-  { title: "Valorisation des coproduits", text: "Écailles, têtes, viscères : des produits à valeur ajoutée plutôt que des déchets.", who: "Jeunes entrepreneurs, GIE" },
-  { title: "Aquaculture et algues", text: "Diversifier les revenus du littoral et réduire la pression sur la ressource.", who: "Jeunes, coopératives" },
-  { title: "Tourisme côtier", text: "Faire des villages de pêcheurs et de leur patrimoine une source de revenus.", who: "Communautés, collectivités" }
+  { title: "Jumeau numérique du littoral", text: "Une réplique vivante des quais, des équipements et des flux, pour simuler un investissement avant de le décider.", who: "État, partenaires" },
+  { title: "Plateforme de données de la filière", text: "Les données de la pêche réunies, fiables et partagées, avec l'IA pour comprendre les messages et repérer les tendances.", who: "Ministère, recherche, partenaires" },
+  { title: "Infrastructures de quai et froid solaire", text: "Quais, fabriques de glace et chambres froides à la bonne échelle, là où le terrain en montre le besoin.", who: "Pêcheurs, mareyeurs" },
+  { title: "Connexion aux ports de Dakar et de Ndayane", text: "Relier la pêche artisanale aux grands ports : logistique, débouchés, valeur ajoutée.", who: "Mareyeurs, transporteurs, exportateurs" },
+  { title: "Économie circulaire et solidaire", text: "Valoriser les coproduits, renforcer les groupements de femmes et de jeunes, partager la valeur créée.", who: "Femmes transformatrices, jeunes, GIE" },
+  { title: "Solutions à petite échelle", text: "Des équipements et des services pensés pour la pêche artisanale, testés quai par quai avant d'être étendus.", who: "Communautés de pêcheurs" }
 ];
 
 const CONSEIL = [
   { icon: ClipboardCheck, title: "Pilotage de programmes", text: "Gouvernance, suivi des engagements et tableaux de bord : un appui au ministère et à sa Delivery Unit." },
   { icon: FileStack, title: "Montage de projets finançables", text: "Des dossiers prêts pour les partenaires : besoin prouvé, cadre de résultats, budget, suivi." },
   { icon: MapIcon, title: "Études et cartographie", text: "Infrastructures, filières, quais : des diagnostics fondés sur le terrain." },
+  { icon: Database, title: "Données et transformation numérique", text: "Architecture de données, jumeau numérique, IA : des outils au service de la décision publique." },
   { icon: GraduationCap, title: "Formation", text: "Relais terrain, agents et organisations professionnelles, formés aux outils et aux méthodes." },
   { icon: Megaphone, title: "Concertation nationale", text: "Proposition : un Forum national de la pêche artisanale et de l'économie maritime pour lancer le programme." }
 ];

@@ -5,24 +5,17 @@
 // /api/auth/login puis redirection vers next ?? /espace (chaque rôle
 // arrive dans son espace).
 //
-// En mode démonstration uniquement (DEMO_MODE, les mêmes comptes que ceux
-// que crée ensureDemoAccount), trois accès directs permettent de dérouler
-// le parcours devant un partenaire sans taper d'identifiant.
+// Deux entrées, et deux seulement : « Découvrir » (visite guidée sur les
+// données de démonstration, sans identifiant) et la connexion avec
+// identifiant, réservée à l'équipe et aux partenaires du pilote.
 import { FormEvent, Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Landmark, Loader2, Radar, Smartphone } from "lucide-react";
+import { ArrowLeft, ArrowRight, Compass, KeyRound } from "lucide-react";
 import s from "./connexion.module.css";
 import { inter, poppins } from "@/components/launch/fonts";
 
-const DEMO = process.env.DEMO_MODE === "true" && process.env.MBAMBULAAN_PLATFORM_MODE !== "beta";
-const DEMO_PASSWORD = "demo-mbambulaan-2026";
-
-const DEMO_ACCESS = [
-  { email: "ministere@mbambulaan.sn", space: "Mbàmbulaan État", who: "Compte Ministère", icon: Landmark },
-  { email: "administrateur@mbambulaan.sn", space: "Mbàmbulaan Hub", who: "Administration · accès aux trois espaces", icon: Radar },
-  { email: "capitaine@mbambulaan.sn", space: "Mbàmbulaan Terrain", who: "Compte capitaine", icon: Smartphone }
-];
+const BETA = process.env.MBAMBULAAN_PLATFORM_MODE === "beta";
 
 export default function LoginPage() {
   return (
@@ -74,34 +67,23 @@ function LoginForm() {
         <div className={s.grid}>
           <section className={s.intro}>
             <span className={s.brand}>Mbàmbulaan</span>
-            <h1 className={s.title}>Accéder à la plateforme</h1>
-            <p className={s.lead}>Terrain, Hub et État : une même plateforme, du message envoyé sur le quai jusqu&apos;à la décision.</p>
-            <p className={s.lead} style={{ fontSize: 15 }}>
-              Vous découvrez Mbàmbulaan ? <a href="/visite" style={{ color: "inherit", fontWeight: 600 }}>Lancer la visite guidée</a>, sans identifiant.
-            </p>
-            {DEMO && (
-              <div className={s.demo}>
-                <span className={s.over}>Accès de démonstration</span>
-                {DEMO_ACCESS.map((access) => {
-                  const Icon = access.icon;
-                  return (
-                    <button key={access.email} type="button" className={s.demoBtn} onClick={() => login(access.email, DEMO_PASSWORD, access.email)} disabled={pending !== null}>
-                      <span className={s.demoIcon}><Icon size={20} /></span>
-                      <span className={s.demoText}>
-                        <span className={s.demoSpace}>{access.space}</span>
-                        <span className={s.demoWho}>{access.who}</span>
-                      </span>
-                      {pending === access.email ? <Loader2 size={18} className="animate-spin" /> : <ArrowRight size={18} />}
-                    </button>
-                  );
-                })}
-                <p className={s.demoNote}>Données de démonstration, non officielles.</p>
-              </div>
-            )}
+            <h1 className={s.title}>Deux façons d&apos;entrer</h1>
+            <p className={s.lead}>Terrain, Hub et État : une même plateforme, du signal envoyé sur le quai jusqu&apos;à la décision.</p>
+            <a href="/visite" className={s.discover}>
+              <span className={s.discoverIcon}><Compass size={24} /></span>
+              <span className={s.discoverText}>
+                <span className={s.discoverOver}>Vous découvrez Mbàmbulaan</span>
+                <span className={s.discoverTitle}>Découvrir la plateforme</span>
+                <span className={s.discoverNote}>Visite guidée de 5 minutes · données de démonstration · sans identifiant</span>
+              </span>
+              <ArrowRight size={22} />
+            </a>
           </section>
 
           <section className={s.card}>
-            <h2 className={s.cardTitle}>Se connecter avec un identifiant</h2>
+            <span className={s.cardOver}><KeyRound size={16} /> Équipe et partenaires du pilote</span>
+            <h2 className={s.cardTitle}>Se connecter</h2>
+            <p className={s.cardLead}>{BETA ? "Avec l'identifiant remis par l'équipe Mbàmbulaan. Vous travaillez sur les données réelles du pilote." : "Avec l'identifiant remis par l'équipe Mbàmbulaan. Accès réservé à l'équipe et aux partenaires du pilote."}</p>
             <form onSubmit={submit} className={s.form}>
               <label className={s.label}>
                 Adresse e-mail
@@ -116,7 +98,7 @@ function LoginForm() {
                 {pending === "form" ? "Connexion…" : "Se connecter"}
               </button>
             </form>
-            <p className={s.help}>Pas encore d&apos;accès ? <Link href="/contact?profil=organisation" className={s.link}>Nous contacter</Link></p>
+            <p className={s.help}>Pas encore d&apos;identifiant ? <Link href="/contact?profil=organisation" className={s.link}>Demander un accès</Link></p>
           </section>
         </div>
       </div>

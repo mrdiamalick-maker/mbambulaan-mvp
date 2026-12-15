@@ -49,3 +49,14 @@ test("Mbàmbulaan se présente aussi comme accélérateur d'opportunités et par
   assert.ok(acc.includes("Proposition : un Forum national"), "le forum reste une proposition");
   assert.ok(read("../src/components/plateforme/VisiteGuidee.tsx").includes('"/espace/etat/accelerateur"'));
 });
+
+test("les pages publiques retirées redirigent, et la connexion n'offre que deux entrées", () => {
+  const config = read("../next.config.ts");
+  for (const route of ['"/partager"', '"/atlas"', '"/atlas/:path*"', '"/decouvrir"', '"/decouvrir/:path*"', '"/espace/guide"']) {
+    assert.ok(config.includes(`source: ${route}`), route);
+  }
+  const login = read("../src/app/connexion/page.tsx");
+  assert.ok(login.includes('href="/visite"') && login.includes("Se connecter"));
+  assert.ok(!login.includes("DEMO_ACCESS"), "plus d'accès directs de démonstration en plus de la visite");
+  assert.ok(read("../src/app/contact/page.tsx").includes("SITUATION_KINDS"), "signaler une situation se fait depuis /contact");
+});

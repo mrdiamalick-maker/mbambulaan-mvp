@@ -1,30 +1,46 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, Compass, Eye, Handshake, Landmark, MessageCircle, Radar, Rocket, Sprout } from "lucide-react";
+import { ArrowRight, Boxes, Cpu, Database, Handshake, Landmark, MessageCircle, Network, Radar, Recycle, Rocket, Ship, Warehouse } from "lucide-react";
 import { SitePage, SiteHero, site as s } from "@/components/site/SitePage";
-import { LOOP3, PHOTOS } from "@/data/public-v2-content";
+import { PHOTOS } from "@/data/public-v2-content";
 
-// Le programme — Charte Mbàmbulaan (refonte décembre 2026). Reprend le
-// propos de l'ancienne page (en quelques mots, pourquoi, comment, qui) et
-// l'articule avec les trois espaces du produit et la promesse faite à
-// l'État. Aucun partenaire n'est présenté comme engagé.
+// Le programme : pourquoi maintenant, les trois espaces, les trois piliers
+// (plateforme, accélérateur, conseil), la vision de l'équipe et qui porte
+// Mbàmbulaan. Aucun partenaire n'est présenté comme engagé ; les faits de
+// contexte sont sourcés.
 export const metadata: Metadata = {
   title: "Le programme Mbàmbulaan",
-  description: "Mbàmbulaan est un programme de développement et une infrastructure numérique de connaissance, de confiance et de coordination de l’économie maritime.",
+  description: "Mbàmbulaan, du quai à la décision : un programme sénégalais pour la pêche artisanale et l’économie bleue. Plateforme, accélérateur d’opportunités et conseil à l’État.",
   alternates: { canonical: "/mbambulaan" }
 };
 
-const SPACES = [
-  { icon: <MessageCircle size={22} />, name: "Mbàmbulaan Terrain", text: "Les acteurs écrivent sur WhatsApp, appellent un relais ou passent au poste de quai. Pas d'application à installer, pas de formulaire." },
-  { icon: <Radar size={22} />, name: "Mbàmbulaan Hub", text: "La tour de contrôle opérationnelle : chaque message est compris, chaque besoin est relié à une offre, chaque situation est suivie jusqu'au résultat." },
-  { icon: <Landmark size={22} />, name: "Mbàmbulaan État", text: "La vue nationale du littoral : Atlas, tableaux de bord, infrastructures, programmes et projets à financer, tous fondés sur des signaux vérifiables." }
+const CONTEXT = [
+  { value: "718 km", text: "de littoral, et une économie bleue que le Président a placée parmi les priorités.", source: "Ministère des Pêches, 2025 ; Présidence, mai 2026" },
+  { value: "2025-2029", text: "La Lettre de politique sectorielle fixe le cap : moderniser la pêche artisanale, rendre le secteur transparent.", source: "Ministère des Pêches et de l’Économie maritime" },
+  { value: "+42 %", text: "de ressources extérieures au budget 2027 du ministère : l’État compte sur ses partenaires.", source: "Rapport de présentation du budget 2027" },
+  { value: "Urgence", text: "Après les naufrages, le ministère a engagé des concertations avec la pêche artisanale sur la prévention des risques en mer.", source: "Ministère des Pêches, novembre et décembre 2026" }
 ];
 
-const PROMISE = [
-  { icon: <Eye size={22} />, title: "Mieux voir", text: "Une vision à jour de chaque quai, alimentée par ceux qui y travaillent." },
-  { icon: <Compass size={22} />, title: "Mieux agir", text: "Des besoins traités en heures plutôt qu'en semaines, des acteurs reliés entre eux." },
-  { icon: <Sprout size={22} />, title: "Mieux développer", text: "Des projets étayés par les données du terrain, présentables aux partenaires techniques et financiers." }
+const SPACES = [
+  { icon: <MessageCircle size={22} />, name: "Terrain", does: "signale", text: "Pêcheurs, mareyeurs et transformatrices signalent par un appel, le relais de leur quai ou un message vocal, dans leur langue." },
+  { icon: <Radar size={22} />, name: "Hub", does: "vérifie et suit", text: "Relais et opérateurs formés, des emplois pour les jeunes du littoral, vérifient chaque signal et le suivent jusqu’au résultat." },
+  { icon: <Landmark size={22} />, name: "État", does: "décide", text: "Une vue nationale à jour, quai par quai, les priorités suivies et des projets étayés pour les partenaires." }
+];
+
+const PILLARS = [
+  { icon: <Radar size={22} />, title: "Une plateforme", text: "Voir le littoral quai par quai et suivre chaque signal jusqu’au résultat." },
+  { icon: <Rocket size={22} />, title: "Un accélérateur d’opportunités", text: "Repérer dans le terrain les opportunités économiques, les transformer en projets, accompagner ceux qui les portent." },
+  { icon: <Handshake size={22} />, title: "Un partenaire conseil de l’État", text: "Pilotage de programmes, montage de projets finançables, études, formation, concertation nationale." }
+];
+
+const VISION = [
+  { icon: <Boxes size={22} />, title: "Un jumeau numérique du littoral", text: "Une réplique vivante des quais, des équipements et des flux, pour simuler avant d’investir." },
+  { icon: <Database size={22} />, title: "Une plateforme de données", text: "Les données de la filière réunies, fiables et partagées, avec l’IA pour comprendre les messages et repérer les tendances." },
+  { icon: <Warehouse size={22} />, title: "De vraies infrastructures", text: "Quais, froid, aires de transformation : des équipements à la bonne échelle, là où le terrain en a besoin." },
+  { icon: <Ship size={22} />, title: "La connexion aux ports", text: "Relier la pêche artisanale aux ports de Dakar et de Ndayane : logistique, débouchés, valeur ajoutée." },
+  { icon: <Recycle size={22} />, title: "Une économie circulaire et solidaire", text: "Valoriser les coproduits, renforcer les groupements de femmes et de jeunes, partager la valeur." },
+  { icon: <Network size={22} />, title: "La petite échelle d’abord", text: "Des solutions pensées pour la pêche artisanale, quai par quai, avant de les étendre." }
 ];
 
 export default function MbambulaanPage() {
@@ -32,31 +48,35 @@ export default function MbambulaanPage() {
     <SitePage>
       <SiteHero
         over="Le programme"
-        title="Relier le terrain, la connaissance et l’action"
-        lead="Mbàmbulaan rassemble ce que l’on sait de l’économie maritime sénégalaise — territoires, métiers, ressources, équipements, besoins — pour que chacun puisse mieux la comprendre et mieux agir."
+        title="Mbàmbulaan, du quai à la décision"
+        lead="Un programme sénégalais pour développer la pêche artisanale et l’économie bleue : une plateforme qui relie le terrain à l’État, un accélérateur d’opportunités et une équipe qui accompagne."
         actions={
           <>
-            <Link href="/contact?profil=organisation" className={`${s.btn} ${s.btnSky}`}>Demander une démonstration</Link>
-            <Link href="/#demo" className={`${s.btn} ${s.btnWhite}`}>Essayer en ligne</Link>
+            <a href="/visite" className={`${s.btn} ${s.btnSky}`}>Découvrir la plateforme <ArrowRight size={18} /></a>
+            <Link href="/contact?profil=organisation" className={`${s.btn} ${s.btnWhite}`}>Nous écrire</Link>
           </>
         }
         aside={
           <div style={{ position: "relative", aspectRatio: "4 / 3", borderRadius: 30, overflow: "hidden", background: "#0A2F55" }}>
-            <Image src={PHOTOS.rel} alt="Pirogues sur une plage de débarquement" fill sizes="(min-width: 900px) 40vw, 100vw" style={{ objectFit: "cover" }} priority />
+            <Image src={PHOTOS.pir} alt="Pirogues sur une plage de débarquement au Sénégal" fill sizes="(min-width: 900px) 40vw, 100vw" style={{ objectFit: "cover" }} priority />
           </div>
         }
       />
 
       <section className={s.section}>
-        <div className={`${s.wrap} ${s.grid2}`} style={{ alignItems: "start", gap: "clamp(28px, 5vw, 72px)" }}>
-          <div className={s.sectionHead} style={{ marginBottom: 0 }}>
-            <span className={s.over}>En quelques mots</span>
-            <h2 className={s.h2}>Un programme de développement et un outil numérique</h2>
+        <div className={s.wrap}>
+          <div className={s.sectionHead}>
+            <span className={s.over}>Pourquoi maintenant</span>
+            <h2 className={s.h2}>L’État a fixé le cap. Il manque l’information du terrain.</h2>
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-            <p className={s.text}>Mbàmbulaan travaille avec les acteurs du littoral et organise, dans un même outil, la connaissance et la coordination de la filière.</p>
-            <p className={s.text}>Son premier terrain est la pêche artisanale sénégalaise. Il a vocation à s’étendre progressivement à l’ensemble de l’économie maritime : ports, transport, tourisme côtier, aquaculture, environnement.</p>
-            <p className={s.text}>La pêche artisanale fait vivre des centaines de milliers de personnes au Sénégal. Pourtant, l’information qui la concerne est dispersée entre les quais, les organisations, les institutions et les partenaires. Quand on ne voit pas clairement ce qui existe, ce qui manque et ce qui fonctionne, il devient difficile de bien investir, de bien former ou de bien coordonner.</p>
+          <div className={s.grid4}>
+            {CONTEXT.map((c) => (
+              <div key={c.value} className={`${s.card} ${s.cardFlat}`}>
+                <span style={{ font: "700 30px/1.1 var(--display)", color: "#004C93" }}>{c.value}</span>
+                <p className={s.text}>{c.text}</p>
+                <span style={{ fontSize: 12.5, color: "#69727D", marginTop: "auto" }}>{c.source}</span>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -64,33 +84,15 @@ export default function MbambulaanPage() {
       <section className={`${s.section} ${s.sectionAlt}`}>
         <div className={s.wrap}>
           <div className={s.sectionHead}>
-            <span className={s.over}>Le produit</span>
-            <h2 className={s.h2}>Trois espaces, une seule chaîne du quai à la décision</h2>
+            <span className={s.over}>Comment ça marche</span>
+            <h2 className={s.h2}>Trois espaces, un seul fil</h2>
           </div>
           <div className={s.grid3}>
-            {SPACES.map((sp, i) => (
-              <div key={sp.name} className={`${s.card} ${i === 2 ? s.cardBlue : ""}`}>
+            {SPACES.map((sp) => (
+              <div key={sp.name} className={`${s.card} ${sp.name === "Hub" ? s.cardBlue : ""}`}>
                 <span className={s.icon}>{sp.icon}</span>
-                <h3 className={s.h3}>{sp.name}</h3>
+                <h3 className={s.h3}>{sp.name} <span style={{ fontWeight: 500, opacity: 0.75 }}>{sp.does}</span></h3>
                 <p className={s.text}>{sp.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className={`${s.section} ${s.sectionNight}`}>
-        <div className={s.wrap}>
-          <div className={s.sectionHead}>
-            <span className={s.over} style={{ color: "#9FD6F2" }}>Comment ça marche</span>
-            <h2 className={s.h2}>Connaître, relier, agir</h2>
-          </div>
-          <div className={s.grid3}>
-            {LOOP3.map((step, i) => (
-              <div key={step.n} className={`${s.card} ${s.cardNight}`}>
-                <span style={{ font: "700 15px var(--display)", color: "#9FD6F2" }}>0{i + 1}</span>
-                <h3 className={s.h3}>{step.n}</h3>
-                <p className={s.text}>{step.long}</p>
               </div>
             ))}
           </div>
@@ -100,12 +102,12 @@ export default function MbambulaanPage() {
       <section className={s.section}>
         <div className={s.wrap}>
           <div className={s.sectionHead}>
-            <span className={s.over}>Notre engagement envers l’État</span>
-            <h2 className={s.h2}>Relier le quai à l’État</h2>
-            <p className={s.text}>Ce que Mbàmbulaan rend possible pour la puissance publique, et que la plateforme montre déjà, données à l’appui.</p>
+            <span className={s.over}>Plus qu’une plateforme</span>
+            <h2 className={s.h2}>Voir, accélérer, accompagner</h2>
+            <p className={s.text}>Mbàmbulaan identifie les opportunités ; la priorisation se fait avec l’État.</p>
           </div>
           <div className={s.grid3}>
-            {PROMISE.map((p) => (
+            {PILLARS.map((p) => (
               <div key={p.title} className={`${s.card} ${s.cardFlat}`}>
                 <span className={s.icon}>{p.icon}</span>
                 <h3 className={s.h3}>{p.title}</h3>
@@ -116,22 +118,41 @@ export default function MbambulaanPage() {
         </div>
       </section>
 
+      <section className={`${s.section} ${s.sectionNight}`}>
+        <div className={s.wrap}>
+          <div className={s.sectionHead}>
+            <span className={s.over} style={{ color: "#9FD6F2" }}>Notre vision</span>
+            <h2 className={s.h2}>Vers le jumeau numérique du littoral sénégalais</h2>
+            <p className={s.text} style={{ color: "#C8D6E3" }}>La plateforme est la première brique. Voici ce que l’équipe construit ensuite, avec l’État et ses partenaires.</p>
+          </div>
+          <div className={s.grid3}>
+            {VISION.map((v) => (
+              <div key={v.title} className={`${s.card} ${s.cardNight}`}>
+                <span className={s.icon}>{v.icon}</span>
+                <h3 className={s.h3}>{v.title}</h3>
+                <p className={s.text}>{v.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className={`${s.section} ${s.sectionAlt}`}>
         <div className={s.wrap}>
           <div className={s.sectionHead}>
             <span className={s.over}>Deux chemins de croissance</span>
-            <h2 className={s.h2}>Un produit pensé pour avancer, avec ou sans attendre</h2>
+            <h2 className={s.h2}>Un programme pensé pour avancer, avec ou sans attendre</h2>
           </div>
           <div className={s.grid2}>
             <div className={s.card}>
-              <span className={s.icon}><Handshake size={22} /></span>
+              <span className={s.icon}><Landmark size={22} /></span>
               <h3 className={s.h3}>Avec l’État et les partenaires</h3>
-              <p className={s.text}>Un programme national de coordination du littoral : déploiement quai par quai, relais terrain formés, tableaux de bord pour les services de l’État et les partenaires techniques et financiers.</p>
+              <p className={s.text}>Un pilote sur les quais prioritaires, puis un déploiement national : relais formés, Hub opérationnel, tableaux de bord pour les services de l’État et les partenaires.</p>
             </div>
             <div className={s.card}>
-              <span className={s.icon}><Rocket size={22} /></span>
+              <span className={s.icon}><Cpu size={22} /></span>
               <h3 className={s.h3}>Pas à pas, par la valeur</h3>
-              <p className={s.text}>Commencer avec les acteurs qui y gagnent tout de suite — glace, transport, débouchés — et élargir à mesure que les quais adoptent l’outil, jusqu’à un modèle rentable.</p>
+              <p className={s.text}>Commencer avec les acteurs qui y gagnent tout de suite (glace, transport, débouchés) et élargir à mesure que les quais adoptent l’outil, jusqu’à un modèle rentable.</p>
             </div>
           </div>
         </div>
@@ -142,11 +163,11 @@ export default function MbambulaanPage() {
           <div className={s.sectionHead} style={{ marginBottom: 0 }}>
             <span className={s.over}>Qui porte Mbàmbulaan</span>
             <h2 className={s.h2}>Une initiative sénégalaise</h2>
-            <p className={s.text}>Mbàmbulaan est conçue et développée par EPIC CONSEIL, en dialogue avec les professionnels, les organisations de la filière et les institutions.</p>
+            <p className={s.text}>Mbàmbulaan est conçu et développé par Epic Conseil, société sénégalaise, en dialogue avec les professionnels, les organisations de la filière et les institutions.</p>
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-            <Link href="/contact?profil=collaboration" className={`${s.btn} ${s.btnBlue}`}>Proposer une collaboration</Link>
-            <Link href="/partager" className={`${s.btn} ${s.btnGhost}`}>Partager une information <ArrowRight size={18} /></Link>
+            <a href="/visite" className={`${s.btn} ${s.btnBlue}`}>Découvrir la plateforme</a>
+            <Link href="/contact?profil=collaboration" className={`${s.btn} ${s.btnGhost}`}>Proposer une collaboration <ArrowRight size={18} /></Link>
           </div>
         </div>
       </section>

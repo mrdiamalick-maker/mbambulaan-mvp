@@ -18,7 +18,13 @@ const nextConfig: NextConfig = {
       { source: "/app", destination: "/espace", permanent: false },
       { source: "/app/:path*", destination: "/espace", permanent: false },
       { source: "/design-foundations", destination: "/", permanent: false },
-      { source: "/solutions", destination: "/partager", permanent: false },
+      { source: "/solutions", destination: "/contact?profil=signaler", permanent: false },
+      { source: "/partager", destination: "/contact?profil=signaler", permanent: false },
+      { source: "/atlas", destination: "/mbambulaan", permanent: false },
+      { source: "/atlas/:path*", destination: "/mbambulaan", permanent: false },
+      { source: "/decouvrir", destination: "/mbambulaan", permanent: false },
+      { source: "/decouvrir/:path*", destination: "/mbambulaan", permanent: false },
+      { source: "/espace/guide", destination: "/espace", permanent: false },
       { source: "/opportunites", destination: "/mbambulaan", permanent: false },
       { source: "/opportunites/:path*", destination: "/mbambulaan", permanent: false }
     ];

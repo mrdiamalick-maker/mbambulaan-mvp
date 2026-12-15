@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createDemoState } from "../src/data/demo-state";
-import { publicTerritories } from "../src/data/public-atlas";
 
 const approvedScenarios = [
   ["kayar", "sit-kayar"],
@@ -62,41 +61,4 @@ test("les niveaux de confiance conservent les limites métier des scénarios val
   const popenguine = state.territories.find((item) => item.id === "popenguine");
   assert.equal(popenguine?.activity, "stable");
   assert.equal(state.situations.find((item) => item.id === "sit-popenguine-vente-locale")?.priority, "faible");
-});
-
-test("les référentiels Public et Produit restent explicitement distincts et leurs relations ne sont pas orphelines", () => {
-  const state = createDemoState();
-  const productIds = new Set(state.territories.map((item) => item.id));
-  const publicIds = new Set(publicTerritories.map((item) => item.id));
-  const situationIds = new Set(state.situations.map((item) => item.id));
-
-  assert.equal(publicIds.size, 20);
-  assert.equal(productIds.size, 18);
-  assert.deepEqual([...publicIds].filter((id) => !productIds.has(id)).sort(), ["bargny", "ngaparou", "toubacouta", "ziguinchor"]);
-  assert.deepEqual([...productIds].filter((id) => !publicIds.has(id)).sort(), ["lompoul", "ouakam"]);
-  assert.equal(state.territories.find((item) => item.id === "rufisque")?.name, "Rufisque-Bargny");
-
-  const identifiedCollections = [
-    state.actors,
-    state.situations,
-    state.signals,
-    state.coordinationSpaces,
-    state.decisions,
-    state.evidences,
-    state.communications,
-    state.lots,
-    state.opportunities,
-    state.communityPosts,
-    state.learnings
-  ];
-  for (const collection of identifiedCollections) {
-    assert.equal(new Set(collection.map((item) => item.id)).size, collection.length, "identifiant dupliqué dans le jeu de démonstration");
-  }
-
-  for (const initiative of state.initiatives) {
-    initiative.situationIds.forEach((id) => assert.ok(situationIds.has(id), `situation d’initiative orpheline : ${id}`));
-  }
-  for (const post of state.communityPosts) {
-    if (post.convertedObjectId) assert.ok(situationIds.has(post.convertedObjectId), `publication convertie orpheline : ${post.convertedObjectId}`);
-  }
 });

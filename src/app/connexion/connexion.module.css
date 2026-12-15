@@ -32,3 +32,13 @@
 .submit:disabled { opacity: .7; cursor: default; }
 .help { margin: 0; font: 400 14px var(--font-launch-ui), Arial, sans-serif; color: #69727D; }
 .link { color: #004C93; font-weight: 600; }
+
+.discover { display: flex; align-items: center; gap: 16px; margin-top: 8px; padding: 20px 22px; border-radius: 16px; background: #009bd1; color: #ffffff; text-decoration: none; box-shadow: 0 16px 40px rgba(0, 155, 209, 0.25); }
+.discover:hover { background: #0089ba; }
+.discoverIcon { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 14px; background: rgba(255, 255, 255, 0.18); }
+.discoverText { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.discoverOver { font-size: 12px; font-weight: 600; text-transform: uppercase; opacity: 0.9; }
+.discoverTitle { font: 600 20px/1.3 var(--font-poppins, Poppins), sans-serif; }
+.discoverNote { font-size: 13.5px; opacity: 0.92; }
+.cardOver { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; color: #004c93; }
+.cardLead { margin: 0; font-size: 14.5px; line-height: 1.5; color: #69727d; }

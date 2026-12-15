@@ -575,3 +575,11 @@ Nouvelle plateforme sous `/espace`, dans la Charte Mbàmbulaan (Poppins/Inter au
 - Priorité « Climat, littoral et environnement » ; navigation mobile sur une ligne ; libellés WhatsApp neutralisés côté État.
 - Frontière Terrain → Hub → État rappelée en tête de chaque accueil d'espace (qui y travaille, ce qu'on y fait) ; accueil public « Trois espaces, un seul fil » avec le Hub mis en avant ; bandeau « Des emplois pour les jeunes du littoral » sur l'accueil du Hub ; page Réseau et relais présentée comme l'équipe du programme ; visite guidée en 8 étapes (ajout « Hub · des emplois sur chaque quai »).
 - Accélérateur et conseil : accueil public « Voir, accélérer, accompagner » (plateforme, accélérateur d'opportunités, partenaire conseil de l'État) ; nouvelle page État « Accélérateur et conseil » (du signal au programme, opportunités repérées, pistes de développement de l'économie bleue proposées par l'équipe, offre d'accompagnement d'Epic Conseil dont la proposition de Forum national) ; visite guidée en 9 étapes.
+
+## 2026-12-15 — Lot 1 de la refonte : site public et connexion
+
+- Pages retirées avec redirections : /atlas et /decouvrir (vers /mbambulaan), /partager (vers /contact?profil=signaler), /espace/guide (vers /espace). Composants et données publics orphelins supprimés.
+- /contact : quatre profils, signalement direct (type de situation, territoire, métier) vers le Hub.
+- /mbambulaan : pourquoi maintenant (faits sourcés), trois espaces, trois piliers, vision de l'équipe (jumeau numérique, plateforme de données, infrastructures, ports de Dakar et Ndayane, économie circulaire et solidaire, petite échelle), deux chemins de croissance.
+- Connexion : deux entrées seulement, « Découvrir la plateforme » et « Se connecter » (équipe et partenaires du pilote) ; accès directs de démonstration retirés.
+- Accueil : photos dans les trois espaces ; en-tête et pied de page simplifiés. Accélérateur : pistes et offre de conseil reprises des idées de l'équipe.

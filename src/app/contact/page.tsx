@@ -1,17 +1,13 @@
 "use client";
 
-// Contact — Charte Mbàmbulaan (refonte décembre 2026). Anciennement Public V2, écran "08 Contact". Remplace entièrement le
-// sélecteur V1 (Agir/Construire avec Mbàmbulaan/Échanger + bloc omnicanal)
-// par le sélecteur de profil à 6 entrées du HTML, avec champs conditionnels
-// selon le profil choisi. Branché sur le même backend réel que /partager
-// (/api/public/requests) ; le profil "signaler" ne soumet rien ici, il
-// redirige vers le formulaire dédié.
+// Contact — une seule page pour écrire à l'équipe ou signaler une situation
+// (l'ancienne page /partager y renvoie). Tout arrive dans le Hub, carte
+// « Reçu par le site public », via /api/public/requests.
 import { FormEvent, Suspense, useState } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Building2, Check, HelpCircle, Lightbulb, Mail, MapPin, MessageCircle, Megaphone, Users } from "lucide-react";
+import { ArrowRight, Building2, Check, HelpCircle, Lightbulb, Mail, MapPin, MessageCircle, Megaphone, Users } from "lucide-react";
 import { SitePage, SiteHero, site as s } from "@/components/site/SitePage";
-import { CONTACT_FIELDS, CONTACT_MSG_LABEL, CONTACT_PROFILES, TERRITORIES, type ContactProfileKey } from "@/data/public-v2-content";
+import { CONTACT_FIELDS, CONTACT_MSG_LABEL, CONTACT_PROFILES, SITUATION_KINDS, TERRITORIES, type ContactProfileKey, type SituationKind } from "@/data/public-v2-content";
 import type { PublicRequestActorType, PublicRequestIntent } from "@/domain/public/request";
 
 const PROFILE_INTENT: Record<ContactProfileKey, PublicRequestIntent> = {
@@ -31,6 +27,16 @@ const PROFILE_ACTOR: Record<ContactProfileKey, PublicRequestActorType> = {
   autre: "autre"
 };
 
+const KIND_INTENT: Record<SituationKind, PublicRequestIntent> = {
+  quai: "organisation",
+  conservation: "conservation",
+  besoin: "equipement",
+  infra: "maintenance",
+  environnement: "autre",
+  opportunite: "debouches",
+  autre: "autre"
+};
+
 export default function ContactPage() {
   return (
     <Suspense fallback={null}>
@@ -45,6 +51,7 @@ function ContactForm() {
 
   const [profile, setProfile] = useState<ContactProfileKey | null>(initial);
   const [metier, setMetier] = useState("");
+  const [kind, setKind] = useState<SituationKind | "">("");
   const [terr, setTerr] = useState("");
   const [org, setOrg] = useState("");
   const [orgType, setOrgType] = useState("");
@@ -78,8 +85,8 @@ function ContactForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           source: "web",
-          intent: PROFILE_INTENT[profile],
-          category: CONTACT_PROFILES.find(([k]) => k === profile)?.[1],
+          intent: profile === "signaler" && kind ? KIND_INTENT[kind] : PROFILE_INTENT[profile],
+          category: profile === "signaler" && kind ? SITUATION_KINDS.find(([k]) => k === kind)?.[1] : CONTACT_PROFILES.find(([k]) => k === profile)?.[1],
           territory: terr === "autre" ? undefined : terr || undefined,
           description: msg.trim(),
           actorType: PROFILE_ACTOR[profile],
@@ -89,7 +96,7 @@ function ContactForm() {
           email: email.trim() || undefined,
           preferredChannel: hasPhone ? "whatsapp" : "email",
           consent: true,
-          context: { page: "contact", profile, metier: metier || undefined, orgType: orgType || undefined, fonction: fonction.trim() || undefined, collab: collab || undefined, sujet: sujet || undefined }
+          context: { page: profile === "signaler" ? "signaler" : "contact", profile, metier: metier || undefined, orgType: orgType || undefined, fonction: fonction.trim() || undefined, collab: collab || undefined, sujet: sujet || undefined }
         })
       });
       const payload = await response.json();
@@ -107,7 +114,7 @@ function ContactForm() {
 
   function reset() {
     setProfile(null);
-    setMetier(""); setTerr(""); setOrg(""); setOrgType(""); setFonction(""); setCollab(""); setSujet("");
+    setMetier(""); setKind(""); setTerr(""); setOrg(""); setOrgType(""); setFonction(""); setCollab(""); setSujet("");
     setNom(""); setEmail(""); setTel(""); setMsg(""); setError(false); setReference(null);
   }
 
@@ -132,20 +139,21 @@ function ContactForm() {
     <SitePage>
       <SiteHero
         over="Contact"
-        title="Parlons de votre quai, de votre territoire ou de votre programme"
-        lead="Dites-nous qui vous êtes : votre message arrive directement à l'équipe Mbàmbulaan, qui vous répond et oriente la suite."
+        title="Parlons de votre programme, de votre territoire ou de votre quai"
+        lead="Institution, partenaire ou acteur de la filière : votre message arrive directement à l'équipe Mbàmbulaan, qui vous répond et oriente la suite."
       />
       <section className={s.section}>
         <div className={`${s.wrap} ${s.formLayout}`}>
           <aside className={s.aside}>
             <div className={`${s.card} ${s.cardNight}`}>
-              <h2 className={s.h3}>Une démonstration pour votre institution ?</h2>
-              <p className={s.text}>Nous présentons Mbàmbulaan Terrain, Hub et État en 30 minutes, sur les quais qui vous concernent.</p>
+              <h2 className={s.h3}>Une présentation pour votre institution ?</h2>
+              <p className={s.text}>Nous présentons Mbàmbulaan en 30 minutes, sur les quais et les priorités qui vous concernent.</p>
               <ul className={s.list} style={{ color: "#fff" }}>
-                {["Vue nationale et Atlas du littoral", "Remontées WhatsApp en direct", "Projets à financer, étayés par le terrain"].map((t) => (
+                {["Vue nationale et Atlas du littoral", "Signaux du terrain suivis jusqu'au résultat", "Projets finançables et accompagnement"].map((t) => (
                   <li key={t} style={{ color: "#fff" }}><Check size={18} />{t}</li>
                 ))}
               </ul>
+              <a href="/visite" className={`${s.btn} ${s.btnSky}`} style={{ alignSelf: "flex-start" }}>Découvrir la plateforme <ArrowRight size={18} /></a>
             </div>
             <div className={`${s.card} ${s.cardFlat}`}>
               <a href="mailto:contact@mbambulaan.sn" className={s.contactLine}><Mail size={20} />contact@mbambulaan.sn</a>
@@ -180,17 +188,18 @@ function ContactForm() {
                   })}
                 </fieldset>
 
-                {profile === "signaler" && (
-                  <div className={s.form}>
-                    <p className={s.text} style={{ color: "#042442" }}>Pour signaler une situation, le formulaire dédié vous guide en quelques étapes simples. L&apos;équipe Mbàmbulaan reçoit votre information et l&apos;oriente.</p>
-                    <Link href="/partager" className={`${s.btn} ${s.btnSky}`} style={{ alignSelf: "flex-start" }}>Partager une information</Link>
-                  </div>
-                )}
-
-                {profile && profile !== "signaler" && (
+                {profile && (
                   <form onSubmit={submit} className={s.form}>
                     {fields.length > 0 && (
                       <div className={s.fields}>
+                        {fields.includes("kind") && (
+                          <label className={s.field}>Type de situation
+                            <select className={s.select} value={kind} onChange={(e) => setKind(e.target.value as SituationKind)}>
+                              <option value="">Choisir…</option>
+                              {SITUATION_KINDS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+                            </select>
+                          </label>
+                        )}
                         {fields.includes("metier") && select(metier, setMetier, ["Pêcheur", "Mareyeur·se", "Transformatrice·teur", "Commerçant·e", "Propriétaire de pirogue", "Autre métier"], "Votre métier")}
                         {fields.includes("terr") && (
                           <label className={s.field}>Territoire

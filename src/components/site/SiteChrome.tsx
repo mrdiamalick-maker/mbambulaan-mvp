@@ -8,10 +8,9 @@ import { fontVars } from "./font-vars";
 import s from "./site.module.css";
 
 const LINKS: Array<{ href: string; label: string }> = [
-  { href: "/#produit", label: "Produit" },
-  { href: "/atlas", label: "Atlas" },
-  { href: "/decouvrir", label: "Découvrir la filière" },
   { href: "/mbambulaan", label: "Le programme" },
+  { href: "/#video", label: "Vidéo" },
+  { href: "/#impacts", label: "Impacts" },
   { href: "/contact", label: "Contact" }
 ];
 
@@ -31,8 +30,8 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className={s.navActions}>
-          <Link href="/connexion" className={s.navLogin}>Se connecter</Link>
-          <Link href="/contact?profil=organisation" className={`${s.btn} ${s.btnSky} ${s.btnSm}`}>Demander une démo</Link>
+          <Link href="/connexion" className={s.navLogin}>Connexion</Link>
+          <a href="/visite" className={`${s.btn} ${s.btnSky} ${s.btnSm}`}>Découvrir</a>
           <button className={s.menuBtn} aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -43,9 +42,8 @@ export function SiteHeader() {
           {LINKS.map((l) => (
             <Link key={l.href} href={l.href} className={s.drawerLink}>{l.label}</Link>
           ))}
-          <Link href="/partager" className={s.drawerLink}>Partager une information</Link>
-          <Link href="/connexion" className={s.drawerLink}>Se connecter</Link>
-          <Link href="/contact?profil=organisation" className={`${s.btn} ${s.btnSky}`}>Demander une démo</Link>
+          <Link href="/connexion" className={s.drawerLink}>Connexion</Link>
+          <a href="/visite" className={`${s.btn} ${s.btnSky}`}>Découvrir la plateforme</a>
         </nav>
       )}
     </header>
@@ -59,30 +57,28 @@ export function SiteFooter() {
         <div className={s.footerTop}>
           <div className={s.footerIntro}>
             <Link href="/" className={s.brand}>Mbàmbulaan</Link>
-            <span>Connecter les acteurs. Organiser la filière. Créer de nouvelles opportunités.</span>
+            <span>Du quai à la décision. Plateforme, accélérateur d&apos;opportunités et conseil pour la pêche artisanale et l&apos;économie bleue.</span>
           </div>
           <div className={s.footerCols}>
             <div className={s.footerCol}>
-              <span className={s.footerTitle}>Produit</span>
-              <Link href="/#demo" className={s.footerLink}>Essayer</Link>
-              <Link href="/#fonctionnement" className={s.footerLink}>Comment ça marche</Link>
-              <Link href="/connexion" className={s.footerLink}>Se connecter</Link>
+              <span className={s.footerTitle}>Plateforme</span>
+              <a href="/visite" className={s.footerLink}>Visite guidée</a>
+              <Link href="/connexion" className={s.footerLink}>Connexion</Link>
             </div>
             <div className={s.footerCol}>
-              <span className={s.footerTitle}>Explorer</span>
-              <Link href="/atlas" className={s.footerLink}>Atlas des territoires</Link>
-              <Link href="/decouvrir" className={s.footerLink}>Découvrir la filière</Link>
+              <span className={s.footerTitle}>Programme</span>
               <Link href="/mbambulaan" className={s.footerLink}>Le programme</Link>
+              <Link href="/#impacts" className={s.footerLink}>Impacts</Link>
             </div>
             <div className={s.footerCol}>
               <span className={s.footerTitle}>Contact</span>
               <Link href="/contact" className={s.footerLink}>Nous écrire</Link>
-              <Link href="/partager" className={s.footerLink}>Partager une information</Link>
+              <Link href="/contact?profil=signaler" className={s.footerLink}>Signaler une situation</Link>
             </div>
           </div>
         </div>
         <div className={s.footerBottom}>
-          <span>Un produit d&apos;Epic Conseil · Dakar, Sénégal</span>
+          <span>Une initiative sénégalaise portée par Epic Conseil · Dakar</span>
           <span className={s.footerLegal}>
             <Link href="/mentions-legales" className={s.footerLink}>Mentions légales</Link>
             <Link href="/confidentialite" className={s.footerLink}>Confidentialité</Link>

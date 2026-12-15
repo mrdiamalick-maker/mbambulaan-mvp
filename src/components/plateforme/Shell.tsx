@@ -5,7 +5,6 @@ import {
   ClipboardList,
   ClipboardPen,
   HandCoins,
-  BookOpen,
   UsersRound,
   Gauge,
   Landmark,
@@ -140,7 +139,6 @@ export function Shell({
                 <span className={s.userRole}>{roleLabels[ctx.session.role] ?? ctx.session.role}</span>
               </span>
             </div>
-            <Link href="/espace/guide" className={s.navItem} style={{ padding: "8px 12px" }}><BookOpen {...ICON} /> Guide d&apos;utilisation</Link>
             <LogoutButton className={s.logout} />
           </div>
         </aside>

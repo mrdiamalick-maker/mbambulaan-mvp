@@ -3,7 +3,7 @@ import { LaunchPage } from "@/components/launch/LaunchPage";
 
 // Accueil — page de lancement produit (direction « startup produit »,
 // 2026-12-12). Remplace l'accueil éditorial Public V2 ; les contenus
-// éditoriaux restent accessibles via /decouvrir, /atlas et /mbambulaan.
+// détails du programme vivent sur /mbambulaan.
 export const metadata: Metadata = {
   title: "Mbàmbulaan — Du quai à la décision, en un message",
   description:

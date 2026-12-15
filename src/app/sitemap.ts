@@ -1,32 +1,13 @@
 import type { MetadataRoute } from "next";
-import { publicNews } from "@/data/public-content";
-import { publicTerritories } from "@/data/public-atlas";
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://mbambulaan.sn";
+const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://mbambulaan-mvp.vercel.app";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticRoutes: MetadataRoute.Sitemap = [
+  return [
     { url: `${baseUrl}/`, changeFrequency: "weekly", priority: 1 },
-    { url: `${baseUrl}/decouvrir`, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${baseUrl}/atlas`, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${baseUrl}/partager`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${baseUrl}/mbambulaan`, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${baseUrl}/contact`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${baseUrl}/mbambulaan`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${baseUrl}/contact`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${baseUrl}/mentions-legales`, changeFrequency: "yearly", priority: 0.1 },
     { url: `${baseUrl}/confidentialite`, changeFrequency: "yearly", priority: 0.1 }
   ];
-
-  const contentRoutes: MetadataRoute.Sitemap = publicNews.map((item) => ({
-    url: `${baseUrl}/decouvrir/${item.id}`,
-    changeFrequency: "monthly",
-    priority: 0.7
-  }));
-
-  const territoryRoutes: MetadataRoute.Sitemap = publicTerritories.map((item) => ({
-    url: `${baseUrl}/atlas/${item.slug}`,
-    changeFrequency: "monthly",
-    priority: 0.7
-  }));
-
-  return [...staticRoutes, ...contentRoutes, ...territoryRoutes];
 }

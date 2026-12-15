@@ -18,7 +18,7 @@ test("les anciens espaces et pages retirées redirigent vers la plateforme actue
     ["/etat", "/espace/etat"],
     ["/app/:path*", "/espace"],
     ["/private-v3", "/espace/etat"],
-    ["/solutions", "/partager"],
+    ["/solutions", "/contact?profil=signaler"],
     ["/opportunites", "/mbambulaan"]
   ]) {
     assert.ok(config.includes(`source: "${source}", destination: "${destination}"`), `${source} → ${destination}`);

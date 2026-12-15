@@ -308,20 +308,18 @@ export const WHO_OPTIONS = ["Pêcheurs", "Mareyeurs", "Transformatrices", "Comme
 
 export type ContactProfileKey = "pro" | "organisation" | "signaler" | "collaboration" | "info" | "autre";
 export const CONTACT_PROFILES: [ContactProfileKey, string, string][] = [
-  ["pro", "Professionnel de la filière", "Pêcheur, mareyeur, transformatrice, commerçant…"],
-  ["organisation", "Une organisation ou une institution", "Collectivité, organisation professionnelle, ONG, partenaire…"],
-  ["signaler", "Je souhaite signaler une situation", "Un problème, un besoin, une opportunité"],
-  ["collaboration", "Je veux proposer une collaboration", "Projet, formation, recherche, contenus…"],
-  ["info", "Je souhaite en savoir plus", "Sur le programme, l’Atlas, les contenus"],
-  ["autre", "Autre", ""]
+  ["organisation", "Une institution ou un partenaire", "Ministère, collectivité, partenaire technique ou financier : présentation, pilote, accompagnement"],
+  ["signaler", "Un acteur de la filière", "Signaler une situation, un besoin ou une opportunité sur votre quai"],
+  ["collaboration", "Proposer un projet ou une collaboration", "Entreprise, organisation professionnelle, recherche, médias"],
+  ["autre", "Autre demande", ""]
 ];
 export const CONTACT_FIELDS: Record<ContactProfileKey, string[]> = {
   pro: ["metier", "terr"], organisation: ["org", "orgType", "fonction"], collaboration: ["org", "collab"],
-  signaler: [], info: ["sujet"], autre: []
+  signaler: ["kind", "terr", "metier"], info: ["sujet"], autre: []
 };
 export const CONTACT_MSG_LABEL: Record<ContactProfileKey, string> = {
   pro: "Votre message", organisation: "Objet de votre prise de contact", collaboration: "Décrivez votre proposition",
-  signaler: "Votre message", info: "Votre question", autre: "Votre message"
+  signaler: "Décrivez la situation : où, depuis quand, qui est concerné", info: "Votre question", autre: "Votre message"
 };
 
 export const LOOP3 = [

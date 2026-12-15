@@ -24,13 +24,13 @@
 .over { font-size: 12px; font-weight: 600; text-transform: uppercase; color: #9fd6f2; }
 .h2Dark { margin: 0; font: 600 22px/1.3 var(--font-display, Poppins), sans-serif; color: #ffffff; }
 .lead { margin: 0; font-size: 15px; line-height: 1.55; color: #c8d6e3; }
-.services { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .service { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 14px; background: #0a2f55; border: 1px solid #1e4670; min-width: 0; }
 .icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: #004c93; color: #9fd6f2; }
 .serviceTitle { margin: 0; font: 600 15.5px/1.3 var(--font-display, Poppins), sans-serif; color: #ffffff; }
 .serviceText { margin: 0; font-size: 13.5px; line-height: 1.5; color: #c8d6e3; }
 .cta { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; background: #009bd1; color: #ffffff; font-weight: 600; font-size: 15px; text-decoration: none; }
 .cta:hover { background: #0089ba; }
-@media (max-width: 1200px) { .services { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
 @media (max-width: 980px) { .pipe { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pistes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .services { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .pistes, .services { grid-template-columns: minmax(0, 1fr); } .conseil { padding: 18px; } .stage { padding: 14px; } .stage b { font-size: 26px; } }
