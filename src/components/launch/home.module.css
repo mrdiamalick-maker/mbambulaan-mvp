@@ -87,3 +87,33 @@
 @media (max-width: 640px) {
   .pillarPhoto { grid-column: 1 / -1; height: 140px; margin: -16px -16px 12px; }
 }
+
+/* Bouton pilule avec flèche ronde, signature des appels à l'action */
+.pillCta { display: inline-flex; align-items: center; gap: 14px; min-height: 60px; padding: 0 8px 0 28px; border-radius: 999px; background: #009bd1; color: #ffffff; font: 600 18px var(--font-launch-display, var(--display, Poppins)), sans-serif; text-decoration: none; box-shadow: 0 14px 34px rgba(0, 155, 209, 0.3); transition: background 0.2s ease; }
+.pillCta:hover { background: #0089ba; }
+.pillBlue { background: #004c93; box-shadow: none; }
+.pillBlue:hover { background: #003f7a; }
+.pillIcon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: #ffffff; color: #004c93; transition: transform 0.2s ease; }
+.pillCta:hover .pillIcon { transform: translateX(3px); }
+
+/* Grandes cartes photo, texte posé sur l'image */
+.photoCards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.photoCard { position: relative; display: flex; align-items: flex-end; min-height: 380px; border-radius: 30px; overflow: hidden; text-decoration: none; color: #ffffff; background: #0a2f55; }
+.photoCardImg { object-fit: cover; transition: transform 0.6s ease; }
+.photoCard:hover .photoCardImg { transform: scale(1.04); }
+.photoCardShade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(4, 36, 66, 0.95) 0%, rgba(4, 36, 66, 0.6) 45%, rgba(4, 36, 66, 0.05) 80%); }
+.photoCardBody { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 26px 26px 28px; padding-right: 80px; }
+.photoCardTitle { font: 700 22px/1.25 var(--font-launch-display, var(--display, Poppins)), sans-serif; }
+.photoCardText { font-size: 15px; line-height: 1.55; color: #d6e4f0; }
+.roundArrow { position: absolute; right: 22px; bottom: 26px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 999px; background: #ffffff; color: #004c93; transition: background 0.2s ease, color 0.2s ease; }
+.photoCard:hover .roundArrow { background: #009bd1; color: #ffffff; }
+.photoCard:focus-visible { outline: 3px solid #009bd1; outline-offset: 3px; }
+
+@media (max-width: 960px) {
+  .photoCards { grid-template-columns: minmax(0, 1fr); }
+  .photoCard { min-height: 300px; border-radius: 16px; }
+}
+@media (max-width: 640px) {
+  .pillCta { width: 100%; justify-content: space-between; font-size: 17px; }
+  .photoCard { min-height: 260px; }
+}

@@ -1,22 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
-import {
-  ArrowRight,
-  BriefcaseBusiness,
-  Fish,
-  Handshake,
-  HandHeart,
-  Landmark,
-  LifeBuoy,
-  MessageCircle,
-  PlayCircle,
-  Radar,
-  Rocket,
-  Scale,
-  Waves
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, PlayCircle } from "lucide-react";
 import s from "./launch.module.css";
+import { PhotoTabs } from "./PhotoTabs";
+import { IMPACTS, PILLARS, SPACES } from "./home-content";
 import h from "./home.module.css";
 import { inter, poppins } from "./fonts";
 
@@ -24,27 +11,6 @@ import { inter, poppins } from "./fonts";
 // visite guidée sans identifiant), une vidéo de 3 minutes, le
 // fonctionnement en trois étapes et les impacts qui intéressent l'État et
 // ses partenaires. Le reste du site vit dans les pages dédiées.
-
-const STEPS: Array<{ icon: ReactNode; space: string; title: string; text: string; jobs?: string; photo: string; alt: string }> = [
-  { icon: <MessageCircle size={26} />, space: "Terrain", title: "Le terrain signale", text: "Pêcheurs, mareyeurs, transformatrices : par un appel, le relais du quai ou un message vocal, dans leur langue.", photo: "/images/photos/terrain-signal.jpg", alt: "Une transformatrice signale un problème par téléphone depuis son site de fumage" },
-  { icon: <Radar size={26} />, space: "Hub", title: "Le Hub vérifie et suit", text: "Relais et opérateurs formés qualifient chaque signal, le suivent jusqu'au résultat et préviennent celui qui a signalé.", jobs: "Des emplois pour les jeunes du littoral", photo: "/images/photos/hub-relais.jpg", alt: "Une relais terrain échange avec deux pêcheurs, tablette en main" },
-  { icon: <Landmark size={26} />, space: "État", title: "L'État décide", text: "Une vue nationale à jour, quai par quai, et des projets étayés pour les partenaires.", photo: "/images/photos/etat-decision.jpg", alt: "Des responsables étudient une carte du littoral en réunion" }
-];
-
-const PILLARS: Array<{ icon: ReactNode; title: string; text: string; photo: string; alt: string }> = [
-  { icon: <Radar size={24} />, title: "Une plateforme", text: "Voir le littoral quai par quai et suivre chaque signal jusqu'au résultat.", photo: "/images/photos/hub-coordination.jpg", alt: "Une équipe de coordination devant une carte du littoral" },
-  { icon: <Rocket size={24} />, title: "Un accélérateur d'opportunités", text: "Repérer dans le terrain les opportunités économiques, en faire des projets et accompagner ceux qui les portent.", photo: "/images/photos/quai-froid.jpg", alt: "De la glace versée sur le poisson frais au quai" },
-  { icon: <Handshake size={24} />, title: "Un partenaire conseil de l'État", text: "Pilotage de programmes, montage de projets finançables, études, formation, concertation nationale.", photo: "/images/photos/jeunes-formation.jpg", alt: "Une formation de jeunes du littoral sur la plage" }
-];
-
-const IMPACTS: Array<{ icon: ReactNode; title: string; text: string }> = [
-  { icon: <BriefcaseBusiness size={22} />, title: "Emploi des jeunes", text: "Des relais sur chaque quai, des opérateurs au Hub : des métiers sur place." },
-  { icon: <LifeBuoy size={22} />, title: "Sécurité en mer", text: "Une alerte donnée tôt depuis le quai et suivie jusqu'au retour." },
-  { icon: <Waves size={22} />, title: "Climat et littoral", text: "Érosion, houle, pollution : là où frappe le climat, daté et localisé." },
-  { icon: <Fish size={22} />, title: "Économie bleue", text: "Moins de poisson perdu, une chaîne du froid qui tient, des revenus préservés." },
-  { icon: <HandHeart size={22} />, title: "Femmes transformatrices", text: "Leurs sites et leurs besoins, enfin visibles et portés en projets." },
-  { icon: <Scale size={22} />, title: "Transparence", text: "Chaque franc investi se relie à des signaux, des décisions et des résultats." }
-];
 
 export function LaunchPage() {
   return (
@@ -78,8 +44,9 @@ export function LaunchPage() {
                 Mbàmbulaan est un programme de développement de la pêche artisanale. Il fait remonter ce qui se passe sur chaque quai jusqu&apos;à l&apos;État, le suit jusqu&apos;au résultat et en fait des projets finançables.
               </p>
               <div className={h.ctaBlock}>
-                <a href="/visite" className={`${s.btn} ${s.btnLg} ${s.btnSky} ${h.mainCta}`}>
-                  Découvrir la plateforme <ArrowRight size={20} />
+                <a href="/visite" className={h.pillCta}>
+                  Découvrir la plateforme
+                  <span className={h.pillIcon}><ArrowRight size={20} /></span>
                 </a>
                 <span className={h.ctaNote}>Visite guidée de 5 minutes · sans inscription · données de démonstration</span>
               </div>
@@ -100,25 +67,7 @@ export function LaunchPage() {
               <span className={s.over}>Comment ça marche</span>
               <h2 className={h.h2}>Trois espaces, un seul fil : du quai à la décision.</h2>
             </div>
-            <ol className={h.steps}>
-              {STEPS.map((step, index) => (
-                <li key={step.title} className={`${h.step} ${step.jobs ? h.stepHub : ""}`}>
-                  <span className={h.stepPhoto}>
-                    <Image src={step.photo} alt={step.alt} fill sizes="(min-width: 960px) 33vw, 100vw" style={{ objectFit: "cover" }} />
-                  </span>
-                  <span className={h.stepTop}>
-                    <span className={h.stepIcon}>{step.icon}</span>
-                    <span className={h.stepNum}>{index + 1}</span>
-                  </span>
-                  <span className={h.stepBody}>
-                    <span className={h.space}>Espace {step.space}</span>
-                    <h3 className={h.h3}>{step.title}</h3>
-                    <p className={h.p}>{step.text}</p>
-                    {step.jobs && <span className={h.jobs}>{step.jobs}</span>}
-                  </span>
-                </li>
-              ))}
-            </ol>
+            <PhotoTabs items={SPACES} />
           </div>
         </section>
 
@@ -129,14 +78,17 @@ export function LaunchPage() {
               <h2 className={h.h2}>Voir, accélérer, accompagner.</h2>
               <p className={h.p}>Mbàmbulaan identifie les opportunités ; la priorisation se fait avec l&apos;État.</p>
             </div>
-            <div className={h.pillars}>
+            <div className={h.photoCards}>
               {PILLARS.map((item) => (
-                <article key={item.title} className={h.pillar}>
-                  <span className={h.pillarPhoto}><Image src={item.photo} alt={item.alt} fill sizes="(min-width: 960px) 33vw, 100vw" style={{ objectFit: "cover" }} /></span>
-                  <span className={h.stepIcon}>{item.icon}</span>
-                  <h3 className={h.h3}>{item.title}</h3>
-                  <p className={h.p}>{item.text}</p>
-                </article>
+                <a key={item.title} href={item.href} className={h.photoCard}>
+                  <Image src={item.photo} alt={item.alt} fill sizes="(min-width: 960px) 33vw, 100vw" className={h.photoCardImg} />
+                  <span className={h.photoCardShade} aria-hidden="true" />
+                  <span className={h.photoCardBody}>
+                    <span className={h.photoCardTitle}>{item.title}</span>
+                    <span className={h.photoCardText}>{item.text}</span>
+                  </span>
+                  <span className={h.roundArrow} aria-hidden="true"><ArrowUpRight size={18} /></span>
+                </a>
               ))}
             </div>
           </div>
@@ -149,15 +101,7 @@ export function LaunchPage() {
               <h2 className={`${h.h2} ${h.h2Dark}`}>Un programme qui se finance par ses impacts.</h2>
               <p className={h.sub}>Emploi, prévention, climat, économie bleue, inclusion : ce que financent les partenaires du Sénégal, mesuré en continu sur les quais.</p>
             </div>
-            <div className={h.impacts}>
-              {IMPACTS.map((item) => (
-                <article key={item.title} className={h.impact}>
-                  <span className={h.impactIcon}>{item.icon}</span>
-                  <h3 className={h.impactTitle}>{item.title}</h3>
-                  <p className={h.impactText}>{item.text}</p>
-                </article>
-              ))}
-            </div>
+            <PhotoTabs items={IMPACTS} dark />
           </div>
         </section>
 
@@ -169,7 +113,7 @@ export function LaunchPage() {
                 <p className={h.p}>Ce que voit l&apos;État, ce que fait le Hub, ce que vit le terrain : la visite guidée montre tout en cinq minutes.</p>
               </div>
               <div className={h.finalActions}>
-                <a href="/visite" className={`${s.btn} ${s.btnLg} ${s.btnBlue}`}>Découvrir la plateforme <ArrowRight size={18} /></a>
+                <a href="/visite" className={`${h.pillCta} ${h.pillBlue}`}>Découvrir la plateforme<span className={h.pillIcon}><ArrowRight size={18} /></span></a>
                 <Link href="/contact" className={h.secondary}>Devenir partenaire pilote</Link>
               </div>
             </div>

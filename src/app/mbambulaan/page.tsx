@@ -1,7 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, Boxes, Cpu, Database, Handshake, Landmark, MessageCircle, Network, Radar, Recycle, Rocket, Ship, Warehouse } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Boxes, Cpu, Database, Landmark, Network, Recycle, Ship, Warehouse } from "lucide-react";
+import { PhotoTabs } from "@/components/launch/PhotoTabs";
+import { PILLARS, SPACES } from "@/components/launch/home-content";
+import h from "@/components/launch/home.module.css";
 import { SitePage, SiteHero, site as s } from "@/components/site/SitePage";
 
 // Le programme : pourquoi maintenant, les trois espaces, les trois piliers
@@ -21,17 +24,7 @@ const CONTEXT = [
   { value: "Urgence", text: "Après les naufrages, le ministère a engagé des concertations avec la pêche artisanale sur la prévention des risques en mer.", source: "Ministère des Pêches, novembre et décembre 2026" }
 ];
 
-const SPACES = [
-  { icon: <MessageCircle size={22} />, name: "Terrain", does: "signale", text: "Pêcheurs, mareyeurs et transformatrices signalent par un appel, le relais de leur quai ou un message vocal, dans leur langue." },
-  { icon: <Radar size={22} />, name: "Hub", does: "vérifie et suit", text: "Relais et opérateurs formés, des emplois pour les jeunes du littoral, vérifient chaque signal et le suivent jusqu’au résultat." },
-  { icon: <Landmark size={22} />, name: "État", does: "décide", text: "Une vue nationale à jour, quai par quai, les priorités suivies et des projets étayés pour les partenaires." }
-];
 
-const PILLARS = [
-  { icon: <Radar size={22} />, title: "Une plateforme", text: "Voir le littoral quai par quai et suivre chaque signal jusqu’au résultat." },
-  { icon: <Rocket size={22} />, title: "Un accélérateur d’opportunités", text: "Repérer dans le terrain les opportunités économiques, les transformer en projets, accompagner ceux qui les portent." },
-  { icon: <Handshake size={22} />, title: "Un partenaire conseil de l’État", text: "Pilotage de programmes, montage de projets finançables, études, formation, concertation nationale." }
-];
 
 const VISION = [
   { icon: <Boxes size={22} />, title: "Un jumeau numérique du littoral", text: "Une réplique vivante des quais, des équipements et des flux, pour simuler avant d’investir." },
@@ -86,15 +79,7 @@ export default function MbambulaanPage() {
             <span className={s.over}>Comment ça marche</span>
             <h2 className={s.h2}>Trois espaces, un seul fil</h2>
           </div>
-          <div className={s.grid3}>
-            {SPACES.map((sp) => (
-              <div key={sp.name} className={`${s.card} ${sp.name === "Hub" ? s.cardBlue : ""}`}>
-                <span className={s.icon}>{sp.icon}</span>
-                <h3 className={s.h3}>{sp.name} <span style={{ fontWeight: 500, opacity: 0.75 }}>{sp.does}</span></h3>
-                <p className={s.text}>{sp.text}</p>
-              </div>
-            ))}
-          </div>
+          <PhotoTabs items={SPACES} />
         </div>
       </section>
 
@@ -105,13 +90,17 @@ export default function MbambulaanPage() {
             <h2 className={s.h2}>Voir, accélérer, accompagner</h2>
             <p className={s.text}>Mbàmbulaan identifie les opportunités ; la priorisation se fait avec l’État.</p>
           </div>
-          <div className={s.grid3}>
-            {PILLARS.map((p) => (
-              <div key={p.title} className={`${s.card} ${s.cardFlat}`}>
-                <span className={s.icon}>{p.icon}</span>
-                <h3 className={s.h3}>{p.title}</h3>
-                <p className={s.text}>{p.text}</p>
-              </div>
+          <div className={h.photoCards}>
+            {PILLARS.map((item) => (
+              <a key={item.title} href={item.href} className={h.photoCard}>
+                <Image src={item.photo} alt={item.alt} fill sizes="(min-width: 960px) 33vw, 100vw" className={h.photoCardImg} />
+                <span className={h.photoCardShade} aria-hidden="true" />
+                <span className={h.photoCardBody}>
+                  <span className={h.photoCardTitle}>{item.title}</span>
+                  <span className={h.photoCardText}>{item.text}</span>
+                </span>
+                <span className={h.roundArrow} aria-hidden="true"><ArrowUpRight size={18} /></span>
+              </a>
             ))}
           </div>
         </div>

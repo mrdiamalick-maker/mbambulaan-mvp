@@ -7,7 +7,7 @@ import { impactViews } from "../src/domain/plateforme-analytics";
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
 test("l'accueil propose une seule action principale : la visite guidée, sans identifiant", () => {
-  const page = read("../src/components/launch/LaunchPage.tsx");
+  const page = read("../src/components/launch/LaunchPage.tsx") + read("../src/components/launch/home-content.ts");
   assert.ok(page.includes('href="/visite"'));
   assert.ok(page.includes("Découvrir la plateforme"));
   assert.ok(!page.includes("LiveDemo") && !page.includes("Demander une démo"), "plus de démo en direct ni de faux bouton démo");
@@ -42,7 +42,7 @@ test("chaque accueil d'espace rappelle la frontière Terrain → Hub → État, 
 });
 
 test("Mbàmbulaan se présente aussi comme accélérateur d'opportunités et partenaire conseil de l'État", () => {
-  const page = read("../src/components/launch/LaunchPage.tsx");
+  const page = read("../src/components/launch/home-content.ts");
   assert.ok(page.includes("Un accélérateur d'opportunités") && page.includes("Un partenaire conseil de l'État"));
   const acc = read("../src/app/espace/etat/accelerateur/page.tsx");
   assert.ok(acc.includes("la priorisation se fait avec l'État"));

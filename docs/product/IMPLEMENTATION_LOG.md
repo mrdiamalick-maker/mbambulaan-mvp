@@ -591,3 +591,9 @@ Nouvelle plateforme sous `/espace`, dans la Charte Mbàmbulaan (Poppins/Inter au
 - Chaque page État porte une ligne « À retenir » calculée sur les données.
 - « Note pour le cabinet » devient « Note de situation » (pour le ministre et les décideurs).
 - Décisions : les 15 plus urgentes et 8 alertes affichées.
+
+## 2026-12-16 — Accueil et programme : onglets numérotés et cartes photo
+
+- Trois espaces et six impacts présentés en onglets numérotés (01, 02…) avec une grande photo et le texte posé dessus (composant PhotoTabs, clavier accessible).
+- Trois piliers en grandes cartes photo cliquables avec flèche ronde ; boutons principaux en pilule avec flèche ronde.
+- Contenus partagés entre l'accueil et /mbambulaan (home-content.ts).
