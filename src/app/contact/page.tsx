@@ -1,7 +1,7 @@
 "use client";
 
 // Contact — une seule page pour écrire à l'équipe ou signaler une situation
-// (l'ancienne page /partager y renvoie). Tout arrive dans le Hub, carte
+// (l'ancienne page /partager y renvoie). Tout arrive dans la Coordination, carte
 // « Reçu par le site public », via /api/public/requests.
 import { FormEvent, Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";

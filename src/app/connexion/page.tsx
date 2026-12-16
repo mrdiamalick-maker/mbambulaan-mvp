@@ -1,6 +1,6 @@
 "use client";
 
-// Connexion à la plateforme Mbàmbulaan (Terrain · Hub · État), dans la
+// Connexion à la plateforme Mbàmbulaan (Terrain · Coordination · État), dans la
 // Charte Mbàmbulaan. Logique d'authentification inchangée : POST
 // /api/auth/login puis redirection vers next ?? /espace (chaque rôle
 // arrive dans son espace).
@@ -68,7 +68,7 @@ function LoginForm() {
           <section className={s.intro}>
             <span className={s.brand}>Mbàmbulaan</span>
             <h1 className={s.title}>Deux façons d&apos;entrer</h1>
-            <p className={s.lead}>Terrain, Hub et État : une même plateforme, du signal envoyé sur le quai jusqu&apos;à la décision.</p>
+            <p className={s.lead}>Terrain, Coordination et État : une même plateforme, du signal envoyé sur le quai jusqu&apos;à la décision.</p>
             <a href="/visite" className={s.discover}>
               <span className={s.discoverIcon}><Compass size={24} /></span>
               <span className={s.discoverText}>

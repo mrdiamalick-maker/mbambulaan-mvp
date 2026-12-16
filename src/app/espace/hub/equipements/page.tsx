@@ -31,7 +31,7 @@ export default async function EquipementsPage() {
     <Shell space="hub" active="equipements" ctx={ctx} counts={{ relations: hubCounts(state).toProcess }}>
       <div className={pf.page}>
         <PageHead
-          over="Mbàmbulaan Hub · Équipements"
+          over="Mbàmbulaan Coordination · Équipements"
           title="Le registre des équipements du littoral"
           lead="Quais, glace, froid, transformation, marchés : leur état réel, tenu à jour par l'équipe à partir du terrain. C'est ce registre qui alimente la carte des infrastructures de l'espace État."
         />

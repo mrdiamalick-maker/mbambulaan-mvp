@@ -7,7 +7,7 @@ import c from "./spacechain.module.css";
 // chaque accueil d'espace : qui y travaille et ce qu'on y fait.
 const SPACES: Array<{ key: Space; name: string; who: string; does: string; icon: typeof Radar }> = [
   { key: "terrain", name: "Terrain", who: "Pêcheurs, mareyeurs, transformatrices", does: "signale", icon: Smartphone },
-  { key: "hub", name: "Hub", who: "Relais et opérateurs formés, des emplois pour les jeunes", does: "vérifie et suit", icon: Radar },
+  { key: "hub", name: "Coordination", who: "Relais et opérateurs formés, des emplois pour les jeunes", does: "vérifie et suit", icon: Radar },
   { key: "etat", name: "État", who: "Ministère, services, partenaires", does: "décide et finance", icon: Landmark }
 ];
 

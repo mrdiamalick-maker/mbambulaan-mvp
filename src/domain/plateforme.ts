@@ -1,4 +1,4 @@
-// Modèles de vue de la plateforme Mbàmbulaan (Terrain · Hub · État).
+// Modèles de vue de la plateforme Mbàmbulaan (Terrain · Coordination · État).
 //
 // Fonctions PURES : ProductState -> données prêtes à afficher. Aucune
 // valeur n'est inventée ici : chaque nombre est un compte, une somme ou un

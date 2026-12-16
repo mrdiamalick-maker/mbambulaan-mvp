@@ -27,11 +27,11 @@ export default async function ReseauPage() {
     <Shell space="hub" active="reseau" ctx={ctx} counts={{ relations: hubCounts(state).toProcess }}>
       <div className={pf.page}>
         <PageHead
-          over="Mbàmbulaan Hub · Réseau et relais"
+          over="Mbàmbulaan Coordination · Réseau et relais"
           title="L'équipe du programme sur chaque quai"
-          lead="Les relais et les postes de quai sont les yeux de Mbàmbulaan sur le littoral : recrutés sur place, formés, ils font remonter l'information et préviennent les acteurs de l'issue. Ce sont les emplois que crée le programme, avec les opérateurs du Hub."
+          lead="Les relais et les postes de quai sont les yeux de Mbàmbulaan sur le littoral : recrutés sur place, formés, ils font remonter l'information et préviennent les acteurs de l'issue. Ce sont les emplois que crée le programme, avec les opérateurs de la Coordination."
         />
-        <PhotoBand src="/images/photos/hub-relais.jpg" alt="Une relais terrain échange avec des pêcheurs" title="Des relais recrutés sur place, formés, sur chaque quai." text="Les premiers emplois créés par le programme, avec les opérateurs du Hub." />
+        <PhotoBand src="/images/photos/hub-relais.jpg" alt="Une relais terrain échange avec des pêcheurs" title="Des relais recrutés sur place, formés, sur chaque quai." text="Les premiers emplois créés par le programme, avec les opérateurs de la Coordination." />
         <div className={`${pf.grid} ${pf.g4}`}>
           <Stat label="Acteurs du réseau" value={eco.actors} detail={`${eco.byRole.length} métiers`} />
           <Stat tone="blue" label="Relais et postes de quai" value={eco.relays} detail="Font remonter l'information du quai" />

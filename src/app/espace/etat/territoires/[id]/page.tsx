@@ -113,7 +113,7 @@ export default async function TerritoirePage({ params }: { params: Promise<{ id:
                         <span className={pf.itemMeta}>{r.category}</span>
                       </div>
                       <Pill tone={r.coordination?.status === "terminee" || r.coordination?.status === "connectee" ? "stable" : r.coordination?.status === "echouee" ? "critique" : "neutral"}>
-                        {r.coordination ? COORD[r.coordination.status] ?? r.coordination.status : r.status === "rejete" ? "Écartée" : "À traiter par le Hub"}
+                        {r.coordination ? COORD[r.coordination.status] ?? r.coordination.status : r.status === "rejete" ? "Écartée" : "À traiter par la Coordination"}
                       </Pill>
                     </div>
                   ))}

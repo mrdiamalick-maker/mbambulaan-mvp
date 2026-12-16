@@ -100,7 +100,7 @@ const TERRITORY_THEMES: Record<string, string[]> = {
 
 const CHANNEL_PREFIX: Record<string, string> = {
   whatsapp_structure: "Message WhatsApp",
-  telephone: "Appel reçu au Hub",
+  telephone: "Appel reçu à la Coordination",
   terrain: "Rapporté par le relais terrain",
   poste_quai: "Déclaré au poste de quai"
 };
@@ -215,7 +215,7 @@ export function applyDemoHistory(state: ProductState, now = Date.now()): Product
       messageIndex += 1;
       const plan = event.theme.situation;
       // Tous les canaux du terrain : le message n'en est qu'un. Les appels,
-      // les relais et les postes de quai sont saisis par le Hub comme
+      // les relais et les postes de quai sont saisis par la Coordination comme
       // signaux, avec la parole de l'acteur en description.
       const draw = rand();
       const channel: Signal["channel"] = draw < 0.42 ? "whatsapp_structure" : draw < 0.68 ? "telephone" : draw < 0.86 ? "terrain" : "poste_quai";
@@ -268,7 +268,7 @@ export function applyDemoHistory(state: ProductState, now = Date.now()): Product
         if (stages >= 1 && !step(0.3, { type: "qualify", situationId: id, actorId: COORDINATOR })) continue;
         if (stages >= 2 && !step(0.8, { type: "prioritize", situationId: id, actorId: COORDINATOR })) continue;
         // La commande « prioritize » du domaine porte toujours la situation en
-        // critique ; ici, le Hub garde l'urgence fixée à l'ouverture.
+        // critique ; ici, la Coordination garde l'urgence fixée à l'ouverture.
         if (stages >= 2) next = { ...next, situations: next.situations.map((x) => (x.id === id ? { ...x, priority: plan.priority } : x)) };
         if (stages >= 2) step(1, { type: "create_decision", situationId: id, actorId: COORDINATOR, decisionType: plan.decision, rationale: "Décision prise après recoupement avec le relais du quai." });
         if (stages >= 4 && !step(1.2, { type: "coordinate", situationId: id, actorId: COORDINATOR })) continue;
@@ -280,7 +280,7 @@ export function applyDemoHistory(state: ProductState, now = Date.now()): Product
       }
     }
 
-    // 3. Mises en relation : le Hub cherche des correspondances au fil de
+    // 3. Mises en relation : la Coordination cherche des correspondances au fil de
     // l'eau, et la plupart des échanges anciens ont abouti.
     const needs = [...next.terrainNeeds].filter((n) => next.conversations.some((c) => c.actorId === n.actorId && c.channelAddress.startsWith("2217751")));
     for (const need of needs.sort((a, b) => a.createdAt.localeCompare(b.createdAt))) {
@@ -291,7 +291,7 @@ export function applyDemoHistory(state: ProductState, now = Date.now()): Product
       const match = next.terrainMatches.find((m) => m.needId === need.id && m.status === "propose");
       if (!match) continue;
       const age = (now - createdAt) / DAY;
-      if (age < 4 && rand() < 0.6) continue; // reste à traiter par le Hub
+      if (age < 4 && rand() < 0.6) continue; // reste à traiter par la Coordination
       const territoryName = next.territories.find((t) => t.id === need.territoryId)?.name ?? need.territoryId;
       const subject = need.subject ?? terrainMatchCategoryLabels[need.category];
       try {

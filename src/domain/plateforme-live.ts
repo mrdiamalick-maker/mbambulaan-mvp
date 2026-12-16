@@ -1,4 +1,4 @@
-// Données « en direct » du Hub : flux entrant, besoins/offres terrain,
+// Données « en direct » de la Coordination : flux entrant, besoins/offres terrain,
 // mises en relation et coordinations. Fonctions pures, sans données
 // inventées : tout vient des messages réellement traités par le pipeline
 // WhatsApp et des signaux enregistrés.
@@ -18,7 +18,7 @@ export interface FeedItem {
   actor: string;
   live: boolean;
   status: string;
-  // Ce que le Hub peut en faire : ouvrir une situation suivie (si ce n'est
+  // Ce que la Coordination peut en faire : ouvrir une situation suivie (si ce n'est
   // pas déjà fait), ou la retrouver.
   openable?: { kind: "signal" | "interaction"; id: string };
   situationId?: string;

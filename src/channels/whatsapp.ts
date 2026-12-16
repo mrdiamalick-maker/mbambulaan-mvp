@@ -11,7 +11,7 @@ export const GRAPH_API_VERSION = "v21.0";
 // verifyWhatsappSignature — mandat §11, "validate webhook authenticity/
 // signature according to provider requirements". Meta signe le corps brut
 // (avant tout parsing JSON) avec HMAC-SHA256 et WHATSAPP_APP_SECRET,
-// transmis dans l'en-tête X-Hub-Signature-256 ("sha256=<hex>").
+// transmis dans l'en-tête X-Coordination-Signature-256 ("sha256=<hex>").
 // timingSafeEqual plutôt que ===, comparaison à longueur constante.
 export function verifyWhatsappSignature(rawBody: string, signatureHeader: string | null): boolean {
   const secret = process.env.WHATSAPP_APP_SECRET;

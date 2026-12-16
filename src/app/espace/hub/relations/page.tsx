@@ -16,7 +16,7 @@ export default async function RelationsPage() {
         <PageHead
           over="Besoins et capacités"
           title="Répondre aux besoins avec les capacités du réseau"
-          lead="Glace, transport, acheteurs : chaque besoin reçu est comparé aux offres actives sur le même territoire. Le coordinateur valide, Mbàmbulaan prévient les deux acteurs par leur canal habituel, et chacun répond oui ou non. C'est un des moyens d'action du Hub, à côté des situations suivies et des alertes aux services compétents."
+          lead="Glace, transport, acheteurs : chaque besoin reçu est comparé aux offres actives sur le même territoire. Le coordinateur valide, Mbàmbulaan prévient les deux acteurs par leur canal habituel, et chacun répond oui ou non. C'est un des moyens d'action de la Coordination, à côté des situations suivies et des alertes aux services compétents."
           aside={<span className={pf.demoTag}>Envoi WhatsApp simulé</span>}
         />
         <HubCounters initial={live} />

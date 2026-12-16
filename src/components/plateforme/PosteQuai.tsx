@@ -71,7 +71,7 @@ export function PosteQuai({ territories, beta = false }: { territories: Array<{ 
         });
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error ?? "Envoi impossible.");
-        setSent({ id: "beta", rawContent: text, intent: meta.open ? "signal" : "observation", summary: meta.open ? "Situation ouverte et suivie par le Hub." : "Signal enregistré." });
+        setSent({ id: "beta", rawContent: text, intent: meta.open ? "signal" : "observation", summary: meta.open ? "Situation ouverte et suivie par la Coordination." : "Signal enregistré." });
         setObject("");
         setDetail("");
         return;
@@ -134,7 +134,7 @@ export function PosteQuai({ territories, beta = false }: { territories: Array<{ 
             <textarea id="poste-detail" className={t.textarea} value={detail} onChange={(e) => setDetail(e.target.value)} placeholder="Depuis quand, combien, qui est concerné…" maxLength={400} />
           </div>
           <button type="submit" className={t.bigBtn} disabled={busy || !object.trim()}>
-            {busy ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />} Transmettre au Hub
+            {busy ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />} Transmettre à la Coordination
           </button>
           {error && <p className={s.note} style={{ color: "#C0362C" }}>{error}</p>}
         </form>
@@ -155,12 +155,12 @@ export function PosteQuai({ territories, beta = false }: { territories: Array<{ 
               <span className={`${s.pill} ${s.pNeutral}`}>{INTENT[sent.intent] ?? sent.intent}</span>
               {sent.summary && <span className={`${s.itemMeta} ${s.itemMetaDark}`}>{sent.summary}</span>}
             </div>
-            <p className={`${s.cardSub} ${s.cardSubDark}`}>Elle apparaît déjà dans le flux entrant du Hub, et compte dans les indicateurs de l&apos;État.</p>
+            <p className={`${s.cardSub} ${s.cardSubDark}`}>Elle apparaît déjà dans le flux entrant de la Coordination, et compte dans les indicateurs de l&apos;État.</p>
           </>
         ) : (
           <p className={`${s.cardSub} ${s.cardSubDark}`}>
             {beta
-              ? `La déclaration est enregistrée pour le quai de ${terr?.name ?? ""} et transmise au Hub. Une panne ou une pirogue en retard ouvre directement une situation suivie.`
+              ? `La déclaration est enregistrée pour le quai de ${terr?.name ?? ""} et transmise à la Coordination. Une panne ou une pirogue en retard ouvre directement une situation suivie.`
               : `La déclaration part du numéro du poste de quai (${terr?.name ?? ""}) et passe par le même moteur que WhatsApp. Au premier envoi, le poste est inscrit automatiquement.`}
           </p>
         )}

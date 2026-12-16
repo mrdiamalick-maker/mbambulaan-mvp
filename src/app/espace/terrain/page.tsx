@@ -32,7 +32,7 @@ export default async function TerrainPage() {
         <PageHead
           over="Mbàmbulaan Terrain · Canal message"
           title="Le quai parle, Mbàmbulaan comprend"
-          lead="Le message n'est qu'un des canaux du terrain, avec l'appel, le relais et le poste de quai : tous arrivent au même Hub. Ici, choisissez un téléphone et jouez le parcours d'un acteur qui écrit, de l'inscription à la prise en charge de son besoin."
+          lead="Le message n'est qu'un des canaux du terrain, avec l'appel, le relais et le poste de quai : tous arrivent à la même Coordination. Ici, choisissez un téléphone et jouez le parcours d'un acteur qui écrit, de l'inscription à la prise en charge de son besoin."
           aside={<span className={pf.demoTag}>Ligne WhatsApp simulée</span>}
         />
         <PhotoBand src="/images/photos/terrain-signal.jpg" alt="Une transformatrice signale un problème par téléphone" title="Un appel, un relais, un message vocal : le terrain signale ce qu'il vit, dans sa langue." text="Pas d'application à installer. Ce qui compte, c'est le signal, quel que soit le canal." />

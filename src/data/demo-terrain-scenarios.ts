@@ -172,7 +172,7 @@ const ACTORS: ScenarioActor[] = [
 
 // Issue des mises en relation trouvées, par territoire du besoin : pour
 // montrer chaque étape du cycle de vie (abouti, connecté, refusé, proposé,
-// ou encore à traiter par le Hub).
+// ou encore à traiter par la Coordination).
 const OUTCOMES: Record<string, "terminee" | "connectee" | "refusee" | "proposee"> = {
   kayar: "terminee",
   soumbedioune: "terminee",

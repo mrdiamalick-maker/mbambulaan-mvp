@@ -167,11 +167,11 @@ export function TerrainPhone() {
           <h2 className={s.cardTitle}>Et ensuite ?</h2>
           <div className={s.list}>
             <Step done={Boolean(snapshot?.needs.length || snapshot?.capacities.length)} text={`Besoin ou offre enregistré${snapshot && snapshot.needs.length + snapshot.capacities.length > 0 ? ` (${snapshot.needs.length + snapshot.capacities.length})` : ""}`} />
-            <Step done={Boolean(snapshot?.matches.length)} text="Correspondance trouvée par le Hub" />
+            <Step done={Boolean(snapshot?.matches.length)} text="Correspondance trouvée par la Coordination" />
             <Step done={Boolean(snapshot?.coordinations.length)} text="Capacité du réseau proposée" />
             <Step done={Boolean(snapshot?.coordinations.some((c) => c.status === "connectee"))} text="Les deux acteurs ont dit oui : contacts échangés" />
           </div>
-          <p className={`${s.cardSub} ${s.cardSubDark}`}>Le parcours complet : un besoin ici (Awa), une offre (Modou), puis « Chercher des correspondances » et « Mettre en relation » dans le Hub. Chacun répond « Oui » sur son téléphone.</p>
+          <p className={`${s.cardSub} ${s.cardSubDark}`}>Le parcours complet : un besoin ici (Awa), une offre (Modou), puis « Chercher des correspondances » et « Mettre en relation » dans la Coordination. Chacun répond « Oui » sur son téléphone.</p>
         </section>
       </div>
     </div>

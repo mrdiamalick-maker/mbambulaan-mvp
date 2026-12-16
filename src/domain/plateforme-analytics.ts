@@ -61,7 +61,7 @@ export function voices(state: ProductState): Voice[] {
 }
 
 export const CHANNELS: Array<{ key: string; label: string }> = [
-  { key: "telephone", label: "Appel au Hub" },
+  { key: "telephone", label: "Appel à la Coordination" },
   { key: "terrain", label: "Relais terrain" },
   { key: "poste_quai", label: "Poste de quai" },
   { key: "whatsapp", label: "Message (WhatsApp)" },
@@ -444,12 +444,12 @@ export function impactViews(state: ProductState, now = Date.now()): ImpactView[]
     {
       key: "emploi",
       title: "Emploi des jeunes du littoral",
-      why: "Le programme crée des métiers sur place : un relais de confiance par quai, des opérateurs formés au Hub. Une perspective locale pour les jeunes des zones de départ.",
+      why: "Le programme crée des métiers sur place : un relais de confiance par quai, des opérateurs formés à la Coordination. Une perspective locale pour les jeunes des zones de départ.",
       source: "Modèle du pilote Mbàmbulaan",
       indicators: [
         { label: "Quais couverts", value: n(covered) },
         { label: "Postes de relais terrain (un par quai)", value: n(covered) },
-        { label: "Remontées traitées par le Hub", value: n(all.length) }
+        { label: "Remontées traitées par la Coordination", value: n(all.length) }
       ],
       levers: "Emploi des jeunes et formation (UE, GIZ, OIT, AFD)"
     },

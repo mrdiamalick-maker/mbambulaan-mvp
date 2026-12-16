@@ -133,7 +133,7 @@ export default async function NotePage() {
           </div>
 
           <footer className={n.foot}>
-            Source : plateforme Mbàmbulaan — signaux reçus par appel, relais terrain, poste de quai et message, vérifiés par le Hub. Chaque chiffre est calculé à partir de signaux datés et traçables.
+            Source : plateforme Mbàmbulaan — signaux reçus par appel, relais terrain, poste de quai et message, vérifiés par la Coordination. Chaque chiffre est calculé à partir de signaux datés et traçables.
           </footer>
         </article>
       </div>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, PlayCircle } from "lucide-react";
 import s from "./launch.module.css";
 import { PhotoTabs } from "./PhotoTabs";
-import { IMPACTS, PILLARS, SPACES } from "./home-content";
+import { IMPACTS, PEOPLE, PILLARS, SPACES, TEMOIGNAGES } from "./home-content";
 import h from "./home.module.css";
 import { inter, poppins } from "./fonts";
 
@@ -65,11 +65,52 @@ export function LaunchPage() {
           <div className={s.wrap}>
             <div className={h.head}>
               <span className={s.over}>Comment ça marche</span>
-              <h2 className={h.h2}>Trois espaces, un seul fil : du quai à la décision.</h2>
+              <h2 className={h.h2}>Un signal, quatre temps : du quai à la décision, et retour au quai.</h2>
             </div>
             <PhotoTabs items={SPACES} />
           </div>
         </section>
+
+        <section className={h.section} style={{ paddingTop: 0 }}>
+          <div className={s.wrap}>
+            <div className={h.head}>
+              <span className={s.over}>Le dispositif humain</span>
+              <h2 className={h.h2}>Des femmes et des hommes sur chaque quai.</h2>
+              <p className={h.p}>Mbàmbulaan n&apos;est pas qu&apos;un site ou une application. C&apos;est un dispositif humain, outillé par le numérique, qui crée des emplois et redonne confiance.</p>
+            </div>
+            <div className={h.peopleCards}>
+              {PEOPLE.map((item) => (
+                <div key={item.title} className={h.personCard}>
+                  <Image src={item.photo} alt={item.alt} fill sizes="(min-width: 960px) 25vw, (min-width: 640px) 50vw, 100vw" className={h.photoCardImg} />
+                  <span className={h.photoCardShade} aria-hidden="true" />
+                  <span className={h.photoCardBody} style={{ paddingRight: 26 }}>
+                    <span className={h.photoCardTitle}>{item.title}</span>
+                    <span className={h.photoCardText}>{item.text}</span>
+                  </span>
+                </div>
+              ))}
+            </div>
+            <p className={h.peopleNote}>Le numérique est l&apos;outil. Le programme, ce sont eux.</p>
+          </div>
+        </section>
+
+        {TEMOIGNAGES.length > 0 && (
+          <section className={`${h.section} ${h.alt}`}>
+            <div className={s.wrap}>
+              <div className={h.head}>
+                <span className={s.over}>Paroles du terrain</span>
+              </div>
+              <div className={h.quotes}>
+                {TEMOIGNAGES.map((q) => (
+                  <figure key={q.quote} className={h.quote}>
+                    <blockquote>« {q.quote} »</blockquote>
+                    <figcaption>{q.who} · {q.place}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         <section className={`${h.section} ${h.alt}`}>
           <div className={s.wrap}>
@@ -110,7 +151,8 @@ export function LaunchPage() {
             <div className={h.final}>
               <div className={h.finalText}>
                 <h2 className={h.h2}>Voyez par vous-même.</h2>
-                <p className={h.p}>Ce que voit l&apos;État, ce que fait le Hub, ce que vit le terrain : la visite guidée montre tout en cinq minutes.</p>
+                <p className={h.p}>Ce que vit le terrain, ce que fait la Coordination, ce que voit l&apos;État : la visite guidée montre tout en cinq minutes.</p>
+                <p className={h.publicNote}>Un programme d&apos;intérêt public, co-construit avec l&apos;État et la filière, initié et opéré par Epic Conseil, entreprise sénégalaise.</p>
               </div>
               <div className={h.finalActions}>
                 <a href="/visite" className={`${h.pillCta} ${h.pillBlue}`}>Découvrir la plateforme<span className={h.pillIcon}><ArrowRight size={18} /></span></a>

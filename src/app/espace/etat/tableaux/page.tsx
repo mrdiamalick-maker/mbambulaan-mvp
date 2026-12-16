@@ -85,12 +85,12 @@ export default async function TableauxPage() {
 
         {empty ? (
           <Card title="Les courbes apparaîtront avec les premières remontées">
-            <p className={pf.small} style={{ margin: 0 }}>Dès que des messages WhatsApp, des signalements du Hub ou des postes de quai sont enregistrés, ces tableaux se remplissent automatiquement.</p>
+            <p className={pf.small} style={{ margin: 0 }}>Dès que des messages WhatsApp, des signalements de la Coordination ou des postes de quai sont enregistrés, ces tableaux se remplissent automatiquement.</p>
           </Card>
         ) : (
           <>
             <div className={pf.split}>
-              <Card title="Remontées du terrain par semaine" sub="Appels, relais, postes de quai et messages, après vérification par le Hub.">
+              <Card title="Remontées du terrain par semaine" sub="Appels, relais, postes de quai et messages, après vérification par la Coordination.">
                 <WeeklyBars data={rows} dataKey="remontees" name="Remontées" height={260} />
               </Card>
               <Card title="Acteurs identifiés" sub="Personnes distinctes à l'origine d'une remontée dans la semaine : l'adoption.">
@@ -116,7 +116,7 @@ export default async function TableauxPage() {
           <Card title="Où en sont les situations" sub={`${state.situations.length} situations suivies`}>
             <HBars rows={funnel} />
           </Card>
-          <Card title="Urgence des situations ouvertes" sub="Priorité fixée par le Hub.">
+          <Card title="Urgence des situations ouvertes" sub="Priorité fixée par la Coordination.">
             <HBars rows={priorities} tone="#009BD1" />
           </Card>
           <Card title="Besoins exprimés" sub="Par type, dont ceux encore en attente.">

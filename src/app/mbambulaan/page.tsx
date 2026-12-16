@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, ArrowUpRight, Boxes, Cpu, Database, Landmark, Network, Recycle, Ship, Warehouse } from "lucide-react";
 import { PhotoTabs } from "@/components/launch/PhotoTabs";
-import { PILLARS, SPACES } from "@/components/launch/home-content";
+import { PEOPLE, PILLARS, SPACES } from "@/components/launch/home-content";
 import h from "@/components/launch/home.module.css";
 import { SitePage, SiteHero, site as s } from "@/components/site/SitePage";
 
@@ -77,9 +77,31 @@ export default function MbambulaanPage() {
         <div className={s.wrap}>
           <div className={s.sectionHead}>
             <span className={s.over}>Comment ça marche</span>
-            <h2 className={s.h2}>Trois espaces, un seul fil</h2>
+            <h2 className={s.h2}>Un signal, quatre temps</h2>
           </div>
           <PhotoTabs items={SPACES} />
+        </div>
+      </section>
+
+      <section className={s.section}>
+        <div className={s.wrap}>
+          <div className={s.sectionHead}>
+            <span className={s.over}>Le dispositif humain</span>
+            <h2 className={s.h2}>Des femmes et des hommes sur chaque quai</h2>
+            <p className={s.text}>Le numérique est l’outil. Le programme, ce sont eux : il crée des emplois sur place, s’appuie sur les organisations de la filière et redonne confiance à ceux qui signalent.</p>
+          </div>
+          <div className={h.peopleCards}>
+            {PEOPLE.map((item) => (
+              <div key={item.title} className={h.personCard}>
+                <Image src={item.photo} alt={item.alt} fill sizes="(min-width: 960px) 25vw, (min-width: 640px) 50vw, 100vw" className={h.photoCardImg} />
+                <span className={h.photoCardShade} aria-hidden="true" />
+                <span className={h.photoCardBody} style={{ paddingRight: 26 }}>
+                  <span className={h.photoCardTitle}>{item.title}</span>
+                  <span className={h.photoCardText}>{item.text}</span>
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -135,7 +157,7 @@ export default function MbambulaanPage() {
             <div className={s.card}>
               <span className={s.icon}><Landmark size={22} /></span>
               <h3 className={s.h3}>Avec l’État et les partenaires</h3>
-              <p className={s.text}>Un pilote sur les quais prioritaires, puis un déploiement national : relais formés, Hub opérationnel, tableaux de bord pour les services de l’État et les partenaires.</p>
+              <p className={s.text}>Un pilote sur les quais prioritaires, puis un déploiement national : relais formés, Coordination opérationnelle, tableaux de bord pour les services de l’État et les partenaires.</p>
             </div>
             <div className={s.card}>
               <span className={s.icon}><Cpu size={22} /></span>
@@ -147,15 +169,27 @@ export default function MbambulaanPage() {
       </section>
 
       <section className={s.section}>
-        <div className={`${s.wrap} ${s.grid2}`} style={{ alignItems: "center", gap: "clamp(28px, 5vw, 72px)" }}>
-          <div className={s.sectionHead} style={{ marginBottom: 0 }}>
-            <span className={s.over}>Qui porte Mbàmbulaan</span>
-            <h2 className={s.h2}>Une initiative sénégalaise</h2>
-            <p className={s.text}>Mbàmbulaan est conçu et développé par Epic Conseil, société sénégalaise, en dialogue avec les professionnels, les organisations de la filière et les institutions.</p>
+        <div className={s.wrap}>
+          <div className={s.sectionHead}>
+            <span className={s.over}>Un programme d’intérêt public</span>
+            <h2 className={s.h2}>Le programme appartient au pays</h2>
+            <p className={s.text}>Mbàmbulaan a été conçu par Epic Conseil, entreprise sénégalaise, qui l’initie et l’opère. Le programme, lui, se construit et se pilote avec l’État et la filière.</p>
           </div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+          <div className={s.grid3}>
+            {[
+              { title: "Co-construit", text: "Avec le ministère, les CLPA, les organisations professionnelles et les collectivités du littoral." },
+              { title: "Copiloté", text: "Un comité de pilotage proposé avec l’État, la filière et les partenaires fixe les priorités et suit les résultats." },
+              { title: "Au service du Sénégal", text: "Les données servent les décideurs et les communautés, dans un cadre de protection défini avec la Commission des données personnelles." }
+            ].map((item) => (
+              <div key={item.title} className={`${s.card} ${s.cardFlat}`}>
+                <h3 className={s.h3}>{item.title}</h3>
+                <p className={s.text}>{item.text}</p>
+              </div>
+            ))}
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 28 }}>
             <a href="/visite" className={`${s.btn} ${s.btnBlue}`}>Découvrir la plateforme</a>
-            <Link href="/contact?profil=collaboration" className={`${s.btn} ${s.btnGhost}`}>Proposer une collaboration <ArrowRight size={18} /></Link>
+            <Link href="/contact?profil=organisation" className={`${s.btn} ${s.btnGhost}`}>Parler du programme <ArrowRight size={18} /></Link>
           </div>
         </div>
       </section>

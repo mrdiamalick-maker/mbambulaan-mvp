@@ -2,7 +2,7 @@
 
 // Visite guidée : une histoire en quatre actes, dans l'ordre du réel.
 // Fil rouge : une machine à glace en panne au quai de Joal-Fadiouth.
-// 1. Le terrain signale · 2. Le Hub vérifie et suit · 3. L'État voit et
+// 1. Le terrain signale · 2. La Coordination vérifie et suit · 3. L'État voit et
 // décide · 4. Ce que ça rapporte. Chaque étape annonce la suivante.
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -10,7 +10,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Compass, ListOrdered, X } from "lucide-react";
 import v from "./visite.module.css";
 
-const ACTS = ["Le terrain signale", "Le Hub vérifie et suit", "L'État voit et décide", "Ce que ça rapporte"];
+const ACTS = ["Le terrain signale", "La Coordination vérifie et suit", "L'État voit et décide", "Ce que ça rapporte"];
 
 type Step = { act: number; href: string; match?: string; title: string; text: string; next?: string };
 
@@ -18,31 +18,31 @@ const STEPS: Step[] = [
   {
     act: 0, href: "/espace/terrain", title: "Un mareyeur signale une panne",
     text: "6 h 12, quai de Joal-Fadiouth : la machine à glace est à l'arrêt et le poisson du jour risque d'être perdu. Le mareyeur appelle, passe par le relais du quai ou laisse un message vocal, dans sa langue. Aucune application à installer.",
-    next: "Ce signal part au Hub. Voyons ce qu'il en fait."
+    next: "Ce signal part à la Coordination. Voyons ce qu'il en fait."
   },
   {
-    act: 1, href: "/espace/hub", title: "Le Hub reçoit et vérifie",
+    act: 1, href: "/espace/hub", title: "La Coordination reçoit et vérifie",
     text: "Tout ce qui arrive du terrain arrive ici. Un opérateur vérifie le signal, le rattache au quai, lui donne un thème et une urgence, puis ouvre une situation à suivre.",
     next: "Qui fait ce travail ? Une équipe recrutée sur place."
   },
   {
     act: 1, href: "/espace/hub/reseau", title: "Une équipe sur chaque quai",
-    text: "Un relais de confiance par quai, des opérateurs formés au Hub : ce sont les emplois que le programme crée pour les jeunes du littoral.",
+    text: "Un relais de confiance par quai, recruté dans la communauté, des opérateurs formés à la Coordination, des comités de quai avec les CLPA : ce sont les emplois que le programme crée pour les jeunes du littoral.",
     next: "Une fois vérifié, le signal remonte à l'État."
   },
   {
     act: 2, href: "/espace/etat", title: "L'État voit l'essentiel",
-    text: "La vue nationale montre en direct ce qui arrive du terrain, ce que le Hub traite et ce qui attend une décision. Le signal de Joal-Fadiouth y figure avec les autres.",
+    text: "La vue nationale montre en direct ce qui arrive du terrain, ce que la Coordination traite et ce qui attend une décision. Le signal de Joal-Fadiouth y figure avec les autres.",
     next: "Où se trouvent les problèmes ? Sur la carte."
   },
   {
     act: 2, href: "/espace/etat/atlas", title: "L'Atlas situe chaque quai",
     text: "Chaque quai du littoral, ce qui en remonte et l'état de ses équipements. Touchez Joal-Fadiouth pour ouvrir sa fiche.",
-    next: "L'État décide, et le Hub suit jusqu'au résultat."
+    next: "L'État décide, et la Coordination suit jusqu'au résultat."
   },
   {
-    act: 2, href: "/espace/etat/exemple", match: "/espace/etat/chaine/", title: "Du signal au résultat",
-    text: "L'histoire complète d'une panne de glace à Joal-Fadiouth : signal, vérification, décision, intervention, résultat. Et celui qui a donné l'alerte est prévenu.",
+    act: 2, href: "/espace/etat/exemple", match: "/espace/etat/chaine/", title: "Du signal au résultat, et retour au quai",
+    text: "L'histoire complète d'une panne de glace à Joal-Fadiouth : signal, vérification, décision, intervention, résultat. Puis le relais revient vers le mareyeur qui a donné l'alerte : la boucle se referme, la confiance se crée.",
     next: "Additionnés, tous les signaux disent quelque chose de plus grand."
   },
   {

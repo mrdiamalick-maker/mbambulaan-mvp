@@ -6,7 +6,7 @@ import { processInboundWhatsappMessage } from "@/server/whatsapp-inbound";
 import type { Session } from "@/server/session";
 import type { Infrastructure, Command, DecisionType, Priority, Signal } from "@/domain/types";
 
-// Actions du Hub, opéré par l'équipe Mbàmbulaan. Chaque action passe par
+// Actions de la Coordination, opéré par l'équipe Mbàmbulaan. Chaque action passe par
 // une commande du domaine (dispatch) et par le même contrôle de rôle que le
 // reste du produit (canRole) : aucune écriture directe dans l'état.
 
@@ -155,7 +155,7 @@ export async function situationResult(session: Session, situationId: string, res
 
 // La boucle est fermée : quand le signal est venu d'un message, l'acteur
 // reçoit l'issue sur le même canal. Les autres canaux (appel, relais, poste
-// de quai, site) apparaissent dans le Hub, à prévenir par l'équipe.
+// de quai, site) apparaissent dans la Coordination, à prévenir par l'équipe.
 async function informMessageAuthors(session: Session, situationId: string, result: string) {
   const state = await getState();
   const situation = state.situations.find((x) => x.id === situationId);

@@ -17,7 +17,7 @@ export default async function PosteQuaiPage() {
         <PageHead
           over="Mbàmbulaan Terrain · Poste de quai"
           title="Ce que le relais voit sur le quai, transmis en un geste"
-          lead="Une panne, un besoin, une offre, un débarquement, une pirogue en retard : le relais déclare, le Hub reçoit, l'État voit."
+          lead="Une panne, un besoin, une offre, un débarquement, une pirogue en retard : le relais déclare, la Coordination reçoit, l'État voit."
         />
         <PosteQuai territories={territories} beta={isBeta()} />
       </div>

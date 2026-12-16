@@ -15,7 +15,7 @@ interface Account {
 }
 
 const ROLES = [
-  ["coordinateur", "Coordination (Hub)"],
+  ["coordinateur", "Coordination"],
   ["operateur", "Relais terrain, poste de quai"],
   ["institution", "Institution (Mbàmbulaan État)"],
   ["partenaire", "Partenaire (Mbàmbulaan État)"],

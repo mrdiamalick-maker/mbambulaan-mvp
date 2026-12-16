@@ -61,7 +61,7 @@ export function HeroChat() {
               </div>
             </div>
           )}
-          {step >= 4 && <div className={s.bubbleIn}>Merci. Le Hub ouvre une situation et prévient le service concerné. Un frigoriste du réseau peut passer demain, d’accord ?</div>}
+          {step >= 4 && <div className={s.bubbleIn}>Merci. La Coordination ouvre une situation et prévient le service concerné. Un frigoriste du réseau peut passer demain, d’accord ?</div>}
           {step >= 5 && <div className={s.bubbleOut}>Oui</div>}
           {step >= 6 && (
             <div className={s.matched}>

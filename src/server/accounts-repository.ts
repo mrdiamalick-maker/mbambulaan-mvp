@@ -185,7 +185,7 @@ async function ensureDemoAccount() {
 // passe sont posés dans les variables d'environnement Vercel
 // (MBAMBULAAN_ADMIN_EMAIL, MBAMBULAAN_ADMIN_PASSWORD). Créé une seule fois,
 // à sa première connexion ; il crée ensuite les comptes de l'équipe depuis
-// le Hub. N'existe pas en mode démonstration.
+// la Coordination. N'existe pas en mode démonstration.
 async function ensureBootstrapAdmin(normalizedEmail: string) {
   const email = process.env.MBAMBULAAN_ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.MBAMBULAAN_ADMIN_PASSWORD;

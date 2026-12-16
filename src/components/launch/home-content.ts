@@ -10,23 +10,29 @@ export const SPACES: PhotoTab[] = [
     photo: "/images/photos/terrain-signal.jpg", alt: "Une transformatrice signale un problème par téléphone depuis son site de fumage"
   },
   {
-    key: "hub", label: "Hub", over: "Espace Hub · le Hub vérifie et suit",
+    key: "hub", label: "Coordination", over: "Espace Coordination · la Coordination vérifie et suit",
     title: "Chaque signal vérifié, suivi jusqu'au résultat",
     text: "Des relais sur chaque quai et des opérateurs formés vérifient, qualifient et suivent chaque signal, puis préviennent celui qui l'a donné.",
     tag: "Des emplois pour les jeunes du littoral",
-    photo: "/images/photos/hub-relais.jpg", alt: "Une relais terrain échange avec deux pêcheurs, tablette en main"
+    photo: "/images/photos/hub-coordination.jpg", alt: "Une cellule de coordination suit les signaux sur une carte du littoral"
   },
   {
     key: "etat", label: "État", over: "Espace État · l'État décide",
     title: "Une vue nationale, quai par quai",
     text: "Ce qui remonte, ce qui est urgent, ce qui est réglé : l'État voit l'essentiel, décide, et dispose de projets étayés pour ses partenaires.",
-    photo: "/images/photos/etat-decision.jpg", alt: "Des responsables étudient une carte du littoral en réunion",
+    photo: "/images/photos/etat-decision.jpg", alt: "Des responsables étudient une carte du littoral en réunion"
+  },
+  {
+    key: "retour", label: "Retour au quai", over: "Retour au terrain · la boucle se referme",
+    title: "Celui qui a signalé est prévenu",
+    text: "La machine est réparée, la pirogue est rentrée : le relais revient vers celui qui a donné l'alerte. C'est ce qui crée la confiance, et l'envie de signaler à nouveau.",
+    photo: "/images/photos/hub-relais.jpg", alt: "Une relais terrain revient vers deux pêcheurs sur la plage",
     href: "/visite", cta: "Voir le parcours complet"
   }
 ];
 
 export const IMPACTS: PhotoTab[] = [
-  { key: "emploi", label: "Emploi des jeunes", title: "Des métiers sur place", text: "Un relais de confiance par quai, des opérateurs formés au Hub : une perspective locale pour les jeunes du littoral.", photo: "/images/photos/jeunes-formation.jpg", alt: "Une formation de jeunes du littoral sur la plage" },
+  { key: "emploi", label: "Emploi des jeunes", title: "Des métiers sur place", text: "Un relais de confiance par quai, des opérateurs formés à la Coordination : une perspective locale pour les jeunes du littoral.", photo: "/images/photos/jeunes-formation.jpg", alt: "Une formation de jeunes du littoral sur la plage" },
   { key: "securite", label: "Sécurité en mer", title: "Une alerte donnée tôt, suivie jusqu'au retour", text: "Une pirogue sans nouvelles, un équipement de sécurité manquant : l'alerte part du quai et ne se perd plus.", photo: "/images/photos/accueil-littoral.jpg", alt: "Débarquement du poisson à l'aube sur une plage du littoral" },
   { key: "climat", label: "Climat et littoral", title: "Là où frappe le climat, daté et localisé", text: "Érosion, houle, pollution : chaque quai exposé est connu, pour orienter les investissements d'adaptation.", photo: "/images/photos/littoral-climat.jpg", alt: "Un village de pêcheurs protège son quai de l'érosion" },
   { key: "eco", label: "Économie bleue", title: "Moins de poisson perdu, plus de valeur", text: "Une chaîne du froid qui tient, des débouchés vers les marchés et les ports : des revenus préservés.", photo: "/images/photos/quai-froid.jpg", alt: "De la glace versée sur le poisson frais au quai" },
@@ -39,3 +45,15 @@ export const PILLARS: Array<{ title: string; text: string; photo: string; alt: s
   { title: "Un accélérateur d'opportunités", text: "Repérer dans le terrain les opportunités économiques, en faire des projets et accompagner ceux qui les portent.", photo: "/images/photos/port-connexion.jpg", alt: "Des pirogues au premier plan, un grand port de commerce au loin", href: "/mbambulaan" },
   { title: "Un partenaire conseil de l'État", text: "Pilotage de programmes, montage de projets finançables, études, formation, concertation nationale.", photo: "/images/photos/jeunes-formation.jpg", alt: "Une formation de jeunes du littoral sur la plage", href: "/contact?profil=organisation" }
 ];
+
+// Le dispositif humain : le programme, ce sont d'abord des personnes.
+export const PEOPLE: Array<{ title: string; text: string; photo: string; alt: string }> = [
+  { title: "Les relais de quai", text: "Recrutés dans la communauté et formés, ils recueillent les signaux, vérifient sur place et reviennent vers chacun.", photo: "/images/photos/hub-relais.jpg", alt: "Une relais de quai échange avec des pêcheurs" },
+  { title: "La cellule de coordination", text: "De jeunes opérateurs qui qualifient chaque signal et suivent chaque situation avec les services concernés.", photo: "/images/photos/hub-coordination.jpg", alt: "De jeunes opérateurs suivent les signaux sur une carte du littoral" },
+  { title: "Les comités de quai", text: "Avec les CLPA, les organisations professionnelles et les collectivités : le programme se construit avec ceux qui vivent le quai.", photo: "/images/photos/femmes-transformation.jpg", alt: "Des femmes transformatrices au travail dans une aire aménagée" },
+  { title: "La formation", text: "Relais, agents et organisations de la filière formés aux méthodes et aux outils du programme.", photo: "/images/photos/jeunes-formation.jpg", alt: "Une formation de jeunes du littoral sur la plage" }
+];
+
+// Paroles du terrain : uniquement des citations réelles, recueillies avec
+// l'accord des personnes. La section reste masquée tant que la liste est vide.
+export const TEMOIGNAGES: Array<{ quote: string; who: string; place: string }> = [];

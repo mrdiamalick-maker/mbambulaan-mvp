@@ -34,7 +34,7 @@ test("les impacts couvrent six domaines finançables, chacun avec une source et 
   }
 });
 
-test("chaque accueil d'espace rappelle la frontière Terrain → Hub → État, et le Hub montre les emplois créés", () => {
+test("chaque accueil d'espace rappelle la frontière Terrain → Coordination → État, et la Coordination montre les emplois créés", () => {
   for (const [path, space] of [["../src/app/espace/etat/page.tsx", "etat"], ["../src/app/espace/hub/page.tsx", "hub"], ["../src/app/espace/terrain/page.tsx", "terrain"]]) {
     assert.ok(read(path).includes(`<SpaceChain current="${space}"`), path);
   }
@@ -61,7 +61,7 @@ test("les pages publiques retirées redirigent, et la connexion n'offre que deux
   assert.ok(read("../src/app/contact/page.tsx").includes("SITUATION_KINDS"), "signaler une situation se fait depuis /contact");
 });
 
-test("la visite suit l'ordre du réel : Terrain, puis Hub, puis État, puis ce que ça rapporte", () => {
+test("la visite suit l'ordre du réel : Terrain, puis Coordination, puis État, puis ce que ça rapporte", () => {
   const tour = read("../src/components/plateforme/VisiteGuidee.tsx");
   const pos = (href: string) => tour.indexOf(`href: "${href}"`);
   assert.ok(pos("/espace/terrain") < pos("/espace/hub"));

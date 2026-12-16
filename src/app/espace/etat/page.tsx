@@ -17,7 +17,7 @@ import v from "./vue.module.css";
 export const dynamic = "force-dynamic";
 
 // Vue nationale : un briefing, pas un tableau de bord. En haut, l'essentiel
-// en une phrase et quatre chiffres ; puis le fil vivant Terrain → Hub →
+// en une phrase et quatre chiffres ; puis le fil vivant Terrain → Coordination →
 // État ; ce qui demande attention ; les priorités ; l'Atlas.
 
 function ago(iso: string | undefined, now: number) {
@@ -101,7 +101,7 @@ export default async function EtatVueNationale() {
             </div>
             <ArrowRight className={v.arrow} size={22} aria-hidden="true" />
             <div className={v.col}>
-              <div className={v.colHead}><span className={v.colIcon}><Radar size={18} /></span><span><b>Hub</b> · ce qui est traité</span></div>
+              <div className={v.colHead}><span className={v.colIcon}><Radar size={18} /></span><span><b>Coordination</b> · ce qui est traité</span></div>
               {inHub.map((sit) => (
                 <Link key={sit.id} href={`/espace/etat/chaine/${sit.id}`} className={v.row}>
                   <span className={v.rowMeta}>{situationStatusLabels[sit.status]} · {territoryName(state, sit.territoryId)}</span>

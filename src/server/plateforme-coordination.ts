@@ -28,7 +28,7 @@ export async function refreshAllMatches(actorId: string) {
 }
 
 export async function rejectMatch(actorId: string, matchId: string) {
-  await dispatch({ type: "reject_terrain_match", actorId, matchId, note: "Écartée depuis le Hub" }, `pf-reject:${matchId}:${crypto.randomUUID()}`);
+  await dispatch({ type: "reject_terrain_match", actorId, matchId, note: "Écartée depuis la Coordination" }, `pf-reject:${matchId}:${crypto.randomUUID()}`);
 }
 
 export async function connectMatch(actorId: string, matchId: string) {

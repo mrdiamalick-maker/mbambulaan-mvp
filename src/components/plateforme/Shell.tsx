@@ -31,7 +31,7 @@ import { roleLabels } from "@/domain/plateforme";
 import type { Space, SpaceContext } from "@/server/plateforme-access";
 import { isBeta } from "@/server/platform-mode";
 
-const SPACE_NAMES: Record<Space, string> = { terrain: "Terrain", hub: "Hub", etat: "État" };
+const SPACE_NAMES: Record<Space, string> = { terrain: "Terrain", hub: "Coordination", etat: "État" };
 
 interface NavItem {
   key: string;

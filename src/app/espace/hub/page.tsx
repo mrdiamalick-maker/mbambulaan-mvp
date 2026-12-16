@@ -53,14 +53,14 @@ export default async function HubPage() {
       <div className={pf.page}>
         <SpaceChain current="hub" spaces={ctx.spaces} />
         <PageHead
-          over="Mbàmbulaan Hub · Tour de contrôle"
+          over="Mbàmbulaan Coordination · Tour de contrôle"
           title="Tout ce qui arrive du terrain, en direct"
-          lead="Le Hub est le cœur du programme : des relais sur chaque quai et des opérateurs formés vérifient chaque signal, ouvrent les situations, mobilisent les bons acteurs et préviennent celui qui a signalé. Ce qui est traité ici remonte à l'État."
+          lead="La Coordination est le cœur du programme : des relais sur chaque quai et des opérateurs formés vérifient chaque signal, ouvrent les situations, mobilisent les bons acteurs et préviennent celui qui a signalé. Ce qui est traité ici remonte à l'État."
         />
         <section className={pf.cardNight} style={{ background: "linear-gradient(100deg, rgba(4,36,66,0.96) 30%, rgba(4,36,66,0.75)), url('/images/photos/jeunes-formation.jpg') center / cover no-repeat", borderRadius: 16, padding: "22px 24px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 18, alignItems: "center" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             <span style={{ font: "600 12px var(--font-ui)", textTransform: "uppercase", color: "#9FD6F2" }}>Des emplois pour les jeunes du littoral</span>
-            <span style={{ font: "600 18px/1.35 var(--font-display, Poppins)" }}>Un relais de confiance par quai, des opérateurs formés au Hub : de nouveaux métiers sur place.</span>
+            <span style={{ font: "600 18px/1.35 var(--font-display, Poppins)" }}>Un relais de confiance par quai, des opérateurs formés à la Coordination : de nouveaux métiers sur place.</span>
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}><b style={{ font: "700 30px/1.1 var(--font-display, Poppins)" }}>{eco.relays}</b><span style={{ fontSize: 13.5, color: "#C8D6E3" }}>relais et opérateurs dans le réseau</span></div>
           <div style={{ display: "flex", flexDirection: "column" }}><b style={{ font: "700 30px/1.1 var(--font-display, Poppins)" }}>{covered}</b><span style={{ fontSize: 13.5, color: "#C8D6E3" }}>quais couverts, un poste de relais chacun</span></div>

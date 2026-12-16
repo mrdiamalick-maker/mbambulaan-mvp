@@ -2659,7 +2659,7 @@ export type Command =
   | { type: "register_actor"; actorId: string; newActorId: string; name: string; role: Role; territoryIds: string[]; phone?: string }
   // register_infrastructure / update_infrastructure_status (plateforme,
   // déc. 2026) — le registre réel des équipements : quai, glace, froid,
-  // fumoir, marché… Saisi par le Hub à partir du terrain, jamais déduit.
+  // fumoir, marché… Saisi par la Coordination à partir du terrain, jamais déduit.
   | {
       type: "register_infrastructure";
       actorId: string;
