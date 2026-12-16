@@ -16,7 +16,7 @@
 
 .videoBox { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; background: #0a2f55; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3); }
-.videoLabel { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #c8d6e3; }
+.videoLabel { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; font-weight: 600; color: #c8d6e3; }
 
 .section { padding: clamp(56px, 8vw, 96px) 0; }
 .dark { background: #042442; color: #ffffff; }
@@ -129,3 +129,6 @@
 .quote figcaption { font-size: 14px; color: #69727d; }
 @media (max-width: 1100px) { .peopleCards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .peopleCards { grid-template-columns: minmax(0, 1fr); } .personCard { min-height: 260px; border-radius: 16px; } }
+
+.videoAlt { margin-left: 10px; display: inline-flex; align-items: center; gap: 4px; color: #ffffff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.videoAlt:hover { color: #009bd1; }

@@ -56,7 +56,10 @@ export function LaunchPage() {
               <video className={h.video} controls preload="none" poster="/video/mbambulaan-presentation.jpg" playsInline>
                 <source src="/video/mbambulaan-presentation.mp4" type="video/mp4" />
               </video>
-              <span className={h.videoLabel}><PlayCircle size={16} /> Comprendre Mbàmbulaan en 3 minutes</span>
+              <span className={h.videoLabel}>
+                <PlayCircle size={16} /> Comprendre Mbàmbulaan en 3 minutes
+                <a href="/video/mbambulaan-presentation-en.mp4" target="_blank" rel="noopener" lang="en" className={h.videoAlt}>Watch in English <ArrowUpRight size={14} /></a>
+              </span>
             </div>
           </div>
         </section>
