@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, FileText, Landmark, Leaf, Map as MapIcon, Radar, Rocket, Smartphone, TriangleAlert } from "lucide-react";
+import { SpaceVideo } from "@/components/launch/VideoCards";
 import { Shell } from "@/components/plateforme/Shell";
 import { PriorityPill, pf } from "@/components/plateforme/ui";
 import { AtlasPro } from "@/components/plateforme/AtlasPro";
@@ -65,6 +66,7 @@ export default async function EtatVueNationale() {
     <Shell space="etat" active="vue" ctx={ctx} counts={{ decisions: queue.length }}>
       <div className={pf.page}>
         <SpaceChain current="etat" spaces={ctx.spaces} />
+        <SpaceVideo src="/video/etat-detail.mp4" poster="/video/etat-detail.jpg" title="Votre espace État en vidéo" text="l'essentiel en une minute" />
 
         <section className={v.hero}>
           <div className={v.heroInner}>

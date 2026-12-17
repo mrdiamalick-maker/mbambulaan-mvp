@@ -1,3 +1,4 @@
+import { SpaceVideo } from "@/components/launch/VideoCards";
 import { Shell } from "@/components/plateforme/Shell";
 import { PageHead, pf, PhotoBand } from "@/components/plateforme/ui";
 import { TerrainPhone } from "@/components/plateforme/TerrainPhone";
@@ -20,6 +21,7 @@ export default async function TerrainPage() {
             title="Ce que Mbàmbulaan apporte aux acteurs du quai"
             lead="Un appel, un mot au relais, une déclaration au poste de quai ou un message : le signal est pris en charge, l'acteur est tenu informé, et la situation est suivie jusqu'au résultat. À montrer aux acteurs sur le quai."
           />
+          <SpaceVideo src="/video/niveau-terrain.mp4" poster="/video/niveau-terrain.jpg" title="L'espace Terrain en vidéo" text="moins d’une minute" />
           <ActorsValue />
         </div>
       </Shell>
@@ -36,6 +38,7 @@ export default async function TerrainPage() {
           aside={<span className={pf.demoTag}>Ligne WhatsApp simulée</span>}
         />
         <PhotoBand src="/images/photos/terrain-signal.jpg" alt="Une transformatrice signale un problème par téléphone" title="Un appel, un relais, un message vocal : le terrain signale ce qu'il vit, dans sa langue." text="Pas d'application à installer. Ce qui compte, c'est le signal, quel que soit le canal." />
+        <SpaceVideo src="/video/niveau-terrain.mp4" poster="/video/niveau-terrain.jpg" title="L'espace Terrain en vidéo" text="moins d’une minute" />
         <TerrainPhone />
       </div>
     </Shell>

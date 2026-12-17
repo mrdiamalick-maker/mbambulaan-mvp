@@ -5,6 +5,7 @@ import s from "./launch.module.css";
 import { PhotoTabs } from "./PhotoTabs";
 import { IMPACTS, PEOPLE, PILLARS, SPACES, TEMOIGNAGES } from "./home-content";
 import { Cercle, Gains } from "./Modele";
+import { VideoCards } from "./VideoCards";
 import h from "./home.module.css";
 import { inter, poppins } from "./fonts";
 
@@ -72,6 +73,8 @@ export function LaunchPage() {
               <h2 className={h.h2}>Un signal, quatre temps : du quai à la décision, et retour au quai.</h2>
             </div>
             <PhotoTabs items={SPACES} />
+            <h3 style={{ margin: "clamp(32px, 4vw, 48px) 0 16px", font: "700 22px/1.3 var(--font-launch-display, var(--display, Poppins))", color: "#042442" }}>Chaque niveau, en vidéo</h3>
+            <VideoCards />
           </div>
         </section>
 

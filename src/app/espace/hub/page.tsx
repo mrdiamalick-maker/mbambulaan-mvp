@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, TriangleAlert } from "lucide-react";
+import { SpaceVideo } from "@/components/launch/VideoCards";
 import { Shell } from "@/components/plateforme/Shell";
 import { Card, PageHead, PriorityPill, pf } from "@/components/plateforme/ui";
 import { HubCounters, HubFeed, HubRelations } from "@/components/plateforme/HubLive";
@@ -66,6 +67,7 @@ export default async function HubPage() {
           <div style={{ display: "flex", flexDirection: "column" }}><b style={{ font: "700 30px/1.1 var(--font-display, Poppins)" }}>{covered}</b><span style={{ fontSize: 13.5, color: "#C8D6E3" }}>quais couverts, un poste de relais chacun</span></div>
           <Link href="/espace/hub/reseau" className={`${pf.link} ${pf.linkDark}`}>Voir l&apos;équipe terrain <ArrowRight size={16} /></Link>
         </section>
+        <SpaceVideo src="/video/niveau-coordination.mp4" poster="/video/niveau-coordination.jpg" title="L'espace Coordination en vidéo" text="moins d’une minute" />
         <HubCounters initial={live} />
         <div className={pf.split}>
           <HubFeed initial={live} />

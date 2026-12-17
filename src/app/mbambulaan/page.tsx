@@ -5,6 +5,7 @@ import { ArrowRight, ArrowUpRight, Boxes, Database, Network, Recycle, Ship, Ware
 import { PhotoTabs } from "@/components/launch/PhotoTabs";
 import { PEOPLE, PILLARS, SPACES } from "@/components/launch/home-content";
 import { Cercle, Sources } from "@/components/launch/Modele";
+import { VideoCards } from "@/components/launch/VideoCards";
 import h from "@/components/launch/home.module.css";
 import { SitePage, SiteHero, site as s } from "@/components/site/SitePage";
 
@@ -81,6 +82,8 @@ export default function MbambulaanPage() {
             <h2 className={s.h2}>Un signal, quatre temps</h2>
           </div>
           <PhotoTabs items={SPACES} />
+          <h3 style={{ margin: "clamp(32px, 4vw, 48px) 0 16px", font: "700 22px/1.3 var(--font-launch-display, var(--display, Poppins))", color: "#042442" }}>Chaque niveau, en vidéo</h3>
+          <VideoCards />
         </div>
       </section>
 
