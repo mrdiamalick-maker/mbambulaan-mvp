@@ -832,6 +832,16 @@ export const PARTNERS_TO_APPROACH: Record<string, string[]> = {
   formation: ["GIZ", "Enabel", "AFD"]
 };
 
+// Entreprises qu'il serait pertinent d'associer (RSE, sponsoring, marchés),
+// décrites par type : aucune entreprise n'est nommée ni engagée.
+export const COMPANIES_TO_ASSOCIATE: Record<string, string[]> = {
+  froid: ["Équipementiers du froid", "Énergéticiens solaires"],
+  coproduits: ["Industriels de la transformation", "Cosmétique et nutrition"],
+  quais: ["Opérateurs portuaires et logistiques", "Constructeurs de pirogues"],
+  mer: ["Opérateurs télécoms", "Assureurs"],
+  formation: ["Entreprises labellisées RSE", "Centres de formation"]
+};
+
 export type Maturity = "a_documenter" | "etaye" | "pret";
 
 export const maturityLabels: Record<Maturity, string> = {
@@ -844,6 +854,6 @@ export function projectPortfolio(state: ProductState) {
   return opportunityTracks(state).map((track) => {
     const field = track.evidence.filter((e) => !e.structural).reduce((sum, e) => sum + e.value, 0);
     const maturity: Maturity = field >= 6 && track.territories.length >= 3 ? "pret" : field >= 2 ? "etaye" : "a_documenter";
-    return { ...track, field, maturity, partners: PARTNERS_TO_APPROACH[track.id] ?? [] };
+    return { ...track, field, maturity, partners: PARTNERS_TO_APPROACH[track.id] ?? [], companies: COMPANIES_TO_ASSOCIATE[track.id] ?? [] };
   });
 }

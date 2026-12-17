@@ -310,7 +310,7 @@ export type ContactProfileKey = "pro" | "organisation" | "signaler" | "collabora
 export const CONTACT_PROFILES: [ContactProfileKey, string, string][] = [
   ["organisation", "Une institution ou un partenaire", "Ministère, collectivité, partenaire technique ou financier : présentation, pilote, accompagnement"],
   ["signaler", "Un acteur de la filière", "Signaler une situation, un besoin ou une opportunité sur votre quai"],
-  ["collaboration", "Proposer un projet ou une collaboration", "Entreprise, organisation professionnelle, recherche, médias"],
+  ["collaboration", "Une entreprise ou une collaboration", "Entreprise (RSE, Quai partenaire, sponsoring), organisation professionnelle, recherche, médias"],
   ["autre", "Autre demande", ""]
 ];
 export const CONTACT_FIELDS: Record<ContactProfileKey, string[]> = {

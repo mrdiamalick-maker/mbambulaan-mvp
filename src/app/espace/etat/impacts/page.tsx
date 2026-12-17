@@ -8,6 +8,7 @@ import { requireSpace } from "@/server/plateforme-access";
 import { decisionQueue } from "@/domain/plateforme";
 import { impactViews } from "@/domain/plateforme-analytics";
 import { isBeta } from "@/server/platform-mode";
+import { Cercle, Gains, Sources } from "@/components/launch/Modele";
 import i from "./impacts.module.css";
 
 export const dynamic = "force-dynamic";
@@ -60,6 +61,17 @@ export default async function ImpactsPage() {
               <small>{w.source}</small>
             </div>
           ))}
+        </section>
+
+        <section className={i.frame} aria-labelledby="modele-titre">
+          <div className={i.frameHead}>
+            <h2 id="modele-titre" className={i.frameTitle}>Le modèle : une fabrique de projets finançables</h2>
+            <p className={i.frameLead}>Les partenaires de l&apos;État financent déjà la filière et cherchent des projets prêts. Mbàmbulaan les fait naître du terrain, les fait prioriser par l&apos;État et les suit jusqu&apos;au résultat.</p>
+          </div>
+          <Cercle />
+          <Sources />
+          <h3 className={i.frameTitle} style={{ fontSize: 18 }}>Ce que chacun y gagne</h3>
+          <Gains />
         </section>
 
         <div className={i.grid}>

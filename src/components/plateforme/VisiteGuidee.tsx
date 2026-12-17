@@ -51,8 +51,8 @@ const STEPS: Step[] = [
     next: "Et concrètement, que rapporte le programme ?"
   },
   {
-    act: 3, href: "/espace/etat/impacts", title: "Des impacts mesurés",
-    text: "Emplois créés, vies protégées, poisson sauvé, décisions tracées : ce que financent les partenaires, chiffré en continu.",
+    act: 3, href: "/espace/etat/impacts", title: "Un programme qui se finance",
+    text: "Les partenaires de l'État cherchent des projets prêts : Mbàmbulaan les fait naître du terrain et mesure leurs impacts. État, bailleurs et entreprises y trouvent chacun leur intérêt, sans endettement.",
     next: "Au-delà de la plateforme, l'équipe crée des opportunités."
   },
   {

@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, PlayCircle } from "lucide-react";
 import s from "./launch.module.css";
 import { PhotoTabs } from "./PhotoTabs";
 import { IMPACTS, PEOPLE, PILLARS, SPACES, TEMOIGNAGES } from "./home-content";
+import { Cercle, Gains } from "./Modele";
 import h from "./home.module.css";
 import { inter, poppins } from "./fonts";
 
@@ -146,6 +147,20 @@ export function LaunchPage() {
               <p className={h.sub}>Emploi, prévention, climat, économie bleue, inclusion : ce que financent les partenaires du Sénégal, mesuré en continu sur les quais.</p>
             </div>
             <PhotoTabs items={IMPACTS} dark />
+          </div>
+        </section>
+
+        <section id="modele" className={h.section} style={{ scrollMarginTop: 72 }}>
+          <div className={s.wrap}>
+            <div className={h.head}>
+              <span className={s.over}>Le modèle</span>
+              <h2 className={h.h2}>Une fabrique de projets finançables, au service du pays.</h2>
+              <p className={h.p}>Les partenaires de l&apos;État financent déjà la filière ; ce qui leur manque, ce sont des projets prêts, prouvés et suivis. Mbàmbulaan les fait naître du terrain et les suit jusqu&apos;au résultat.</p>
+            </div>
+            <Cercle />
+            <div style={{ marginTop: "clamp(28px, 4vw, 44px)" }}>
+              <Gains />
+            </div>
           </div>
         </section>
 

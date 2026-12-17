@@ -28,7 +28,7 @@ export default async function PortefeuillePage() {
         <PageHead
           over="Portefeuille de projets"
           title="Des besoins du terrain aux projets finançables"
-          lead="Chaque projet naît de ce que le terrain remonte, avec ses preuves, ses territoires et les partenaires de développement qu'il serait pertinent d'approcher. La priorisation se fait avec l'État ; aucun partenaire n'est engagé à ce jour."
+          lead="Chaque projet naît de ce que le terrain remonte, avec ses preuves, ses territoires, les partenaires de développement et les entreprises qu'il serait pertinent d'associer. La priorisation se fait avec l'État ; aucun partenaire n'est engagé à ce jour."
           aside={<PrintButton label="Exporter le portefeuille" />}
           takeaway={`${projects.length} projets nés du terrain, dont ${ready} prêts à présenter aux partenaires, appuyés par ${proofs} preuves venues des quais.`}
         />
@@ -86,7 +86,11 @@ export default async function PortefeuillePage() {
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                   {project.partners.map((p) => <Pill key={p} tone="grey">{p}</Pill>)}
                 </div>
-                <span className={pf.small}>Cibles possibles selon leurs domaines d&apos;intervention habituels. Aucun contact ni engagement à ce jour.</span>
+                <span className={pf.statLabel} style={{ marginTop: 8 }}>Entreprises à associer</span>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {project.companies.map((c) => <span key={c} style={{ padding: "4px 10px", borderRadius: 999, background: "#F6F6F6", border: "1px solid #DCE3EA", font: "600 12.5px/18px var(--font-ui)", color: "#042442" }}>{c}</span>)}
+                </div>
+                <span className={pf.small}>Cibles possibles selon leurs domaines d&apos;intervention habituels (financement, RSE, marchés). Aucun contact ni engagement à ce jour.</span>
               </div>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", paddingTop: 14, borderTop: "1px solid #DCE3EA" }}>

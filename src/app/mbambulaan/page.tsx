@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight, Boxes, Cpu, Database, Landmark, Network, Recycle, Ship, Warehouse } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Boxes, Database, Network, Recycle, Ship, Warehouse } from "lucide-react";
 import { PhotoTabs } from "@/components/launch/PhotoTabs";
 import { PEOPLE, PILLARS, SPACES } from "@/components/launch/home-content";
+import { Cercle, Sources } from "@/components/launch/Modele";
 import h from "@/components/launch/home.module.css";
 import { SitePage, SiteHero, site as s } from "@/components/site/SitePage";
 
@@ -147,24 +148,18 @@ export default function MbambulaanPage() {
         </div>
       </section>
 
-      <section className={`${s.section} ${s.sectionAlt}`}>
+      <section id="financement" className={`${s.section} ${s.sectionAlt}`}>
         <div className={s.wrap}>
           <div className={s.sectionHead}>
-            <span className={s.over}>Deux chemins de croissance</span>
-            <h2 className={s.h2}>Un programme pensé pour avancer, avec ou sans attendre</h2>
+            <span className={s.over}>Le modèle de financement</span>
+            <h2 className={s.h2}>Un programme qui capte des financements, sans endettement</h2>
+            <p className={s.text}>Les partenaires de l’État financent déjà la filière et cherchent des projets prêts, prouvés et suivis. Mbàmbulaan les fait naître du terrain, les fait prioriser par l’État et les suit jusqu’au résultat : chaque projet réussi attire le suivant.</p>
           </div>
-          <div className={s.grid2}>
-            <div className={s.card}>
-              <span className={s.icon}><Landmark size={22} /></span>
-              <h3 className={s.h3}>Avec l’État et les partenaires</h3>
-              <p className={s.text}>Un pilote sur les quais prioritaires, puis un déploiement national : relais formés, Coordination opérationnelle, tableaux de bord pour les services de l’État et les partenaires.</p>
-            </div>
-            <div className={s.card}>
-              <span className={s.icon}><Cpu size={22} /></span>
-              <h3 className={s.h3}>Pas à pas, par la valeur</h3>
-              <p className={s.text}>Commencer avec les acteurs qui y gagnent tout de suite (glace, transport, débouchés) et élargir à mesure que les quais adoptent l’outil, jusqu’à un modèle rentable.</p>
-            </div>
+          <Cercle />
+          <div style={{ marginTop: 36 }}>
+            <Sources />
           </div>
+          <p className={s.text} style={{ marginTop: 18 }}>Les partenaires et entreprises cités sont des cibles à approcher avec l’État ; aucun n’est engagé à ce jour.</p>
         </div>
       </section>
 
