@@ -59,7 +59,7 @@ export function LaunchPage() {
                 <source src="/video/mbambulaan-presentation.mp4" type="video/mp4" />
               </video>
               <span className={h.videoLabel}>
-                <PlayCircle size={16} /> Comprendre Mbàmbulaan en 3 minutes
+                <PlayCircle size={16} /> Comprendre Mbàmbulaan en moins de 4 minutes
                 <a href="/video/mbambulaan-presentation-en.mp4" target="_blank" rel="noopener" lang="en" className={h.videoAlt}>Watch in English <ArrowUpRight size={14} /></a>
               </span>
             </div>
