@@ -26,7 +26,13 @@ export const SPACES: PhotoTab[] = [
     key: "retour", label: "Retour au quai", over: "Retour au terrain · la boucle se referme",
     title: "Celui qui a signalé est prévenu",
     text: "La machine est réparée, la pirogue est rentrée : le relais revient vers celui qui a donné l'alerte. C'est ce qui crée la confiance, et l'envie de signaler à nouveau.",
-    photo: "/images/photos/hub-relais.jpg", alt: "Une relais terrain revient vers deux pêcheurs sur la plage",
+    photo: "/images/photos/hub-relais.jpg", alt: "Une relais terrain revient vers deux pêcheurs sur la plage"
+  },
+  {
+    key: "informer", label: "L'État informe", over: "De l'État au quai · l'information descend",
+    title: "Les dispositifs de l'État arrivent sur le quai",
+    text: "Permis de pêche, gilets de sauvetage, financements des groupements : beaucoup d'acteurs ignorent ce qui existe pour eux. Les relais l'expliquent sur le quai, dans leur langue, et les questions remontent.",
+    photo: "/images/photos/jeunes-formation.jpg", alt: "Une séance d'information avec des jeunes du littoral",
     href: "/visite", cta: "Voir le parcours complet"
   }
 ];

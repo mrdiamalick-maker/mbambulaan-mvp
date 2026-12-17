@@ -17,6 +17,7 @@
 // ProgramOpportunity qualifiée ne devient pas un Programme tant que
 // create_initiative n'est pas explicitement appelée. C'est le coeur du
 // mandat : comprendre avant de promouvoir.
+import { uid } from "./uid";
 import type {
   Command,
   CollectiveNeed,
@@ -137,7 +138,7 @@ export function promoteSignalToSituation(
   if (!territoryId) throw new Error("Ce signal n'a pas de territoire résolu — précisez-en un explicitement pour créer une situation.");
   if (!state.territories.some((item) => item.id === territoryId)) throw new Error("Territoire inconnu.");
 
-  const suffix = crypto.randomUUID().slice(0, 8);
+  const suffix = uid().slice(0, 8);
   const situationId = `sit-${suffix}`;
   const newSituation: Situation = {
     id: situationId,
@@ -349,7 +350,7 @@ function applyPromoteFindingToSituation(state: ProductState, command: Extract<Co
 
   const signalIds = finding.sourceRefs.filter((ref) => ref.objectType === "signal").map((ref) => ref.objectId);
 
-  const suffix = crypto.randomUUID().slice(0, 8);
+  const suffix = uid().slice(0, 8);
   const situationId = `sit-${suffix}`;
   const newSituation: Situation = {
     id: situationId,

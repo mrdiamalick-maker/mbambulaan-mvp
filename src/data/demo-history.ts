@@ -39,7 +39,7 @@ const THEMES: Record<string, Theme> = {
   transport_besoin: { key: "transport_besoin", role: "2", texts: ["Je cherche un camion demain depuis {T}", "Je cherche un camion frigorifique ce soir à {T}"] },
   transport_offre: { key: "transport_offre", role: "4", texts: ["Camion disponible demain à {T}", "Transport disponible à {T} ce soir, {n} tonnes"] },
   machine: {
-    key: "machine", role: "4", texts: ["La machine a glace est en panne à {T}", "La machine a glace ne fonctionne pas à {T} depuis hier"],
+    key: "machine", role: "4", texts: ["La machine à glace est en panne à {T}", "La machine à glace ne fonctionne pas à {T} depuis hier"],
     situation: { category: "infrastructure", priority: "haute", decision: "mobiliser_capacite", result: "Machine à glace réparée, production reprise.", confirmation: "Confirmé par le poste de quai." }
   },
   froid: {

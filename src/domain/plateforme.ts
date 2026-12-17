@@ -660,7 +660,7 @@ export function alertsWithNames(state: ProductState): Array<SignalCrossingAlert 
 // ---------------------------------------------------------------------------
 
 export interface TraceStep {
-  kind: "signal" | "constat" | "situation" | "decision" | "coordination" | "programme" | "resultat";
+  kind: "signal" | "constat" | "situation" | "decision" | "coordination" | "programme" | "resultat" | "retour";
   label: string;
   title: string;
   detail: string;
@@ -693,7 +693,7 @@ export function situationTrace(state: ProductState, situationId: string): { situ
     label: `Situation · ${situationStatusLabels[situation.status] ?? situation.status}`,
     title: situation.title,
     detail: situation.description,
-    at: situation.history[0]?.at,
+    at: situation.history.map((h) => h.at).filter(Boolean).sort()[0],
     trust: situation.trust
   });
   for (const decision of state.decisions.filter((d) => d.situationId === situation.id)) {
@@ -703,7 +703,17 @@ export function situationTrace(state: ProductState, situationId: string): { situ
   if (coordination) steps.push({ kind: "coordination", label: "Coordination", title: (coordination as { title?: string }).title ?? "Espace de coordination ouvert", detail: "Acteurs mobilisés autour de la situation." });
   const initiative = situation.initiativeId ? state.initiatives.find((i) => i.id === situation.initiativeId) : state.initiatives.find((i) => i.situationIds.includes(situation.id));
   if (initiative) steps.push({ kind: "programme", label: "Programme", title: initiative.title, detail: initiative.objective });
-  if (situation.result) steps.push({ kind: "resultat", label: "Résultat", title: situation.result, detail: situation.confirmation ?? "Résultat à confirmer." });
+  if (situation.result) steps.push({ kind: "resultat", label: "Résultat", title: situation.result, detail: situation.confirmation ?? "Résultat à confirmer.", at: situation.history.find((h) => h.label === "record_result")?.at });
+  const informed = situation.history.find((h) => h.label === "inform_actor");
+  if (informed || situation.result) {
+    steps.push({
+      kind: "retour",
+      label: "Retour au quai",
+      title: informed ? "Celui qui a signalé est prévenu de l'issue" : "À faire : prévenir celui qui a signalé",
+      detail: informed ? "Le relais revient vers l'acteur : la confiance se crée, et il signalera à nouveau." : "Le relais du quai revient vers l'acteur qui a donné l'alerte.",
+      at: informed?.at
+    });
+  }
   return { situation, steps };
 }
 

@@ -16,7 +16,8 @@ const COLUMNS: Array<{ title: string; statuses: string[] }> = [
   { title: "Résultat", statuses: ["resultat", "reglee"] }
 ];
 
-export default async function SituationsPage() {
+export default async function SituationsPage({ searchParams }: { searchParams: Promise<{ introuvable?: string }> }) {
+  const introuvable = (await searchParams).introuvable === "1";
   const ctx = await requireSpace("hub", "/espace/hub/situations");
   const state = await getState();
   const rank = (p: string) => ["critique", "haute", "moyenne", "faible"].indexOf(p);
@@ -28,6 +29,8 @@ export default async function SituationsPage() {
           title={`${state.situations.length} situations, de la réception au résultat`}
           lead="Chaque situation avance d'une colonne à l'autre : qualifiée, priorisée, traitée, puis confirmée par un résultat."
         />
+        {introuvable && <p className={pf.small} role="status" style={{ padding: "12px 16px", borderRadius: 12, background: "#E7F0F8", color: "#042442" }}>Cette situation n&apos;est plus disponible. En démonstration, les actions faites pendant la visite ne sont pas toutes conservées : voici la liste à jour.</p>}
+
         <div className={`${pf.grid} ${pf.g4}`} style={{ alignItems: "start" }}>
           {COLUMNS.map((col) => {
             const items = state.situations

@@ -79,7 +79,7 @@ export default function MbambulaanPage() {
         <div className={s.wrap}>
           <div className={s.sectionHead}>
             <span className={s.over}>Comment ça marche</span>
-            <h2 className={s.h2}>Un signal, quatre temps</h2>
+            <h2 className={s.h2}>Du quai à la décision, et de l’État au quai</h2>
           </div>
           <PhotoTabs items={SPACES} />
           <h3 style={{ margin: "clamp(32px, 4vw, 48px) 0 16px", font: "700 22px/1.3 var(--font-launch-display, var(--display, Poppins))", color: "#042442" }}>Chaque niveau, en vidéo</h3>

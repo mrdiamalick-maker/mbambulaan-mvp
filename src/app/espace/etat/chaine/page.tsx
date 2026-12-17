@@ -7,7 +7,8 @@ import { decisionQueue, signalChain, situationStatusLabels, situationTrace, terr
 
 export const dynamic = "force-dynamic";
 
-export default async function ChainePage() {
+export default async function ChainePage({ searchParams }: { searchParams: Promise<{ introuvable?: string }> }) {
+  const introuvable = (await searchParams).introuvable === "1";
   const ctx = await requireSpace("etat", "/espace/etat/chaine");
   const state = await getState();
   const chain = signalChain(state);
@@ -24,6 +25,8 @@ export default async function ChainePage() {
           lead="Ouvrez une situation pour voir toute sa chaîne : qui a signalé quoi, par quel canal, avec quel niveau de confiance, ce qui a été décidé, et ce qui en est sorti."
           takeaway={`${chain[0]?.value ?? 0} signaux reçus, ${chain[chain.length - 1]?.value ?? 0} résultats obtenus : rien n'entre dans une décision sans signal d'origine.`}
         />
+        {introuvable && <p className={pf.small} role="status" style={{ padding: "12px 16px", borderRadius: 12, background: "#E7F0F8", color: "#042442" }}>Cette situation n&apos;est plus disponible. En démonstration, les actions faites pendant la visite ne sont pas toutes conservées : voici la liste à jour.</p>}
+
         <Card>
           <div className={pf.chain}>
             {chain.map((step, index) => (

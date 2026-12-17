@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Shell } from "@/components/plateforme/Shell";
 import { Card, PageHead, Pill, PriorityPill, pf } from "@/components/plateforme/ui";
@@ -17,7 +17,7 @@ export default async function HubSituationPage({ params }: { params: Promise<{ i
   const ctx = await requireSpace("hub", `/espace/hub/situations/${id}`);
   const state = await getState();
   const trace = situationTrace(state, id);
-  if (!trace) notFound();
+  if (!trace) redirect("/espace/hub/situations?introuvable=1");
   const { situation, steps } = trace;
   const decisions = state.decisions.filter((d) => d.situationId === id);
 

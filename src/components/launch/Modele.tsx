@@ -8,7 +8,7 @@ import m from "./modele.module.css";
 export const CYCLE = [
   { title: "Le terrain signale", text: "des besoins prouvés" },
   { title: "La Coordination qualifie", text: "des données fiables" },
-  { title: "L'État priorise", text: "les priorités nationales" },
+  { title: "L'État priorise", text: "et informe le terrain" },
   { title: "Les projets sont montés", text: "des dossiers prêts à financer" },
   { title: "Les partenaires financent", text: "bailleurs et entreprises" },
   { title: "Les résultats sont mesurés", text: "et le quai est prévenu" }
@@ -18,14 +18,14 @@ export const GAINS = [
   { who: "L'État", text: "Des projets prêts à présenter à ses partenaires, des fonds extérieurs captés, des résultats prouvés, sans endettement." },
   { who: "Les partenaires de développement", text: "Des projets nés du terrain, alignés sur les priorités nationales, suivis et mesurés jusqu'au résultat." },
   { who: "Les entreprises", text: "Une RSE mesurable et visible, un ancrage local, et de nouveaux marchés : froid, équipements, services." },
-  { who: "Les communautés", text: "Des réponses à leurs signaux, des emplois pour les jeunes, des équipements et des revenus." }
+  { who: "Les communautés", text: "Des réponses à leurs signaux, l'accès aux dispositifs de l'État, des emplois pour les jeunes et des revenus." }
 ];
 
 export const SOURCES = [
   { who: "L'État", role: "Le cadre", text: "Convention, comité de pilotage, contribution en nature et porte d'entrée vers ses partenaires." },
   { who: "Les partenaires de développement", role: "Le programme et les projets", text: "JICA, GIZ, Banque mondiale, Union européenne, AFD, fonds climat : ils financent déjà la filière et cherchent des projets prêts." },
   { who: "Les entreprises", role: "Quai partenaire", text: "Une entreprise soutient un quai (relais, équipement, suivi) et reçoit un rapport d'impact pour sa démarche RSE." },
-  { who: "Les services du programme", role: "Un revenu durable", text: "Montage de projets, suivi et mesure d'impact pour les programmes existants." }
+  { who: "Les services du programme", role: "Un revenu durable", text: "Montage de projets, mesure d'impact et campagnes d'information pour les programmes existants." }
 ];
 
 const R = 170, CX = 280, CY = 280;

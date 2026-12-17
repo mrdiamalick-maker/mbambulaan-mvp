@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Shell } from "@/components/plateforme/Shell";
 import { Card, PageHead, Pill, PriorityPill, pf } from "@/components/plateforme/ui";
@@ -27,7 +27,7 @@ export default async function TracePage({ params }: { params: Promise<{ id: stri
   const ctx = await requireSpace("etat", `/espace/etat/chaine/${id}`);
   const state = await getState();
   const trace = situationTrace(state, id);
-  if (!trace) notFound();
+  if (!trace) redirect("/espace/etat/chaine?introuvable=1");
   const { situation, steps } = trace;
 
   return (
@@ -46,7 +46,7 @@ export default async function TracePage({ params }: { params: Promise<{ id: stri
               {steps.map((step, index) => (
                 <div key={`${step.kind}-${index}`} className={pf.traceRow}>
                   <div className={pf.traceRail}>
-                    <span className={pf.traceDot} style={step.kind === "resultat" ? { borderColor: "#1A7346" } : step.kind === "decision" ? { borderColor: "#004C93" } : undefined} />
+                    <span className={pf.traceDot} style={step.kind === "resultat" || step.kind === "retour" ? { borderColor: "#1A7346" } : step.kind === "decision" ? { borderColor: "#004C93" } : undefined} />
                     {index < steps.length - 1 && <span className={pf.traceLine} />}
                   </div>
                   <div className={pf.traceCard}>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 import {
+  Megaphone,
   ArrowLeftRight,
   ClipboardList,
   ClipboardPen,
@@ -53,6 +54,7 @@ export const NAV: Record<Space, NavItem[]> = {
     { key: "decisions", group: "Décider", label: "Décisions et alertes", href: "/espace/etat/decisions", icon: <ListChecks {...ICON} /> },
     { key: "infrastructures", group: "Décider", label: "Infrastructures", href: "/espace/etat/infrastructures", icon: <Snowflake {...ICON} /> },
     { key: "programmes", group: "Décider", label: "Programmes", href: "/espace/etat/programmes", icon: <ClipboardList {...ICON} /> },
+    { key: "informer", group: "Informer", label: "Informer le terrain", href: "/espace/etat/informer", icon: <Megaphone {...ICON} /> },
     { key: "impacts", group: "Développer", label: "Impacts et financements", href: "/espace/etat/impacts", icon: <Leaf {...ICON} /> },
     { key: "portefeuille", group: "Développer", label: "Projets à financer", href: "/espace/etat/portefeuille", icon: <HandCoins {...ICON} /> },
     { key: "accelerateur", group: "Développer", label: "Accélérateur et conseil", href: "/espace/etat/accelerateur", icon: <Rocket {...ICON} /> },
@@ -65,11 +67,13 @@ export const NAV: Record<Space, NavItem[]> = {
     { key: "situations", group: "Traiter", label: "Situations", href: "/espace/hub/situations", icon: <Waypoints {...ICON} /> },
     { key: "equipements", group: "Le réseau", label: "Équipements", href: "/espace/hub/equipements", icon: <Snowflake {...ICON} /> },
     { key: "reseau", group: "Le réseau", label: "Réseau et relais", href: "/espace/hub/reseau", icon: <Network {...ICON} /> },
+    { key: "campagnes", group: "Le réseau", label: "Campagnes à relayer", href: "/espace/hub/campagnes", icon: <Megaphone {...ICON} /> },
     { key: "equipe", group: "Le réseau", label: "Équipe et accès", href: "/espace/hub/equipe", icon: <UsersRound {...ICON} /> }
   ],
   terrain: [
     { key: "whatsapp", label: "Pour les acteurs", href: "/espace/terrain", icon: <MessageCircle {...ICON} /> },
-    { key: "quai", label: "Poste de quai", href: "/espace/terrain/quai", icon: <Radio {...ICON} /> }
+    { key: "quai", label: "Poste de quai", href: "/espace/terrain/quai", icon: <Radio {...ICON} /> },
+    { key: "dispositifs", label: "Ce que l'État propose", href: "/espace/terrain/dispositifs", icon: <Megaphone {...ICON} /> }
   ]
 };
 

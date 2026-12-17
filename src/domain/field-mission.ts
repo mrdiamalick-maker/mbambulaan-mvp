@@ -20,6 +20,7 @@
 // - Aucune promotion automatique : un Knowledge Gap (Finding) référencé par
 //   une Mission ne change de statut que par une commande explicite
 //   (update_finding_status, déjà existante) — jamais ici.
+import { uid } from "./uid";
 import type { Command, Evidence, FieldMission, FieldMissionStatus, Observation, ProductState, Signal } from "./types";
 import { fieldMissionStatusLabels, observationNatureLabels } from "./types";
 import { history, id, timestamp, withAudit } from "./rules";
@@ -138,7 +139,7 @@ function applyRecordObservation(state: ProductState, command: Extract<Command, {
 
   const territoryId = command.territoryId;
   const observationId = id("obsv");
-  const suffix = crypto.randomUUID().slice(0, 8);
+  const suffix = uid().slice(0, 8);
   const signalId = `obs-${suffix}`;
 
   // Signal terrain canonique — provenance préservée explicitement dans le

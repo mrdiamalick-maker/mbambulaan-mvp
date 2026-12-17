@@ -12,6 +12,7 @@ import type { Command, ProductState } from "@/domain/types";
 import { applyCommand } from "@/domain/rules";
 import { applyEvent } from "@/runtime/event-engine";
 import { databaseUrl } from "@/server/database-url";
+import { withDeterministicIds } from "@/domain/uid";
 
 // seedTenantState (G2.1, mandat "Vision territoriale" §4/§7) — le tenant
 // de démonstration réellement servi par l'application inclut désormais
@@ -32,6 +33,10 @@ function demoScenariosAllowed() {
 }
 
 function seedTenantState(): ProductState {
+  return withDeterministicIds(buildSeedState);
+}
+
+function buildSeedState(): ProductState {
   if (isBeta()) return createBetaState();
   const base = applyDemoProgramOpportunities(createDemoState(), "act-coordinateur");
   // Démonstration riche : dates recalées sur aujourd'hui, scénarios du jour,

@@ -1,3 +1,4 @@
+import { uid } from "./uid";
 import type {
   AuditEntry,
   Command,
@@ -167,7 +168,7 @@ const transitions: Record<
 // quelles par src/domain/knowledge-pipeline.ts, plutôt que dupliquées —
 // même discipline de non-duplication que le reste de ce fichier.
 export function id(prefix: string) {
-  return `${prefix}-${crypto.randomUUID().slice(0, 10)}`;
+  return `${prefix}-${uid().slice(0, 10)}`;
 }
 
 // Horloge du domaine. Remplaçable uniquement pour REJOUER des scénarios de
@@ -474,7 +475,7 @@ function applyCommunityCommand(state: ProductState, command: Extract<Command, { 
     situations: [
       {
         id: situationId,
-        reference: `MBA-COM-${crypto.randomUUID().slice(0, 6).toUpperCase()}`,
+        reference: `MBA-COM-${uid().slice(0, 6).toUpperCase()}`,
         signalIds: [signalId],
         territoryId: post.territoryId,
         title: post.title,
@@ -635,7 +636,7 @@ function applyServiceRequestCommand(state: ProductState, command: Extract<Comman
   if (!state.species.some((item) => item.id === command.speciesId)) throw new Error("Espèce inconnue.");
   if (command.quantityKg <= 0) throw new Error("La quantité doit être positive.");
 
-  const suffix = crypto.randomUUID().slice(0, 8);
+  const suffix = uid().slice(0, 8);
   const serviceRequest: ServiceRequest = {
     id: `sr-${suffix}`,
     reference: `MBA-SR-${suffix.toUpperCase()}`,
@@ -820,7 +821,7 @@ function applySignalOnlyCreation(state: ProductState, command: Extract<Command, 
   // territoryId optionnel (LOT 0.4) : n'est validé que s'il est fourni —
   // absent (voie Public, territoire non résolu), rien à valider.
   if (command.territoryId && !state.territories.some((item) => item.id === command.territoryId)) throw new Error("Territoire inconnu.");
-  const suffix = crypto.randomUUID().slice(0, 8);
+  const suffix = uid().slice(0, 8);
   const signalId = `obs-${suffix}`;
   const signal: Signal = {
     id: signalId,
@@ -868,7 +869,7 @@ function applyMessageToSignalOnly(state: ProductState, command: Extract<Command,
     poste_quai: "Poste de quai",
     espace_public: "Espace public"
   };
-  const suffix = crypto.randomUUID().slice(0, 8);
+  const suffix = uid().slice(0, 8);
   const signalId = `obs-${suffix}`;
   const signal: Signal = {
     id: signalId,
