@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { LaunchProgrammeButton } from "@/components/plateforme/LaunchProgramme";
 import { Shell } from "@/components/plateforme/Shell";
-import { Card, PageHead, Pill, Stat, pf } from "@/components/plateforme/ui";
+import { Card, PageHead, Pill, Stat, pf , More } from "@/components/plateforme/ui";
 import { PrintButton } from "@/components/plateforme/PrintButton";
 import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
@@ -61,6 +61,7 @@ export default async function PortefeuillePage() {
                 <span style={{ font: "400 14.5px/22px var(--font-ui)" }}>À estimer avec l&apos;État et les porteurs locaux, lors de l&apos;étude d&apos;opportunité.</span>
               </div>
             </div>
+            <More label="Preuves, terrain, partenaires">
             <div className={pf.split} style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)" }}>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <span className={pf.statLabel}>Les preuves</span>
@@ -93,6 +94,7 @@ export default async function PortefeuillePage() {
                 <span className={pf.small}>Cibles possibles selon leurs domaines d&apos;intervention habituels (financement, RSE, marchés). Aucun contact ni engagement à ce jour.</span>
               </div>
             </div>
+            </More>
             <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", paddingTop: 14, borderTop: "1px solid #DCE3EA" }}>
               {launched.get(project.id) ? (
                 <Link href="/espace/etat/programmes" className={pf.link}>Programme en cadrage : {launched.get(project.id)} <ArrowRight size={16} /></Link>

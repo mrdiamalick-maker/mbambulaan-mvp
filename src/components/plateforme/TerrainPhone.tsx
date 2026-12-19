@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUp, Check, Loader2 } from "lucide-react";
 import s from "./pf.module.css";
 import t from "./terrain.module.css";
+import { recordSuivi } from "./suivi-journal";
 
 interface Snapshot {
   conversation: { onboardingStage: string; messages: Array<{ id: string; direction: "inbound" | "outbound"; body: string; occurredAt: string }> } | null;
@@ -73,6 +74,10 @@ export function TerrainPhone() {
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error ?? "Envoi impossible.");
+      const known = new Set((snapshot?.interactions ?? []).map((i) => i.id));
+      for (const interaction of (payload as Snapshot).interactions ?? []) {
+        if (!known.has(interaction.id) && interaction.rawContent === value && interaction.intent !== "non_classifie") recordSuivi({ type: "interaction", id: interaction.id, label: interaction.rawContent });
+      }
       setSnapshot(payload);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Envoi impossible.");

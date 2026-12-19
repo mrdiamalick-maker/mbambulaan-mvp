@@ -60,6 +60,16 @@ export const DISPOSITIFS: Dispositif[] = [
     fait: "Travaux lancés le 21 octobre 2026 à Ziguinchor.",
     source: { label: "allAfrica, filière halieutique, 22 octobre 2026", url: "https://fr.allafrica.com/stories/202610220298.html" },
     roles: ["transformateur"]
+  },
+  {
+    id: "formation-marins",
+    title: "Formation des marins de la Petite Côte",
+    porteur: "3FPT, Fonds de financement de la formation professionnelle et technique",
+    pourQui: "Pêcheurs, mareyeurs et femmes transformatrices de la Petite Côte",
+    ceQueCestQuoi: "Formations à la sécurité en mer, aux techniques de survie, à la lutte contre l'incendie et aux premiers secours, et bons de formation pour les femmes de la transformation.",
+    fait: "Lancé en novembre 2026 à Nianing, pour un début de 1 000 pêcheurs marins, avec une extension prévue vers Kayar, Saint-Louis et la Casamance.",
+    source: { label: "allAfrica, programme « Marins de la Petite Côte », 20 novembre 2026", url: "https://fr.allafrica.com/stories/202611200617.html" },
+    roles: ["capitaine", "mareyeur", "transformateur"]
   }
 ];
 

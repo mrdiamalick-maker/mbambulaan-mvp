@@ -1,6 +1,6 @@
 "use client";
 
-// Visite guidée : trois parcours courts, chacun suivi de bout en bout.
+// Visite guidée : trois parcours courts, une phrase par étape.
 // 1. Un signal, du quai au résultat (fil rouge : la machine à glace de
 //    Joal-Fadiouth) · 2. D'un besoin à un projet financé · 3. De l'État au
 //    quai : informer le terrain. Chaque étape dit ce qu'on regarde et ce
@@ -17,75 +17,31 @@ type Parcours = { title: string; promise: string; steps: Step[] };
 const PARCOURS: Parcours[] = [
   {
     title: "Un signal, du quai au résultat",
-    promise: "Suivez la panne de la machine à glace de Joal-Fadiouth, du mareyeur jusqu'à la réparation.",
+    promise: "La machine à glace de Joal-Fadiouth, de la panne à la réparation.",
     steps: [
-      {
-        href: "/espace/terrain", title: "1. Le mareyeur signale la panne",
-        text: "6 h 12, quai de Joal-Fadiouth : la machine à glace est à l'arrêt. Le mareyeur appelle, passe par le relais du quai ou laisse un message vocal, dans sa langue.",
-        look: "À regarder : le téléphone, qui montre ce que l'acteur envoie et ce qu'il reçoit."
-      },
-      {
-        href: "/espace/hub", title: "2. La Coordination vérifie",
-        text: "Le signal arrive dans le flux de la Coordination. Un opérateur le vérifie avec le relais, le rattache au quai, lui donne une urgence et ouvre une situation à suivre.",
-        look: "À regarder : le flux entrant, et les situations à qualifier."
-      },
-      {
-        href: "/espace/etat", title: "3. L'État voit et décide",
-        text: "La vue nationale montre la panne parmi ce qui attend une décision. L'État décide d'une intervention.",
-        look: "À regarder : le bloc « décisions attendues »."
-      },
-      {
-        href: "/espace/etat/exemple", match: "/espace/etat/chaine/", title: "4. Réparée, et le mareyeur prévenu",
-        text: "Toute l'histoire, tracée : signal, vérification, décision, intervention, résultat. Le relais revient vers le mareyeur : la glace est revenue, le poisson est conservé et vendu au juste prix.",
-        look: "À regarder : la chaîne, étape par étape, jusqu'au retour au quai."
-      }
+      { href: "/espace/terrain", title: "1. Le terrain signale", text: "Un mareyeur signale la panne, dans sa langue.", look: "Essayez : écrivez un message sur le téléphone." },
+      { href: "/espace/hub", title: "2. La Coordination vérifie", text: "Elle vérifie le signal et ouvre une situation à suivre.", look: "Regardez : le flux entrant." },
+      { href: "/espace/etat", title: "3. L'État décide", text: "La panne apparaît parmi les décisions attendues.", look: "Regardez : la colonne « État »." },
+      { href: "/espace/etat/exemple", match: "/espace/etat/chaine/", title: "4. Le quai est prévenu", text: "Toute l'histoire est tracée, jusqu'au retour au mareyeur.", look: "Regardez : la chaîne, étape par étape." }
     ]
   },
   {
     title: "D'un besoin à un projet financé",
-    promise: "Voyez comment des pannes répétées deviennent un projet prêt pour les partenaires de l'État.",
+    promise: "Des pannes répétées deviennent un projet pour les partenaires.",
     steps: [
-      {
-        href: "/espace/etat/portefeuille", title: "1. Le besoin devient un projet",
-        text: "La panne de glace revient sur plusieurs quais. Mbàmbulaan en fait un projet de chaîne du froid, avec ses preuves venues du terrain, les partenaires et les entreprises à associer.",
-        look: "À regarder : le projet « chaîne du froid » et ses preuves."
-      },
-      {
-        href: "/espace/etat/impacts", title: "2. Le projet se finance",
-        text: "Les partenaires de l'État cherchent des projets prêts. Le cercle vertueux montre qui finance quoi : l'État apporte le cadre, les partenaires et les entreprises financent, sans endettement.",
-        look: "À regarder : le cercle vertueux et les quatre sources de financement."
-      },
-      {
-        href: "/espace/etat/accelerateur", title: "3. L'équipe accompagne",
-        text: "Montage du projet, présentation aux partenaires, suivi des résultats : Mbàmbulaan accompagne l'État, qui garde la priorisation.",
-        look: "À regarder : le pipeline, du signal au programme."
-      },
-      {
-        href: "/espace/etat/note", title: "4. La synthèse pour les décideurs",
-        text: "Une page pour le ministre et les décideurs, à jour à chaque ouverture, prête à imprimer ou à envoyer.",
-        look: "À regarder : « En bref », en haut de la note."
-      }
+      { href: "/espace/etat/portefeuille", title: "1. Le besoin devient un projet", text: "Les besoins répétés forment un projet, avec ses preuves.", look: "Regardez : le projet « chaîne du froid »." },
+      { href: "/espace/etat/impacts", title: "2. Le projet se finance", text: "Les partenaires financent, l'État donne le cadre, sans endettement.", look: "Regardez : les impacts mesurés." },
+      { href: "/espace/etat/accelerateur", title: "3. L'équipe accompagne", text: "Montage, présentation aux partenaires, suivi des résultats.", look: "Regardez : du signal au programme." }
     ]
   },
   {
     title: "De l'État au quai : informer",
-    promise: "Voyez comment un dispositif de l'État, le permis de pêche, est expliqué sur chaque quai.",
+    promise: "Un dispositif de l'État expliqué sur chaque quai, et les besoins en formation qui remontent.",
     steps: [
-      {
-        href: "/espace/etat/informer", title: "1. L'État prépare une campagne",
-        text: "Près d'une pirogue enregistrée sur deux n'a pas encore son permis de pêche. L'État choisit le dispositif, la cible et les canaux, et voit combien d'acteurs seront touchés.",
-        look: "À regarder : la campagne « permis de pêche » et le formulaire « Préparer une campagne »."
-      },
-      {
-        href: "/espace/hub/campagnes", title: "2. Les relais la diffusent",
-        text: "Validée par le service porteur, la campagne est relayée de vive voix sur les quais, en comité de quai et par message vocal en wolof.",
-        look: "À regarder : le message à relayer, et les personnes déjà informées."
-      },
-      {
-        href: "/espace/terrain/dispositifs", title: "3. Le terrain s'informe",
-        text: "Chaque acteur sait ce qui existe pour lui et à qui s'adresser. Ses questions remontent à la Coordination comme des signaux : l'État voit ce qui bloque.",
-        look: "À regarder : les dispositifs, sourcés, expliqués simplement."
-      }
+      { href: "/espace/etat/informer", title: "1. L'État prépare une campagne", text: "Il choisit le dispositif, la cible et les canaux.", look: "Regardez : la campagne « permis de pêche »." },
+      { href: "/espace/hub/campagnes", title: "2. Les relais la diffusent", text: "De vive voix sur les quais, et par message vocal.", look: "Regardez : le message à relayer." },
+      { href: "/espace/terrain/dispositifs", title: "3. Le terrain s'informe", text: "Chaque acteur sait ce qui existe pour lui.", look: "Regardez : les dispositifs, sourcés." },
+      { href: "/espace/etat/capacites", title: "4. Les besoins en formation remontent", text: "Ils sont reliés aux formations qui existent déjà.", look: "Regardez : les thèmes sans offre repérée." }
     ]
   }
 ];

@@ -21,7 +21,7 @@ export const dynamic = "force-dynamic";
 
 const PRIORITIES = new Set(["critique", "haute", "moyenne", "faible"]);
 const CHANNELS = new Set(["telephone", "terrain", "poste_quai"]);
-const CATEGORIES = new Set(["infrastructure", "production", "marche", "qualite", "securite", "conformite", "autre"]);
+const CATEGORIES = new Set(["infrastructure", "production", "marche", "qualite", "securite", "conformite", "formation", "autre"]);
 
 export async function POST(request: NextRequest) {
   try {
@@ -30,13 +30,14 @@ export async function POST(request: NextRequest) {
     const str = (key: string) => (typeof body[key] === "string" ? (body[key] as string) : "");
     const priority = (PRIORITIES.has(str("priority")) ? str("priority") : "moyenne") as Priority;
 
+    let createdId: string | undefined;
     switch (body.kind) {
       case "capture_whatsapp":
         await captureWhatsapp(session, { phone: str("phone"), name: str("name"), role: str("role"), territoryId: str("territoryId"), message: str("message") });
         break;
       case "capture_signal":
         if (!CHANNELS.has(str("channel")) || !CATEGORIES.has(str("category"))) throw new ActionError("Canal ou catégorie inconnus.");
-        await captureSignal(session, {
+        createdId = await captureSignal(session, {
           channel: str("channel") as Signal["channel"],
           territoryId: str("territoryId"),
           category: str("category") as Signal["category"],
@@ -96,7 +97,7 @@ export async function POST(request: NextRequest) {
       default:
         return NextResponse.json({ error: "Action inconnue." }, { status: 400 });
     }
-    return NextResponse.json({ ok: true });
+    return NextResponse.json(createdId ? { ok: true, id: createdId } : { ok: true });
   } catch (error) {
     if (error instanceof SpaceAccessError) return NextResponse.json({ error: error.message }, { status: error.status });
     return NextResponse.json({ error: error instanceof Error ? error.message : "Action impossible." }, { status: 400 });

@@ -219,3 +219,12 @@
 .photoTitle { font: 600 clamp(19px, 2vw, 24px)/1.3 var(--font-display, Poppins), sans-serif; max-width: 620px; }
 .photoText { font-size: 14.5px; line-height: 1.5; color: #d6e4f0; max-width: 620px; }
 @media print { .photoBand { display: none; } }
+
+/* ---------- Détail replié ---------- */
+.more { border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+.moreSummary { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 20px; cursor: pointer; font: 600 14.5px var(--font-sans); color: var(--blue-text); list-style: none; }
+.moreSummary::-webkit-details-marker { display: none; }
+.moreSummary::after { content: "+"; margin-left: auto; font-size: 20px; font-weight: 500; }
+.more[open] > .moreSummary::after { content: "−"; }
+.moreBody { display: flex; flex-direction: column; gap: 20px; padding: 4px 20px 20px; }
+@media print { .more { border: 0; } .moreSummary { display: none; } }

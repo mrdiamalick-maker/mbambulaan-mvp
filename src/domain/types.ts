@@ -475,7 +475,7 @@ export interface Signal {
   // catégorie explicite) — jamais déduite de mots-clés libres. Les
   // signaux déjà explicitement catégorisés (convert_message_to_signal,
   // Demo World, terrain qualifié) conservent leur catégorie réelle.
-  category: "infrastructure" | "production" | "marche" | "qualite" | "securite" | "conformite" | "autre";
+  category: "infrastructure" | "production" | "marche" | "qualite" | "securite" | "conformite" | "formation" | "autre";
   title: string;
   description: string;
   trust: TrustLevel;
@@ -524,6 +524,7 @@ export const signalCategoryLabels: Record<Signal["category"], string> = {
   qualite: "Qualité",
   securite: "Sécurité",
   conformite: "Conformité",
+  formation: "Formation",
   autre: "Autre"
 };
 

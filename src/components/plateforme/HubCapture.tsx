@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Check, Loader2, MessageCircle, Phone } from "lucide-react";
 import s from "./pf.module.css";
 import t from "./terrain.module.css";
+import { recordSuivi } from "./suivi-journal";
 
 type Territory = { id: string; name: string };
 
@@ -15,6 +16,7 @@ const CATEGORIES = [
   ["securite", "Sécurité en mer"],
   ["qualite", "Qualité, hygiène, environnement"],
   ["conformite", "Conformité, immatriculation"],
+  ["formation", "Besoin de formation"],
   ["autre", "Autre"]
 ] as const;
 
@@ -55,7 +57,8 @@ export function HubCapture({ territories }: { territories: Territory[] }) {
         setDone("Message enregistré et qualifié. Il apparaît dans le flux de la Coordination.");
         setMessage("");
       } else {
-        await post({ kind: "capture_signal", channel, territoryId, category, title, description, openSituation, priority });
+        const created = await post({ kind: "capture_signal", channel, territoryId, category, title, description, openSituation, priority });
+        if (typeof created.id === "string") recordSuivi({ type: "signal", id: created.id, label: title });
         setDone(openSituation ? "Signal enregistré et situation ouverte." : "Signal enregistré.");
         setTitle("");
         setDescription("");

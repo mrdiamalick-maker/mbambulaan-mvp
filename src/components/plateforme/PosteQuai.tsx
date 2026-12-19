@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Loader2, Send } from "lucide-react";
 import s from "./pf.module.css";
 import t from "./terrain.module.css";
+import { recordSuivi } from "./suivi-journal";
 
 // Poste de quai : un relais déclare ce qu'il voit sur le quai, en quelques
 // touches. La déclaration devient un message envoyé par le numéro du poste
@@ -14,7 +15,8 @@ const KIND_CATEGORY: Record<string, { category: string; open: boolean; priority:
   besoin: { category: "autre", open: false, priority: "moyenne" },
   offre: { category: "marche", open: false, priority: "faible" },
   debarquement: { category: "production", open: false, priority: "faible" },
-  retard: { category: "securite", open: true, priority: "critique" }
+  retard: { category: "securite", open: true, priority: "critique" },
+  formation: { category: "formation", open: false, priority: "moyenne" }
 };
 
 const KINDS = [
@@ -22,6 +24,7 @@ const KINDS = [
   { key: "besoin", label: "Besoin du quai", object: "De quoi le quai a besoin ?", placeholder: "glace", build: (o: string, terr: string, d: string) => `Besoin de ${o} à ${terr}. ${d}` },
   { key: "offre", label: "Offre disponible", object: "Qu'est-ce qui est disponible ?", placeholder: "glace", build: (o: string, terr: string, d: string) => `${o} disponible à ${terr}. ${d}` },
   { key: "debarquement", label: "Débarquement", object: "Espèce et quantité", placeholder: "800 kg de sardinelle", build: (o: string, terr: string, d: string) => `Débarquement de ${o} à ${terr}. ${d}` },
+  { key: "formation", label: "Besoin de formation", object: "Sur quel sujet ?", placeholder: "sécurité en mer", build: (o: string, terr: string, d: string) => `Besoin de formation en ${o} à ${terr}. ${d}` },
   { key: "retard", label: "Pirogue en retard", object: "Pirogue concernée", placeholder: "pirogue Jambar II", build: (o: string, terr: string, d: string) => `Alerte : ${o} en retard, retour attendu à ${terr}. ${d}` }
 ];
 
@@ -71,6 +74,7 @@ export function PosteQuai({ territories, beta = false }: { territories: Array<{ 
         });
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error ?? "Envoi impossible.");
+        if (typeof payload.id === "string") recordSuivi({ type: "signal", id: payload.id, label: text });
         setSent({ id: "beta", rawContent: text, intent: meta.open ? "signal" : "observation", summary: meta.open ? "Situation ouverte et suivie par la Coordination." : "Signal enregistré." });
         setObject("");
         setDetail("");
@@ -86,8 +90,11 @@ export function PosteQuai({ territories, beta = false }: { territories: Array<{ 
         stage = next.conversation?.onboardingStage;
         guard += 1;
       }
-      const result = await post(kind.build(object.trim(), terr.name, detail.trim()).trim());
-      setSent(result.interactions[result.interactions.length - 1] ?? null);
+      const message = kind.build(object.trim(), terr.name, detail.trim()).trim();
+      const result = await post(message);
+      const last = result.interactions[result.interactions.length - 1];
+      if (last) recordSuivi({ type: "interaction", id: last.id, label: message });
+      setSent(last ?? null);
       setObject("");
       setDetail("");
     } catch (err) {

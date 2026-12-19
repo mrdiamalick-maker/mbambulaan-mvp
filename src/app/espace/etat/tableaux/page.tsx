@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Shell } from "@/components/plateforme/Shell";
-import { Card, PageHead, pf } from "@/components/plateforme/ui";
+import { Card, PageHead, pf , More } from "@/components/plateforme/ui";
 import { CategoryBars, Spark, TwoLines, WeeklyBars } from "@/components/plateforme/EtatCharts";
 import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
@@ -98,6 +98,7 @@ export default async function TableauxPage() {
               </Card>
             </div>
 
+            <More label="Situations et délais">
             <div className={pf.split}>
               <Card title="Situations ouvertes et réglées" sub="Ce qui entre et ce qui sort du suivi, chaque semaine.">
                 <TwoLines data={rows} a={{ key: "ouvertes", name: "Ouvertes" }} b={{ key: "reglees", name: "Réglées" }} />
@@ -106,6 +107,7 @@ export default async function TableauxPage() {
                 <CategoryBars data={delays.bins} height={260} />
               </Card>
             </div>
+            </More>
           </>
         )}
 
@@ -124,6 +126,7 @@ export default async function TableauxPage() {
           </Card>
         </div>
 
+        <More label="Sujets, réponse aux besoins et détail par territoire">
         <div className={pf.split}>
           <Card title="De quoi parle le terrain" sub="Sujets des messages compris, tous territoires.">
             <HBars rows={themes} tone="#009BD1" />
@@ -174,6 +177,7 @@ export default async function TableauxPage() {
             ))}
           </div>
         </Card>
+        </More>
       </div>
     </Shell>
   );

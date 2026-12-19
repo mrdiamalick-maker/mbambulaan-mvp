@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, BriefcaseBusiness, LifeBuoy, Waves, Fish, HandHeart, Scale } from "lucide-react";
 import type { ReactNode } from "react";
 import { Shell } from "@/components/plateforme/Shell";
-import { PageHead, pf, PhotoBand } from "@/components/plateforme/ui";
+import { PageHead, pf , More } from "@/components/plateforme/ui";
 import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
 import { decisionQueue } from "@/domain/plateforme";
@@ -51,7 +51,6 @@ export default async function ImpactsPage() {
           lead="Emploi des jeunes, sécurité en mer, climat, économie bleue, inclusion des femmes, transparence : ce que Mbàmbulaan change sur le littoral, mesuré en continu, et ce que les partenaires peuvent financer."
           takeaway="Chaque franc investi dans Mbàmbulaan se relie à des emplois, des vies protégées, du poisson sauvé et des décisions tracées."
         />
-        <PhotoBand src="/images/photos/littoral-climat.jpg" alt="Un village de pêcheurs protège son quai de l'érosion" title="Emploi, sécurité, climat, économie bleue : des impacts concrets sur chaque quai." />
 
         <section className={i.why} aria-label="Pourquoi maintenant">
           {WHY.map((w) => (
@@ -63,6 +62,7 @@ export default async function ImpactsPage() {
           ))}
         </section>
 
+        <More label="Le modèle de financement">
         <section className={i.frame} aria-labelledby="modele-titre">
           <div className={i.frameHead}>
             <h2 id="modele-titre" className={i.frameTitle}>Le modèle : une fabrique de projets finançables</h2>
@@ -73,6 +73,7 @@ export default async function ImpactsPage() {
           <h3 className={i.frameTitle} style={{ fontSize: 18 }}>Ce que chacun y gagne</h3>
           <Gains />
         </section>
+        </More>
 
         <div className={i.grid}>
           {views.map((v) => (
@@ -93,6 +94,7 @@ export default async function ImpactsPage() {
           ))}
         </div>
 
+        <More label="Le cadre de résultats du pilote">
         <section className={i.frame}>
           <div className={i.frameHead}>
             <h2 className={i.frameTitle}>Cadre de résultats du pilote</h2>
@@ -109,6 +111,7 @@ export default async function ImpactsPage() {
             </table>
           </div>
         </section>
+        </More>
 
         <div className={i.foot}>
           <span>{isBeta() ? "Indicateurs calculés sur les données du pilote." : "Indicateurs calculés sur les données de démonstration. Aucun partenaire n'est engagé à ce stade."}</span>

@@ -91,6 +91,7 @@ export async function openSituationFromSignal(session: Session, signalId: string
 }
 
 const SUBJECT_CATEGORY: Array<[string, Signal["category"]]> = [
+  ["formation", "formation"],
   ["sécurité", "securite"],
   ["houle", "infrastructure"],
   ["érosion", "infrastructure"],

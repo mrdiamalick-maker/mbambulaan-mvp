@@ -21,12 +21,14 @@ import {
   Leaf,
   Rocket,
   Target,
-  ChartColumn
+  ChartColumn,
+  GraduationCap
 } from "lucide-react";
 import s from "./pf.module.css";
 import { inter, poppins } from "@/components/launch/fonts";
 import { LogoutButton } from "./LogoutButton";
 import { VisiteGuidee } from "./VisiteGuidee";
+import { SuiviBar } from "./SuiviBar";
 import { ScrollActive } from "./ScrollActive";
 import { roleLabels } from "@/domain/plateforme";
 import type { Space, SpaceContext } from "@/server/plateforme-access";
@@ -55,6 +57,7 @@ export const NAV: Record<Space, NavItem[]> = {
     { key: "infrastructures", group: "Décider", label: "Infrastructures", href: "/espace/etat/infrastructures", icon: <Snowflake {...ICON} /> },
     { key: "programmes", group: "Décider", label: "Programmes", href: "/espace/etat/programmes", icon: <ClipboardList {...ICON} /> },
     { key: "informer", group: "Informer", label: "Informer le terrain", href: "/espace/etat/informer", icon: <Megaphone {...ICON} /> },
+    { key: "capacites", group: "Informer", label: "Capacités à renforcer", href: "/espace/etat/capacites", icon: <GraduationCap {...ICON} /> },
     { key: "impacts", group: "Développer", label: "Impacts et financements", href: "/espace/etat/impacts", icon: <Leaf {...ICON} /> },
     { key: "portefeuille", group: "Développer", label: "Projets à financer", href: "/espace/etat/portefeuille", icon: <HandCoins {...ICON} /> },
     { key: "accelerateur", group: "Développer", label: "Accélérateur et conseil", href: "/espace/etat/accelerateur", icon: <Rocket {...ICON} /> },
@@ -65,6 +68,7 @@ export const NAV: Record<Space, NavItem[]> = {
     { key: "capter", group: "Traiter", label: "Capter un signal", href: "/espace/hub/capter", icon: <ClipboardPen {...ICON} /> },
     { key: "relations", group: "Traiter", label: "Besoins et capacités", href: "/espace/hub/relations", icon: <ArrowLeftRight {...ICON} /> },
     { key: "situations", group: "Traiter", label: "Situations", href: "/espace/hub/situations", icon: <Waypoints {...ICON} /> },
+    { key: "formation", group: "Traiter", label: "Besoins en formation", href: "/espace/hub/formation", icon: <GraduationCap {...ICON} /> },
     { key: "equipements", group: "Le réseau", label: "Équipements", href: "/espace/hub/equipements", icon: <Snowflake {...ICON} /> },
     { key: "reseau", group: "Le réseau", label: "Réseau et relais", href: "/espace/hub/reseau", icon: <Network {...ICON} /> },
     { key: "campagnes", group: "Le réseau", label: "Campagnes à relayer", href: "/espace/hub/campagnes", icon: <Megaphone {...ICON} /> },
@@ -150,7 +154,7 @@ export function Shell({
             <LogoutButton className={s.logout} />
           </div>
         </aside>
-        <main className={s.content}><ScrollActive />{children}{ctx.session.demo && <VisiteGuidee />}</main>
+        <main className={s.content}><ScrollActive /><SuiviBar />{children}{ctx.session.demo && <VisiteGuidee />}</main>
       </div>
     </div>
   );

@@ -39,6 +39,9 @@ const OBSERVATION_MARKERS = ["sont rentrees", "a augmente", "a baisse", "a chute
 // avant le nom d'une espèce, pour qu'une demande d'acheteur reste une
 // demande d'acheteur.
 const SUBJECT_MARKERS: Array<{ pattern: string; subject: string }> = [
+  { pattern: "formation", subject: "formation" },
+  { pattern: "former ", subject: "formation" },
+  { pattern: "apprendre", subject: "formation" },
   { pattern: "breche", subject: "sécurité en mer" },
   { pattern: "chavire", subject: "sécurité en mer" },
   { pattern: "gilet", subject: "sécurité en mer" },

@@ -6,7 +6,7 @@ import m from "./modele.module.css";
 // ce sont des cibles. Le programme ne recourt pas à l'endettement.
 
 export const CYCLE = [
-  { title: "Le terrain signale", text: "des besoins prouvés" },
+  { title: "Le terrain signale", text: "besoins et besoins en formation" },
   { title: "La Coordination qualifie", text: "des données fiables" },
   { title: "L'État priorise", text: "et informe le terrain" },
   { title: "Les projets sont montés", text: "des dossiers prêts à financer" },
@@ -18,7 +18,7 @@ export const GAINS = [
   { who: "L'État", text: "Des projets prêts à présenter à ses partenaires, des fonds extérieurs captés, des résultats prouvés, sans endettement." },
   { who: "Les partenaires de développement", text: "Des projets nés du terrain, alignés sur les priorités nationales, suivis et mesurés jusqu'au résultat." },
   { who: "Les entreprises", text: "Une RSE mesurable et visible, un ancrage local, et de nouveaux marchés : froid, équipements, services." },
-  { who: "Les communautés", text: "Des réponses à leurs signaux, l'accès aux dispositifs de l'État, des emplois pour les jeunes et des revenus." }
+  { who: "Les communautés", text: "Des réponses à leurs signaux, l'accès aux dispositifs et aux formations de l'État, des emplois pour les jeunes et des revenus." }
 ];
 
 export const SOURCES = [

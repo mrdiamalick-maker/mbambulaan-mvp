@@ -90,6 +90,7 @@ export const signalCategoryLabels: Record<string, string> = {
   qualite: "Qualité",
   securite: "Sécurité",
   conformite: "Conformité",
+  formation: "Formation",
   autre: "Autre"
 };
 
@@ -436,6 +437,7 @@ export function opportunityTracks(state: ProductState): OpportunityTrack[] {
   const waQuai = about("débarquement", "assainissement", "houle et érosion côtière", "pollution");
   const waSea = about("sécurité en mer", "moteur", "carburant");
   const waSkills = about("moteur", "filets");
+  const trainingSignals = state.signals.filter((sg) => sg.category === "formation");
   const quote = (list: typeof voices) =>
     [...list].sort((a, b) => b.receivedAt.localeCompare(a.receivedAt)).map((i) => `« ${i.rawContent} » — ${territoryName(state, interactionTerritory(i))}`);
   const EXAMPLES_BY_TRACK: Record<string, string[]> = {
@@ -513,10 +515,11 @@ export function opportunityTracks(state: ProductState): OpportunityTrack[] {
       tomorrow: "Des formations ciblées et de nouveaux métiers qui restent sur le littoral.",
       evidence: [
         { label: "Demandes d'équipement, de maintenance ou de formation", value: trainingRequests.length },
-        { label: "Messages sur les moteurs et les filets", value: waSkills.length }
+        { label: "Messages sur les moteurs et les filets", value: waSkills.length },
+        { label: "Besoins de formation remontés des quais", value: trainingSignals.length }
       ],
       examples: [],
-      territories: terr([...waSkills.map(interactionTerritory), ...trainingRequests.map((r) => r.territoryId)]),
+      territories: terr([...waSkills.map(interactionTerritory), ...trainingRequests.map((r) => r.territoryId), ...trainingSignals.map((sg) => sg.territoryId)]),
       strength: 0
     }
   ];

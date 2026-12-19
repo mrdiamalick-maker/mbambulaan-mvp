@@ -1,5 +1,5 @@
 import { Shell } from "@/components/plateforme/Shell";
-import { PageHead, PhotoBand, Stat, pf } from "@/components/plateforme/ui";
+import { PageHead, Stat, pf , More } from "@/components/plateforme/ui";
 import { CampaignCards, DispositifCards } from "@/components/plateforme/Informer";
 import { CampaignComposer } from "@/components/plateforme/CampaignComposer";
 import { getState } from "@/server/repository";
@@ -30,7 +30,6 @@ export default async function InformerPage() {
           lead="Beaucoup d'acteurs ignorent les dispositifs que l'État a mis en place. Mbàmbulaan les relaie par les relais de quai, les comités de quai et des messages ciblés en wolof et en français, puis mesure qui a été informé et qui a engagé la démarche."
           takeaway="Un dispositif que personne ne connaît ne sert à rien : Mbàmbulaan en fait un dispositif utilisé, et le mesure."
         />
-        <PhotoBand src="/images/photos/hub-relais.jpg" alt="Une relais de quai explique un dispositif à deux pêcheurs" title="Du ministère au quai : l'information arrive, et les questions remontent." text="Les dispositifs sont réels et sourcés ; les campagnes et leurs chiffres sont des données de démonstration." />
         <div className={`${pf.grid} ${pf.g4}`}>
           <Stat label="Dispositifs à relayer" value={DISPOSITIFS.length} detail="Sourcés, portés par l'État" />
           <Stat label="Campagnes" value={list.length} detail="Préparées, validées ou en diffusion" />
@@ -41,6 +40,7 @@ export default async function InformerPage() {
         <h2 style={{ margin: "8px 0 0", font: "700 20px/28px var(--font-display, Poppins)", color: "#042442" }}>Campagnes en cours</h2>
         <CampaignCards list={list} />
 
+        <More label="Préparer une campagne, et les dispositifs à relayer">
         <div className={pf.split}>
           <CampaignComposer
             dispositifs={DISPOSITIFS.map((d) => ({ id: d.id, title: d.title, roles: d.roles }))}
@@ -60,6 +60,7 @@ export default async function InformerPage() {
 
         <h2 style={{ margin: "8px 0 0", font: "700 20px/28px var(--font-display, Poppins)", color: "#042442" }}>Les dispositifs à relayer</h2>
         <DispositifCards />
+        </More>
       </div>
     </Shell>
   );

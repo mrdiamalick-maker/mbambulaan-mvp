@@ -13,7 +13,7 @@ export function PageHead({ over, title, lead, aside, takeaway }: { over: string;
         <div className={s.headText}>
           <span className={s.over}>{over}</span>
           <h1 className={s.title}>{title}</h1>
-          {lead && <p className={s.lead}>{lead}</p>}
+          {lead && !takeaway && <p className={s.lead}>{lead}</p>}
         </div>
         {aside ?? <span className={s.demoTag}>{isBeta() ? "Version bêta · pilote" : "Données de démonstration"}</span>}
       </div>
@@ -21,6 +21,16 @@ export function PageHead({ over, title, lead, aside, takeaway }: { over: string;
         <p className={s.takeaway}><span className={s.takeawayLabel}>À retenir</span>{takeaway}</p>
       )}
     </header>
+  );
+}
+
+// Allègement : le détail secondaire d'une page reste accessible, replié.
+export function More({ label = "Voir le détail", children }: { label?: string; children: ReactNode }) {
+  return (
+    <details className={s.more}>
+      <summary className={s.moreSummary}>{label}</summary>
+      <div className={s.moreBody}>{children}</div>
+    </details>
   );
 }
 

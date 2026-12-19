@@ -1,12 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, FileText, Landmark, Leaf, Map as MapIcon, Radar, Rocket, Smartphone, TriangleAlert } from "lucide-react";
+import { ArrowRight, FileText, Landmark, Map as MapIcon, Radar, Smartphone, TriangleAlert } from "lucide-react";
 import { SpaceVideo } from "@/components/launch/VideoCards";
 import { Shell } from "@/components/plateforme/Shell";
 import { PriorityPill, pf } from "@/components/plateforme/ui";
-import { AtlasPro } from "@/components/plateforme/AtlasPro";
-import { Spark } from "@/components/plateforme/EtatCharts";
-import { atlasData } from "@/domain/plateforme-atlas";
-import { priorityViews, voices } from "@/domain/plateforme-analytics";
+import { voices } from "@/domain/plateforme-analytics";
 import { liveFeed } from "@/domain/plateforme-live";
 import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
@@ -19,7 +16,7 @@ export const dynamic = "force-dynamic";
 
 // Vue nationale : un briefing, pas un tableau de bord. En haut, l'essentiel
 // en une phrase et quatre chiffres ; puis le fil vivant Terrain → Coordination →
-// État ; ce qui demande attention ; les priorités ; l'Atlas.
+// État ; ce qui demande attention. Le détail vit dans les autres pages.
 
 function ago(iso: string | undefined, now: number) {
   if (!iso) return "";
@@ -40,21 +37,18 @@ export default async function EtatVueNationale() {
   const alerts = alertsWithNames(state);
   const territories = territorySummaries(state, alerts);
   const queue = decisionQueue(state).sort((a, b) => PRIORITY_RANK.indexOf(a.priority) - PRIORITY_RANK.indexOf(b.priority) || b.ageDays - a.ageDays);
-  const priorities = priorityViews(state);
-  const atlas = atlasData(state);
   const allVoices = voices(state);
   const week = allVoices.filter((x) => now - new Date(x.at).getTime() < 7 * 86_400_000).length;
   const open = state.situations.filter((s) => s.status !== "reglee" && s.status !== "resultat");
   const settled = state.situations.filter((s) => s.status === "reglee" || s.status === "resultat").length;
   const critical = territories.filter((t) => t.health === "critique");
-  const topPriority = [...priorities].sort((a, b) => b.open - a.open)[0];
 
-  const incoming = liveFeed(state, 4);
+  const incoming = liveFeed(state, 3);
   const inHub = [...open]
     .filter((s) => ["coordination", "intervention", "priorisee", "qualification"].includes(s.status))
     .sort((a, b) => (b.history[b.history.length - 1]?.at ?? "").localeCompare(a.history[a.history.length - 1]?.at ?? ""))
-    .slice(0, 4);
-  const waiting = queue.slice(0, 4);
+    .slice(0, 3);
+  const waiting = queue.slice(0, 3);
 
   const brief = [
     `${week} remontée${week > 1 ? "s" : ""} du terrain cette semaine`,
@@ -72,7 +66,7 @@ export default async function EtatVueNationale() {
           <div className={v.heroInner}>
             <span className={v.over}>Mbàmbulaan État · Vue nationale{isBeta() ? "" : " · Données de démonstration"}</span>
             <h1 className={v.title}>Le littoral, cette semaine</h1>
-            <p className={v.brief}>{brief.join(" · ")}.{topPriority ? ` Priorité la plus active : ${topPriority.title.toLowerCase()}.` : ""}</p>
+            <p className={v.brief}>{brief.join(" · ")}.</p>
             <div className={v.kpis}>
               <div><b>{allVoices.length}</b><span>remontées du terrain</span></div>
               <div><b>{open.length}</b><span>situations suivies</span></div>
@@ -132,7 +126,7 @@ export default async function EtatVueNationale() {
               <h2 className={v.h2}>Ce que le croisement des signaux annonce</h2>
             </div>
             <div className={v.alerts}>
-              {alerts.slice(0, 3).map((alert) => (
+              {alerts.slice(0, 2).map((alert) => (
                 <div key={alert.id} className={`${v.alert} ${alert.attentionLevel === "critique" ? v.alertCritical : ""}`}>
                   <TriangleAlert size={20} />
                   <span className={v.alertTitle}>{alert.title}</span>
@@ -143,49 +137,6 @@ export default async function EtatVueNationale() {
           </section>
         )}
 
-        <section className={v.block}>
-          <div className={v.headRow}>
-            <div className={v.head}>
-              <span className={pf.over}>Priorités nationales</span>
-              <h2 className={v.h2}>Ce que le terrain dit des priorités de l&apos;État</h2>
-            </div>
-            <Link href="/espace/etat/priorites" className={pf.link}>Voir le détail <ArrowRight size={16} /></Link>
-          </div>
-          <div className={v.prios}>
-            {priorities.map((p) => (
-              <Link key={p.key} href="/espace/etat/priorites" className={v.prio}>
-                <span className={v.prioTitle}>{p.title}</span>
-                <span className={v.prioFigures}><b>{p.voices}</b> remontées · <b>{p.open}</b> ouvertes · <b>{p.settled}</b> réglées</span>
-                <Spark values={p.trend} height={30} />
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        <section className={v.block}>
-          <div className={v.headRow}>
-            <div className={v.head}>
-              <span className={pf.over}>Atlas du littoral</span>
-              <h2 className={v.h2}>{territories.length} territoires, {territories.reduce((s, t) => s + t.quais, 0)} quais suivis</h2>
-            </div>
-            <Link href="/espace/etat/atlas" className={pf.link}>Ouvrir en grand <ArrowRight size={16} /></Link>
-          </div>
-          <AtlasPro points={atlas.points} totals={atlas.totals} />
-        </section>
-
-        <section className={v.next}>
-          {[
-            { href: "/espace/etat/impacts", icon: <Leaf size={20} />, title: "Impacts et financements", text: "Emploi, sécurité, climat, économie bleue : ce que le programme change." },
-            { href: "/espace/etat/accelerateur", icon: <Rocket size={20} />, title: "Accélérateur et conseil", text: "Des signaux aux opportunités, aux projets et aux programmes." },
-            { href: "/espace/etat/note", icon: <FileText size={20} />, title: "Note de situation", text: "Une page de synthèse pour le ministre et les décideurs." }
-          ].map((n) => (
-            <Link key={n.href} href={n.href} className={v.nextCard}>
-              <span className={v.nextIcon}>{n.icon}</span>
-              <span className={v.nextTitle}>{n.title}</span>
-              <span className={v.nextText}>{n.text}</span>
-            </Link>
-          ))}
-        </section>
       </div>
     </Shell>
   );
