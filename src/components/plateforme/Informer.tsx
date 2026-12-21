@@ -1,4 +1,5 @@
-import { ExternalLink } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ExternalLink, GraduationCap, LifeBuoy, Megaphone } from "lucide-react";
 import { Card, Pill, pf } from "@/components/plateforme/ui";
 import { CHANNELS, DISPOSITIFS, campaignStatusLabels, type campaigns } from "@/domain/dispositifs";
 
@@ -48,5 +49,29 @@ export function CampaignCards({ list, forRelay = false }: { list: ReturnType<typ
         </Card>
       ))}
     </div>
+  );
+}
+
+// Prévention des départs en mer : les CLPA, relais de prévention, avec
+// les trois gestes que la ministre leur demande et ce que Mbàmbulaan apporte.
+export function PreventionPanel({ view }: { view: { informed: number; quais: number; seaAlerts: number; training: number } }) {
+  const items = [
+    { icon: <Megaphone size={18} />, title: "Sensibiliser", text: "La campagne de prévention relayée par les CLPA et les relais de quai.", value: `${view.informed} personnes informées · ${view.quais} quais`, href: "/espace/hub/campagnes" },
+    { icon: <LifeBuoy size={18} />, title: "Veiller et alerter", text: "Les alertes de sécurité en mer remontées des quais et suivies jusqu'à l'État.", value: `${view.seaAlerts} alertes sur 30 jours`, href: "/espace/etat/decisions" },
+    { icon: <GraduationCap size={18} />, title: "Proposer d'autres voies", text: "Formations et financements reliés aux besoins exprimés par les jeunes.", value: `${view.training} besoins de formation`, href: "/espace/etat/capacites" }
+  ];
+  return (
+    <Card title="Prévenir les départs en mer : les CLPA en première ligne" sub="Le 21 décembre 2026, la ministre a demandé aux CLPA de devenir des relais de prévention. Mbàmbulaan leur en donne les moyens, et rend compte de leur action.">
+      <div className={`${pf.grid} ${pf.g3}`} style={{ gap: 12 }}>
+        {items.map((it) => (
+          <Link key={it.title} href={it.href} style={{ display: "flex", flexDirection: "column", gap: 6, padding: "14px 16px", borderRadius: 12, background: "#F6F6F6", color: "#042442", textDecoration: "none" }}>
+            <span style={{ display: "flex", alignItems: "center", gap: 8, font: "700 15px var(--font-display, Poppins)", color: "#004C93" }}><span aria-hidden="true">{it.icon}</span>{it.title}</span>
+            <span style={{ font: "400 14px/21px var(--font-ui)" }}>{it.text}</span>
+            <span style={{ display: "flex", alignItems: "center", gap: 6, font: "600 13.5px/20px var(--font-ui)", color: "#004C93" }}>{it.value} <ArrowRight size={14} /></span>
+          </Link>
+        ))}
+      </div>
+      <span className={pf.small}>Mbàmbulaan agit pour la prévention et la sécurité en mer. Il ne suit aucune personne : le renseignement relève des forces de défense et de sécurité.</span>
+    </Card>
   );
 }

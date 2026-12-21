@@ -56,7 +56,7 @@ export const PILLARS: Array<{ title: string; text: string; photo: string; alt: s
 export const PEOPLE: Array<{ title: string; text: string; photo: string; alt: string }> = [
   { title: "Les relais de quai", text: "Recrutés dans la communauté et formés, ils recueillent les signaux, vérifient sur place et reviennent vers chacun.", photo: "/images/photos/hub-relais.jpg", alt: "Une relais de quai échange avec des pêcheurs" },
   { title: "La cellule de coordination", text: "De jeunes opérateurs qui qualifient chaque signal et suivent chaque situation avec les services concernés.", photo: "/images/photos/hub-coordination.jpg", alt: "De jeunes opérateurs suivent les signaux sur une carte du littoral" },
-  { title: "Les comités de quai", text: "Avec les CLPA, les organisations professionnelles et les collectivités : le programme se construit avec ceux qui vivent le quai.", photo: "/images/photos/femmes-transformation.jpg", alt: "Des femmes transformatrices au travail dans une aire aménagée" },
+  { title: "Les comités de quai", text: "Avec les CLPA, relais de prévention sur chaque quai, les organisations professionnelles et les collectivités : le programme se construit avec ceux qui vivent le quai.", photo: "/images/photos/femmes-transformation.jpg", alt: "Des femmes transformatrices au travail dans une aire aménagée" },
   { title: "La formation", text: "Mbàmbulaan repère les besoins en formation sur chaque quai et les relie aux formations existantes, comme celles du 3FPT.", photo: "/images/photos/jeunes-formation.jpg", alt: "Une formation de jeunes du littoral sur la plage" }
 ];
 

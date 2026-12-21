@@ -1,6 +1,7 @@
 import { Shell } from "@/components/plateforme/Shell";
 import { PageHead, Stat, pf , More } from "@/components/plateforme/ui";
-import { CampaignCards, DispositifCards } from "@/components/plateforme/Informer";
+import { CampaignCards, DispositifCards, PreventionPanel } from "@/components/plateforme/Informer";
+import { preventionView } from "@/domain/prevention";
 import { CampaignComposer } from "@/components/plateforme/CampaignComposer";
 import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
@@ -37,8 +38,13 @@ export default async function InformerPage() {
           <Stat label="Démarches engagées" value={steps} detail="Suite à une campagne" />
         </div>
 
+        <PreventionPanel view={preventionView(state)} />
+
         <h2 style={{ margin: "8px 0 0", font: "700 20px/28px var(--font-display, Poppins)", color: "#042442" }}>Campagnes en cours</h2>
-        <CampaignCards list={list} />
+        <CampaignCards list={list.filter((c) => c.status === "diffusion")} />
+        <More label="Campagnes en préparation ou validées">
+          <CampaignCards list={list.filter((c) => c.status !== "diffusion")} />
+        </More>
 
         <More label="Préparer une campagne, et les dispositifs à relayer">
         <div className={pf.split}>

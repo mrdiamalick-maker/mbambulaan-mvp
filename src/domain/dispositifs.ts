@@ -22,6 +22,16 @@ export type Dispositif = {
 
 export const DISPOSITIFS: Dispositif[] = [
   {
+    id: "prevention-clpa",
+    title: "Prévenir les départs en mer avec les CLPA",
+    porteur: "Ministère des Pêches et de l'Économie maritime, avec les CLPA",
+    pourQui: "Les jeunes des communautés de pêche et leurs familles",
+    ceQueCestQuoi: "Les CLPA deviennent des relais de prévention : campagnes de sensibilisation et comités d'alerte dans des sites pilotes, avec les services des pêches.",
+    fait: "Annoncé le 21 décembre 2026 par la ministre des Pêches, Amy Mara Dièye.",
+    source: { label: "Seneweb, 21 décembre 2026", url: "https://www.seneweb.com/fr/news/Societe/migration-clandestine-amy-mara-appelle-les-clpa-a-la-rescousse-les-acteurs-reclament-des-moyens-pour-agir_n_999007075.html" },
+    roles: ["capitaine", "mareyeur", "transformateur", "prestataire"]
+  },
+  {
     id: "permis",
     title: "Permis de pêche artisanale et immatriculation des pirogues",
     porteur: "Ministère des Pêches et de l'Économie maritime",
@@ -75,7 +85,7 @@ export const DISPOSITIFS: Dispositif[] = [
 
 export const CHANNELS = [
   { key: "relais", label: "Relais de quai, de vive voix" },
-  { key: "comite", label: "Comité de quai" },
+  { key: "comite", label: "Comité de quai (CLPA)" },
   { key: "vocal", label: "Message vocal en wolof" },
   { key: "sms", label: "SMS ou WhatsApp" },
   { key: "radio", label: "Radio communautaire" }
@@ -90,6 +100,8 @@ export const campaignStatusLabels: Record<CampaignStatus, string> = {
 };
 
 const CAMPAIGNS: Array<{ id: string; dispositif: string; status: CampaignStatus; channels: string[]; message: string; territories: "tous" | string[] }> = [
+  { id: "cmp-prevention", dispositif: "prevention-clpa", status: "diffusion", channels: ["comite", "relais", "vocal", "radio"], territories: "tous",
+    message: "Partir en pirogue, c'est risquer sa vie. Avant de décider, parlez-en à votre CLPA : des formations et des financements existent ici. Votre relais vous oriente." },
   { id: "cmp-permis", dispositif: "permis", status: "diffusion", channels: ["relais", "vocal", "radio"], territories: "tous",
     message: "Votre pirogue a-t-elle son permis de pêche artisanale ? Renseignez-vous auprès du service des pêches ou de votre CLPA. Votre relais peut vous orienter." },
   { id: "cmp-gilets", dispositif: "gilets", status: "validee", channels: ["relais", "comite", "vocal"], territories: "tous",
