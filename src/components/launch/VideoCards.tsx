@@ -1,4 +1,5 @@
 import v from "./videos.module.css";
+import { LEVEL_VIDEOS_EN } from "./content-en";
 
 // Les vidéos du programme, niveau par niveau. La vidéo État publique reste
 // générale ; la visite détaillée de l'espace État n'est visible que dans
@@ -9,10 +10,11 @@ export const LEVEL_VIDEOS = [
   { key: "etat", over: "Niveau 3", title: "État", text: "Voir, décider, développer.", src: "/video/niveau-etat.mp4", poster: "/video/niveau-etat.jpg" }
 ];
 
-export function VideoCards({ dark = false }: { dark?: boolean }) {
+export function VideoCards({ dark = false, lang = "fr" }: { dark?: boolean; lang?: "fr" | "en" }) {
+  const items = lang === "en" ? LEVEL_VIDEOS_EN : LEVEL_VIDEOS;
   return (
     <div className={v.grid}>
-      {LEVEL_VIDEOS.map((item) => (
+      {items.map((item) => (
         <figure key={item.key} className={`${v.card} ${dark ? v.dark : ""}`}>
           <video className={v.video} controls preload="none" poster={item.poster} playsInline>
             <source src={item.src} type="video/mp4" />

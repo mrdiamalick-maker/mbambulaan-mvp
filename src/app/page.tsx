@@ -7,7 +7,8 @@ import { LaunchPage } from "@/components/launch/LaunchPage";
 export const metadata: Metadata = {
   title: "Mbàmbulaan — Du quai à la décision, en un message",
   description:
-    "Mbàmbulaan, programme de développement de la pêche artisanale et de l'économie maritime au Sénégal : les signaux de chaque quai, suivis jusqu'au résultat, au service de l'État et de ses partenaires."
+    "Mbàmbulaan, programme de développement de la pêche artisanale et de l'économie maritime au Sénégal : les signaux de chaque quai, suivis jusqu'au résultat, au service de l'État et de ses partenaires.",
+  alternates: { canonical: "/", languages: { fr: "/", en: "/en" } }
 };
 
 export default function HomePage() {

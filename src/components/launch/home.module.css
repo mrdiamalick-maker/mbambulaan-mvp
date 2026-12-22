@@ -1,5 +1,5 @@
 .navActions { display: flex; align-items: center; gap: 16px; }
-.login { font-size: 15px; font-weight: 600; color: #ffffff; text-decoration: none; opacity: 0.85; }
+.login { font-size: 15px; font-weight: 600; white-space: nowrap; color: #ffffff; text-decoration: none; opacity: 0.85; }
 .login:hover { opacity: 1; }
 
 .heroGrid {

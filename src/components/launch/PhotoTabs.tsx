@@ -21,7 +21,7 @@ export type PhotoTab = {
   cta?: string;
 };
 
-export function PhotoTabs({ items, dark = false }: { items: PhotoTab[]; dark?: boolean }) {
+export function PhotoTabs({ items, dark = false, lang = "fr" }: { items: PhotoTab[]; dark?: boolean; lang?: "fr" | "en" }) {
   const [active, setActive] = useState(0);
   const id = useId();
   const item = items[active];
@@ -36,7 +36,7 @@ export function PhotoTabs({ items, dark = false }: { items: PhotoTab[]; dark?: b
 
   return (
     <div className={`${t.wrap} ${dark ? t.dark : ""}`}>
-      <div className={t.tabs} role="tablist" aria-label="Choisir">
+      <div className={t.tabs} role="tablist" aria-label={lang === "en" ? "Choose" : "Choisir"}>
         {items.map((it, i) => (
           <button
             key={it.key}
@@ -77,7 +77,7 @@ export function PhotoTabs({ items, dark = false }: { items: PhotoTab[]; dark?: b
             {item.tag && <span className={t.tag}>{item.tag}</span>}
             {item.href && (
               <a href={item.href} className={t.cta}>
-                {item.cta ?? "En savoir plus"}
+                {item.cta ?? (lang === "en" ? "Learn more" : "En savoir plus")}
                 <span className={t.ctaIcon}><ArrowRight size={16} /></span>
               </a>
             )}

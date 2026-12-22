@@ -1,4 +1,5 @@
 import m from "./modele.module.css";
+import { CYCLE_EN, GAINS_EN } from "./content-en";
 
 // Le modèle du programme : un cercle vertueux qui va du signal du terrain
 // au financement des projets, puis aux résultats mesurés ; ce que chaque
@@ -34,7 +35,9 @@ const pos = (k: number) => {
   return { x: CX + R * Math.cos(a), y: CY + R * Math.sin(a) };
 };
 
-export function Cercle({ dark = false }: { dark?: boolean }) {
+export function Cercle({ dark = false, lang = "fr" }: { dark?: boolean; lang?: "fr" | "en" }) {
+  const en = lang === "en";
+  const cycle = en ? CYCLE_EN : CYCLE;
   const ink = dark ? "#ffffff" : "#042442";
   const quiet = dark ? "#c8d6e3" : "#69727d";
   const ring = dark ? "#1e4670" : "#dce3ea";
@@ -48,21 +51,21 @@ export function Cercle({ dark = false }: { dark?: boolean }) {
   };
   return (
     <div className={m.cycle}>
-      <svg className={m.svg} viewBox="-200 0 960 560" role="img" aria-label="Un cercle vertueux : du signal du terrain au financement des projets, puis aux résultats mesurés">
+      <svg className={m.svg} viewBox="-200 0 960 560" role="img" aria-label={en ? "A virtuous circle: from the field signal to project funding, then measured results" : "Un cercle vertueux : du signal du terrain au financement des projets, puis aux résultats mesurés"}>
         <defs>
           <marker id="cycle-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0 0L10 5L0 10z" fill="#009bd1" />
           </marker>
         </defs>
         <circle cx={CX} cy={CY} r={R} fill="none" stroke={ring} strokeWidth="2" />
-        {CYCLE.map((_, k) => {
+        {cycle.map((_, k) => {
           const a1 = ((-90 + k * 60 + 14) * Math.PI) / 180;
           const a2 = ((-90 + (k + 1) * 60 - 14) * Math.PI) / 180;
           return (
             <path key={`arc-${k}`} d={`M${CX + R * Math.cos(a1)} ${CY + R * Math.sin(a1)} A${R} ${R} 0 0 1 ${CX + R * Math.cos(a2)} ${CY + R * Math.sin(a2)}`} fill="none" stroke="#009bd1" strokeWidth="2.5" markerEnd="url(#cycle-arrow)" />
           );
         })}
-        {CYCLE.map((step, k) => {
+        {cycle.map((step, k) => {
           const p = pos(k), l = label(k), money = k === 4;
           return (
             <g key={step.title}>
@@ -73,27 +76,28 @@ export function Cercle({ dark = false }: { dark?: boolean }) {
             </g>
           );
         })}
-        <text x={CX} y={CY - 14} textAnchor="middle" fontSize="22" fontWeight="700" fill={dark ? "#9fd6f2" : "#004c93"}>Un cercle vertueux</text>
-        <text x={CX} y={CY + 14} textAnchor="middle" fontSize="16" fill={quiet}>chaque projet réussi</text>
-        <text x={CX} y={CY + 36} textAnchor="middle" fontSize="16" fill={quiet}>attire le suivant</text>
+        <text x={CX} y={CY - 14} textAnchor="middle" fontSize="22" fontWeight="700" fill={dark ? "#9fd6f2" : "#004c93"}>{en ? "A virtuous circle" : "Un cercle vertueux"}</text>
+        <text x={CX} y={CY + 14} textAnchor="middle" fontSize="16" fill={quiet}>{en ? "each successful project" : "chaque projet réussi"}</text>
+        <text x={CX} y={CY + 36} textAnchor="middle" fontSize="16" fill={quiet}>{en ? "attracts the next" : "attire le suivant"}</text>
       </svg>
       <ol className={m.list}>
-        {CYCLE.map((step, k) => (
+        {cycle.map((step, k) => (
           <li key={step.title} className={m.item}>
             <span className={`${m.num} ${k === 4 ? m.numMoney : ""}`}>{k + 1}</span>
             <span><b>{step.title}</b> · {step.text}</span>
           </li>
         ))}
-        <li className={m.loop}>Puis le cercle recommence : chaque projet réussi attire le suivant.</li>
+        <li className={m.loop}>{en ? "Then the circle starts again: each successful project attracts the next." : "Puis le cercle recommence : chaque projet réussi attire le suivant."}</li>
       </ol>
     </div>
   );
 }
 
-export function Gains({ dark = false }: { dark?: boolean }) {
+export function Gains({ dark = false, lang = "fr" }: { dark?: boolean; lang?: "fr" | "en" }) {
+  const gains = lang === "en" ? GAINS_EN : GAINS;
   return (
     <div className={m.gains}>
-      {GAINS.map((g) => (
+      {gains.map((g) => (
         <div key={g.who} className={`${m.gain} ${dark ? m.gainDark : ""}`}>
           <span className={m.who}>{g.who}</span>
           <p className={m.text}>{g.text}</p>
