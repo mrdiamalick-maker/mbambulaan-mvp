@@ -19,11 +19,11 @@ export const QUESTIONS: Array<{ q: string; a: string[] }> = [
     ]
   },
   {
-    q: "Pourquoi Epic Conseil ?",
+    q: "Pourquoi Mbàmbulaan ?",
     a: [
       "Notre métier : piloter des programmes et suivre des résultats.",
       "Les experts de la pêche restent la filière, les CLPA et les services de l'État.",
-      "La plateforme existe déjà : elle peut être testée dès maintenant."
+      "Nous avons conçu le programme et sa plateforme : elle peut être testée dès maintenant."
     ]
   },
   {
@@ -60,11 +60,12 @@ export const QUESTIONS: Array<{ q: string; a: string[] }> = [
     ]
   },
   {
-    q: "Comment Epic Conseil est-il rémunéré ?",
+    q: "Comment Mbàmbulaan est-il rémunéré ?",
     a: [
-      "Par une ligne de coordination et de suivi, inscrite dans le budget du programme.",
-      "Connue de l'État et des partenaires dès le départ.",
-      "Pas de prêt, pas d'intérêts."
+      "Mbàmbulaan a conçu le programme, la méthode et la plateforme : ce travail se rémunère.",
+      "Une licence d'utilisation de la plateforme, avec son hébergement et sa maintenance.",
+      "La coordination, le suivi et la préparation des projets, inscrits au budget du programme.",
+      "Tout est connu de l'État et des partenaires dès le départ. Pas de prêt, pas d'intérêts."
     ]
   },
   {

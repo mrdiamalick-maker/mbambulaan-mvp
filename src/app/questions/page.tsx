@@ -66,7 +66,7 @@ export default function QuestionsPage() {
               <Link href="/contact?profil=organisation" className={`${s.btn} ${s.btnWhite}`}>Nous écrire</Link>
             </div>
           </div>
-          <p className={q.note}>Un programme d&apos;intérêt public, initié et opéré par Epic Conseil, entreprise sénégalaise. Les partenaires cités sont des pistes ; aucun n&apos;est engagé à ce jour.</p>
+          <p className={q.note}>Un programme d&apos;intérêt public, conçu et porté par Mbàmbulaan. Les partenaires cités sont des pistes ; aucun n&apos;est engagé à ce jour.</p>
         </div>
       </section>
     </SitePage>
