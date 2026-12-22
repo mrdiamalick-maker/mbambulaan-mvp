@@ -35,11 +35,11 @@ const UI = {
     modelP: "Les partenaires de l\u2019État financent déjà la filière ; ce qui leur manque, ce sont des projets prêts, prouvés et suivis. Mbàmbulaan les fait naître du terrain et les suit jusqu\u2019au résultat.",
     finalH2: "Voyez par vous-même.",
     finalP: "Ce que vit le terrain, ce que fait la Coordination, ce que voit l\u2019État : la visite guidée montre tout en cinq minutes.",
-    publicNote: "Un programme d\u2019intérêt public, co-construit avec l\u2019État et la filière, initié et opéré par Epic Conseil, entreprise sénégalaise.",
+    publicNote: "Un programme d\u2019intérêt public, co-construit avec l\u2019État et la filière, porté par Mbàmbulaan.",
     pilot: "Devenir partenaire pilote",
     footerTag: "Du quai à la décision. Un programme de développement de la pêche artisanale et de l\u2019économie maritime.",
     fPlatform: "Plateforme", fTour: "Visite guidée", fProgramme: "Programme", fWrite: "Nous écrire", fReport: "Signaler une situation",
-    fBottom: "Une initiative sénégalaise portée par Epic Conseil · Dakar", fLegal: "Mentions légales", fPrivacy: "Confidentialité"
+    fBottom: "Une initiative sénégalaise · Plateforme conçue par Epic Conseil · Dakar", fLegal: "Mentions légales", fPrivacy: "Confidentialité"
   },
   en: {
     home: "/en", homeAria: "Mbàmbulaan, home", navAria: "Main navigation",
@@ -64,11 +64,11 @@ const UI = {
     modelP: "The State\u2019s partners already fund the sector; what they lack are projects that are ready, proven and followed up. Mbàmbulaan builds them from the ground and follows them through to the result.",
     finalH2: "See for yourself.",
     finalP: "What the field experiences, what the Coordination does, what the State sees: the guided tour shows it all in five minutes. The platform itself is in French.",
-    publicNote: "A public-interest programme, co-designed with the State and the sector, initiated and operated by Epic Conseil, a Senegalese company.",
+    publicNote: "A public-interest programme, co-designed with the State and the sector, led by Mbàmbulaan.",
     pilot: "Become a pilot partner",
     footerTag: "From the landing site to the decision. A development programme for artisanal fishing and the maritime economy.",
     fPlatform: "Platform", fTour: "Guided tour", fProgramme: "Programme", fWrite: "Contact us", fReport: "Report a situation",
-    fBottom: "A Senegalese initiative led by Epic Conseil · Dakar", fLegal: "Legal notice", fPrivacy: "Privacy"
+    fBottom: "A Senegalese initiative · Platform designed by Epic Conseil · Dakar", fLegal: "Legal notice", fPrivacy: "Privacy"
   }
 } as const;
 

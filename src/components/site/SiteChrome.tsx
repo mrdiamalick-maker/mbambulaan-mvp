@@ -80,7 +80,7 @@ export function SiteFooter() {
           </div>
         </div>
         <div className={s.footerBottom}>
-          <span>Une initiative sénégalaise portée par Epic Conseil · Dakar</span>
+          <span>Une initiative sénégalaise · Plateforme conçue par Epic Conseil · Dakar</span>
           <span className={s.footerLegal}>
             <Link href="/mentions-legales" className={s.footerLink}>Mentions légales</Link>
             <Link href="/confidentialite" className={s.footerLink}>Confidentialité</Link>

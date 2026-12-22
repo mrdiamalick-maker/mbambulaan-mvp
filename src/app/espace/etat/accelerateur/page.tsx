@@ -105,7 +105,7 @@ export default async function AccelerateurPage() {
           <div className={a.conseilHead}>
             <span className={a.over}>Accompagnement de l&apos;État</span>
             <h2 className={a.h2Dark}>Une équipe qui conseille, pas seulement un outil</h2>
-            <p className={a.lead}>Mbàmbulaan est porté par Epic Conseil, une société sénégalaise. Au-delà de la plateforme, l&apos;équipe met son expertise au service de l&apos;État et de ses partenaires.</p>
+            <p className={a.lead}>Au-delà de la plateforme, l&apos;équipe Mbàmbulaan met son expertise au service de l&apos;État et de ses partenaires.</p>
           </div>
           <div className={a.services}>
             {CONSEIL.map((c) => {

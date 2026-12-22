@@ -171,7 +171,7 @@ export default function MbambulaanPage() {
           <div className={s.sectionHead}>
             <span className={s.over}>Un programme d’intérêt public</span>
             <h2 className={s.h2}>Le programme appartient au pays</h2>
-            <p className={s.text}>Mbàmbulaan a été conçu par Epic Conseil, entreprise sénégalaise, qui l’initie et l’opère. Le programme, lui, se construit et se pilote avec l’État et la filière.</p>
+            <p className={s.text}>Mbàmbulaan est une initiative sénégalaise : son équipe, issue d’Epic Conseil, a conçu le programme et sa plateforme. Le programme, lui, se construit et se pilote avec l’État et la filière.</p>
           </div>
           <div className={s.grid3}>
             {[
