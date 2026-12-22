@@ -132,3 +132,6 @@
 
 .videoAlt { margin-left: 10px; display: inline-flex; align-items: center; gap: 4px; color: #ffffff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .videoAlt:hover { color: #009bd1; }
+
+/* Petit écran : la connexion reste dans le pied de page, le bouton Découvrir garde sa place. */
+@media (max-width: 480px) { .hideSm { display: none; } }

@@ -58,19 +58,19 @@ export const NAV: Record<Space, NavItem[]> = {
     { key: "decisions", group: "Décider", label: "Décisions et alertes", href: "/espace/etat/decisions", icon: <ListChecks {...ICON} /> },
     { key: "infrastructures", group: "Décider", label: "Infrastructures", href: "/espace/etat/infrastructures", icon: <Snowflake {...ICON} />, more: true },
     { key: "programmes", group: "Décider", label: "Programmes", href: "/espace/etat/programmes", icon: <ClipboardList {...ICON} />, more: true },
+    { key: "portefeuille", group: "Développer", label: "Projets à financer", href: "/espace/etat/portefeuille", icon: <HandCoins {...ICON} /> },
     { key: "informer", group: "Informer", label: "Informer le terrain", href: "/espace/etat/informer", icon: <Megaphone {...ICON} /> },
     { key: "capacites", group: "Informer", label: "Capacités à renforcer", href: "/espace/etat/capacites", icon: <GraduationCap {...ICON} />, more: true },
-    { key: "impacts", group: "Développer", label: "Impacts et financements", href: "/espace/etat/impacts", icon: <Leaf {...ICON} /> },
-    { key: "portefeuille", group: "Développer", label: "Projets à financer", href: "/espace/etat/portefeuille", icon: <HandCoins {...ICON} /> },
+    { key: "impacts", group: "Développer", label: "Impacts et financements", href: "/espace/etat/impacts", icon: <Leaf {...ICON} />, more: true },
     { key: "accelerateur", group: "Développer", label: "Accélérateur et conseil", href: "/espace/etat/accelerateur", icon: <Rocket {...ICON} />, more: true },
-    { key: "note", group: "Développer", label: "Note de situation", href: "/espace/etat/note", icon: <FileText {...ICON} /> }
+    { key: "note", group: "Développer", label: "Note de situation", href: "/espace/etat/note", icon: <FileText {...ICON} />, more: true }
   ],
   hub: [
     { key: "tour", group: "Traiter", label: "Tour de contrôle", href: "/espace/hub", icon: <Gauge {...ICON} /> },
-    { key: "capter", group: "Traiter", label: "Capter un signal", href: "/espace/hub/capter", icon: <ClipboardPen {...ICON} /> },
+    { key: "capter", group: "Traiter", label: "Capter un signal", href: "/espace/hub/capter", icon: <ClipboardPen {...ICON} />, more: true },
     { key: "relations", group: "Traiter", label: "Besoins et capacités", href: "/espace/hub/relations", icon: <ArrowLeftRight {...ICON} /> },
     { key: "situations", group: "Traiter", label: "Situations", href: "/espace/hub/situations", icon: <Waypoints {...ICON} /> },
-    { key: "formation", group: "Traiter", label: "Besoins en formation", href: "/espace/hub/formation", icon: <GraduationCap {...ICON} /> },
+    { key: "formation", group: "Traiter", label: "Besoins en formation", href: "/espace/hub/formation", icon: <GraduationCap {...ICON} />, more: true },
     { key: "equipements", group: "Le réseau", label: "Équipements", href: "/espace/hub/equipements", icon: <Snowflake {...ICON} />, more: true },
     { key: "reseau", group: "Le réseau", label: "Réseau et relais", href: "/espace/hub/reseau", icon: <Network {...ICON} />, more: true },
     { key: "campagnes", group: "Le réseau", label: "Campagnes à relayer", href: "/espace/hub/campagnes", icon: <Megaphone {...ICON} /> },
@@ -124,9 +124,8 @@ export function Shell({
           )}
 
           <nav className={s.navList} data-pf-nav aria-label={`Navigation ${SPACE_NAMES[space]}`}>
-            {visible.filter((item) => !item.more).map((item, index, list) => (
+            {visible.filter((item) => !item.more).map((item) => (
               <Fragment key={item.key}>
-              {item.group && item.group !== list[index - 1]?.group ? <span className={s.navGroup}>{item.group}</span> : null}
               <Link href={item.href} className={`${s.navItem} ${item.key === active ? s.navOn : ""}`} aria-current={item.key === active ? "page" : undefined}>
                 {item.icon}
                 {item.label}

@@ -87,14 +87,11 @@ export function LaunchPage({ lang = "fr" }: { lang?: "fr" | "en" }) {
           <Link href={T.home} className={s.brand} aria-label={T.homeAria}>Mbàmbulaan</Link>
           <nav className={s.navLinks} aria-label={T.navAria}>
             <a href="#video" className={s.navLink}>{T.navVideo}</a>
-            <a href="#actus" className={s.navLink}>{T.navNews}</a>
-            <a href="#programme" className={s.navLink}>{T.navHow}</a>
-            <a href="#impacts" className={s.navLink}>{T.navImpacts}</a>
-            <Link href="/mbambulaan" className={s.navLink}>{T.navProgramme}</Link>
             <Link href="/questions" className={s.navLink}>{T.navQuestions}</Link>
+            <Link href="/mbambulaan" className={s.navLink}>{T.navProgramme}</Link>
           </nav>
           <div className={h.navActions}>
-            <Link href="/connexion" className={h.login}>{T.login}</Link>
+            <Link href="/connexion" className={`${h.login} ${h.hideSm}`}>{T.login}</Link>
             <Link href={T.otherHref} hrefLang={T.otherLang} lang={T.otherLang} className={h.login} aria-label={T.otherAria}>{T.otherLabel}</Link>
             <a href="/visite" className={`${s.btn} ${s.btnSm} ${s.btnSky}`}>{T.discover}</a>
           </div>
