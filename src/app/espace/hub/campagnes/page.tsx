@@ -5,6 +5,7 @@ import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
 import { hubCounts } from "@/domain/plateforme-live";
 import { campaigns } from "@/domain/dispositifs";
+import { SpaceVideo } from "@/components/launch/VideoCards";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,7 @@ export default async function CampagnesPage() {
           lead="Validées par le service de l'État qui porte le dispositif, les campagnes sont relayées de vive voix par les relais, en comité de quai et par message vocal. Les questions reçues reviennent à la Coordination comme des signaux."
           takeaway="Les relais ne font pas que remonter les signaux : ils font aussi descendre l'information utile."
         />
+        <SpaceVideo src="/video/prevention-clpa.mp4" poster="/video/prevention-clpa.jpg" title="Prévenir les départs en mer avec les CLPA" text="la vidéo, une minute" />
         <CampaignCards list={list} forRelay />
       </div>
     </Shell>
