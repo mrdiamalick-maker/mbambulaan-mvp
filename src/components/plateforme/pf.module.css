@@ -80,6 +80,19 @@
 .navGroup:first-child { margin-top: 0; }
 .navCount { margin-left: auto; font-family: var(--font-ui); font-size: 12px; font-weight: 600; background: var(--night-line); color: #fff; border-radius: 999px; padding: 1px 8px; }
 
+.moreNav { border-top: 1px solid var(--night-line); padding-top: 8px; }
+.moreNavSummary { cursor: pointer; list-style: none; padding: 8px 12px; font-size: 13px; font-weight: 600; color: #9fb3c5; }
+.moreNavSummary::-webkit-details-marker { display: none; }
+.moreNavSummary::before { content: "+ "; }
+.moreNav[open] .moreNavSummary::before { content: "− "; }
+.moreNavList { display: flex; flex-direction: column; gap: 2px; }
+@media (max-width: 900px) {
+  .moreNav { border-top: 0; padding-top: 0; }
+  .moreNavSummary { padding: 2px 0; }
+  .moreNavList { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+  .moreNavList .navItem { padding: 8px 10px; font-size: 13.5px; }
+}
+
 .sideFoot { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
 .demoBox { background: var(--night-2); border: 1px solid var(--night-line); border-radius: 16px; padding: 14px; font-size: 12.5px; line-height: 18px; color: var(--muted-dark); font-family: var(--font-ui); }
 .demoBox strong { color: #fff; display: block; font-family: var(--font-sans); font-size: 12px; letter-spacing: 0; text-transform: uppercase; margin-bottom: 4px; }

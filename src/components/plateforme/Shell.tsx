@@ -42,6 +42,8 @@ interface NavItem {
   href: string;
   icon: ReactNode;
   group?: string;
+  // Vue secondaire : rangée sous « Autres vues » pour garder un menu court.
+  more?: boolean;
 }
 
 const ICON = { size: 18, strokeWidth: 1.9 } as const;
@@ -49,18 +51,18 @@ const ICON = { size: 18, strokeWidth: 1.9 } as const;
 export const NAV: Record<Space, NavItem[]> = {
   etat: [
     { key: "vue", group: "Voir", label: "Vue nationale", href: "/espace/etat", icon: <Landmark {...ICON} /> },
-    { key: "atlas", group: "Voir", label: "Atlas du littoral", href: "/espace/etat/atlas", icon: <MapIcon {...ICON} /> },
-    { key: "priorites", group: "Voir", label: "Priorités nationales", href: "/espace/etat/priorites", icon: <Target {...ICON} /> },
-    { key: "territoires", group: "Voir", label: "Quais et territoires", href: "/espace/etat/territoires", icon: <MapPinned {...ICON} /> },
-    { key: "tableaux", group: "Voir", label: "Tableaux de bord", href: "/espace/etat/tableaux", icon: <ChartColumn {...ICON} /> },
+    { key: "atlas", group: "Voir", label: "Atlas du littoral", href: "/espace/etat/atlas", icon: <MapIcon {...ICON} />, more: true },
+    { key: "priorites", group: "Voir", label: "Priorités nationales", href: "/espace/etat/priorites", icon: <Target {...ICON} />, more: true },
+    { key: "territoires", group: "Voir", label: "Quais et territoires", href: "/espace/etat/territoires", icon: <MapPinned {...ICON} />, more: true },
+    { key: "tableaux", group: "Voir", label: "Tableaux de bord", href: "/espace/etat/tableaux", icon: <ChartColumn {...ICON} />, more: true },
     { key: "decisions", group: "Décider", label: "Décisions et alertes", href: "/espace/etat/decisions", icon: <ListChecks {...ICON} /> },
-    { key: "infrastructures", group: "Décider", label: "Infrastructures", href: "/espace/etat/infrastructures", icon: <Snowflake {...ICON} /> },
-    { key: "programmes", group: "Décider", label: "Programmes", href: "/espace/etat/programmes", icon: <ClipboardList {...ICON} /> },
+    { key: "infrastructures", group: "Décider", label: "Infrastructures", href: "/espace/etat/infrastructures", icon: <Snowflake {...ICON} />, more: true },
+    { key: "programmes", group: "Décider", label: "Programmes", href: "/espace/etat/programmes", icon: <ClipboardList {...ICON} />, more: true },
     { key: "informer", group: "Informer", label: "Informer le terrain", href: "/espace/etat/informer", icon: <Megaphone {...ICON} /> },
-    { key: "capacites", group: "Informer", label: "Capacités à renforcer", href: "/espace/etat/capacites", icon: <GraduationCap {...ICON} /> },
+    { key: "capacites", group: "Informer", label: "Capacités à renforcer", href: "/espace/etat/capacites", icon: <GraduationCap {...ICON} />, more: true },
     { key: "impacts", group: "Développer", label: "Impacts et financements", href: "/espace/etat/impacts", icon: <Leaf {...ICON} /> },
     { key: "portefeuille", group: "Développer", label: "Projets à financer", href: "/espace/etat/portefeuille", icon: <HandCoins {...ICON} /> },
-    { key: "accelerateur", group: "Développer", label: "Accélérateur et conseil", href: "/espace/etat/accelerateur", icon: <Rocket {...ICON} /> },
+    { key: "accelerateur", group: "Développer", label: "Accélérateur et conseil", href: "/espace/etat/accelerateur", icon: <Rocket {...ICON} />, more: true },
     { key: "note", group: "Développer", label: "Note de situation", href: "/espace/etat/note", icon: <FileText {...ICON} /> }
   ],
   hub: [
@@ -69,10 +71,10 @@ export const NAV: Record<Space, NavItem[]> = {
     { key: "relations", group: "Traiter", label: "Besoins et capacités", href: "/espace/hub/relations", icon: <ArrowLeftRight {...ICON} /> },
     { key: "situations", group: "Traiter", label: "Situations", href: "/espace/hub/situations", icon: <Waypoints {...ICON} /> },
     { key: "formation", group: "Traiter", label: "Besoins en formation", href: "/espace/hub/formation", icon: <GraduationCap {...ICON} /> },
-    { key: "equipements", group: "Le réseau", label: "Équipements", href: "/espace/hub/equipements", icon: <Snowflake {...ICON} /> },
-    { key: "reseau", group: "Le réseau", label: "Réseau et relais", href: "/espace/hub/reseau", icon: <Network {...ICON} /> },
+    { key: "equipements", group: "Le réseau", label: "Équipements", href: "/espace/hub/equipements", icon: <Snowflake {...ICON} />, more: true },
+    { key: "reseau", group: "Le réseau", label: "Réseau et relais", href: "/espace/hub/reseau", icon: <Network {...ICON} />, more: true },
     { key: "campagnes", group: "Le réseau", label: "Campagnes à relayer", href: "/espace/hub/campagnes", icon: <Megaphone {...ICON} /> },
-    { key: "equipe", group: "Le réseau", label: "Équipe et accès", href: "/espace/hub/equipe", icon: <UsersRound {...ICON} /> }
+    { key: "equipe", group: "Le réseau", label: "Équipe et accès", href: "/espace/hub/equipe", icon: <UsersRound {...ICON} />, more: true }
   ],
   terrain: [
     { key: "whatsapp", label: "Pour les acteurs", href: "/espace/terrain", icon: <MessageCircle {...ICON} /> },
@@ -100,6 +102,8 @@ export function Shell({
     .join("")
     .slice(0, 2)
     .toUpperCase();
+  const visible = NAV[space].filter((item) => item.key !== "equipe" || (ctx.session.role === "administrateur" && !ctx.session.demo));
+  const secondary = visible.filter((item) => item.more);
   return (
     <div className={`${s.root} ${poppins.variable} ${inter.variable}`}>
       <div className={s.layout}>
@@ -120,7 +124,7 @@ export function Shell({
           )}
 
           <nav className={s.navList} data-pf-nav aria-label={`Navigation ${SPACE_NAMES[space]}`}>
-            {NAV[space].filter((item) => item.key !== "equipe" || (ctx.session.role === "administrateur" && !ctx.session.demo)).map((item, index, list) => (
+            {visible.filter((item) => !item.more).map((item, index, list) => (
               <Fragment key={item.key}>
               {item.group && item.group !== list[index - 1]?.group ? <span className={s.navGroup}>{item.group}</span> : null}
               <Link href={item.href} className={`${s.navItem} ${item.key === active ? s.navOn : ""}`} aria-current={item.key === active ? "page" : undefined}>
@@ -131,6 +135,20 @@ export function Shell({
               </Fragment>
             ))}
           </nav>
+          {secondary.length > 0 && (
+            <details className={s.moreNav} open={secondary.some((item) => item.key === active)}>
+              <summary className={s.moreNavSummary}>Autres vues ({secondary.length})</summary>
+              <div className={s.moreNavList}>
+                {secondary.map((item) => (
+                  <Link key={item.key} href={item.href} className={`${s.navItem} ${item.key === active ? s.navOn : ""}`} aria-current={item.key === active ? "page" : undefined}>
+                    {item.icon}
+                    {item.label}
+                    {counts?.[item.key] ? <span className={s.navCount}>{counts[item.key]}</span> : null}
+                  </Link>
+                ))}
+              </div>
+            </details>
+          )}
 
           <div className={s.sideFoot}>
             {isBeta() ? (

@@ -11,37 +11,38 @@ import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Compass, ListOrdered, X } from "lucide-react";
 import v from "./visite.module.css";
 
-type Step = { href: string; match?: string; title: string; text: string; look: string };
+// focus : le titre (h2, h3) à montrer, ou "#nom" pour un élément marqué data-visite="nom".
+type Step = { href: string; match?: string; title: string; text: string; look: string; focus?: string };
 type Parcours = { title: string; promise: string; steps: Step[] };
 
 const PARCOURS: Parcours[] = [
   {
-    title: "Un signal, du quai au résultat",
+    title: "L'essentiel : un signal, du quai au résultat",
     promise: "La machine à glace de Joal-Fadiouth, de la panne à la réparation.",
     steps: [
-      { href: "/espace/terrain", title: "1. Le terrain signale", text: "Un mareyeur signale la panne, dans sa langue.", look: "Essayez : écrivez un message sur le téléphone." },
-      { href: "/espace/hub", title: "2. La Coordination vérifie", text: "Elle vérifie le signal et ouvre une situation à suivre.", look: "Regardez : le flux entrant." },
-      { href: "/espace/etat", title: "3. L'État décide", text: "La panne apparaît parmi les décisions attendues.", look: "Regardez : la colonne « État »." },
-      { href: "/espace/etat/exemple", match: "/espace/etat/chaine/", title: "4. Le quai est prévenu", text: "Toute l'histoire est tracée, jusqu'au retour au mareyeur.", look: "Regardez : la chaîne, étape par étape." }
+      { href: "/espace/terrain", title: "1. Le terrain signale", text: "Un mareyeur signale la panne, dans sa langue.", look: "Essayez : écrivez un message sur le téléphone.", focus: "#telephone" },
+      { href: "/espace/hub", title: "2. La Coordination vérifie", text: "Elle vérifie le signal et ouvre une situation à suivre.", look: "Regardez : le flux entrant.", focus: "Flux entrant" },
+      { href: "/espace/etat", title: "3. L'État décide", text: "La panne apparaît parmi les décisions attendues.", look: "Regardez : la colonne « État ».", focus: "Du quai jusqu'à vous" },
+      { href: "/espace/etat/exemple", match: "/espace/etat/chaine/", title: "4. Le quai est prévenu", text: "Toute l'histoire est tracée, jusqu'au retour au mareyeur.", look: "Regardez : la chaîne, étape par étape.", focus: "La chaîne complète" }
     ]
   },
   {
     title: "D'un besoin à un projet financé",
     promise: "Des pannes répétées deviennent un projet pour les partenaires.",
     steps: [
-      { href: "/espace/etat/portefeuille", title: "1. Le besoin devient un projet", text: "Les besoins répétés forment un projet, avec ses preuves.", look: "Regardez : le projet « chaîne du froid »." },
-      { href: "/espace/etat/impacts", title: "2. Le projet se finance", text: "Les partenaires financent, l'État donne le cadre, sans endettement.", look: "Regardez : les impacts mesurés." },
-      { href: "/espace/etat/accelerateur", title: "3. L'équipe accompagne", text: "Montage, présentation aux partenaires, suivi des résultats.", look: "Regardez : du signal au programme." }
+      { href: "/espace/etat/portefeuille", title: "1. Le besoin devient un projet", text: "Les besoins répétés forment un projet, avec ses preuves.", look: "Regardez : le projet « chaîne du froid ».", focus: "Chaîne du froid mutualisée" },
+      { href: "/espace/etat/impacts", title: "2. Le projet se finance", text: "Les partenaires financent, l'État donne le cadre, sans endettement.", look: "Regardez : les impacts mesurés.", focus: "Emploi des jeunes du littoral" },
+      { href: "/espace/etat/accelerateur", title: "3. L'équipe accompagne", text: "Montage, présentation aux partenaires, suivi des résultats.", look: "Regardez : du signal au programme.", focus: "Opportunités repérées par le terrain" }
     ]
   },
   {
     title: "De l'État au quai : informer",
     promise: "Un dispositif de l'État expliqué sur chaque quai, et les besoins en formation qui remontent.",
     steps: [
-      { href: "/espace/etat/informer", title: "1. L'État prépare une campagne", text: "Il choisit le dispositif, la cible et les canaux.", look: "Regardez : la campagne « permis de pêche »." },
+      { href: "/espace/etat/informer", title: "1. L'État prépare une campagne", text: "Il choisit le dispositif, la cible et les canaux.", look: "Regardez : la campagne de prévention avec les CLPA.", focus: "Prévenir les départs en mer : les CLPA" },
       { href: "/espace/hub/campagnes", title: "2. Les relais la diffusent", text: "De vive voix sur les quais, et par message vocal.", look: "Regardez : le message à relayer." },
       { href: "/espace/terrain/dispositifs", title: "3. Le terrain s'informe", text: "Chaque acteur sait ce qui existe pour lui.", look: "Regardez : les dispositifs, sourcés." },
-      { href: "/espace/etat/capacites", title: "4. Les besoins en formation remontent", text: "Ils sont reliés aux formations qui existent déjà.", look: "Regardez : les thèmes sans offre repérée." }
+      { href: "/espace/etat/capacites", title: "4. Les besoins en formation remontent", text: "Ils sont reliés aux formations qui existent déjà.", look: "Regardez : les thèmes sans offre repérée.", focus: "Hygiène et qualité" }
     ]
   }
 ];
@@ -52,6 +53,26 @@ const KEY_S = "mbambulaan_visite_etape";
 
 function visitOn() {
   return typeof document !== "undefined" && document.cookie.split("; ").some((c) => c === `${COOKIE}=1`);
+}
+// Amène sous les yeux ce que l'étape demande de regarder, et le souligne
+// un instant : le visiteur n'a pas à chercher plus bas dans la page.
+function showFocus(focus: string) {
+  let tries = 0;
+  const find = (): HTMLElement | null => {
+    if (focus.startsWith("#")) return document.querySelector<HTMLElement>(`[data-visite="${focus.slice(1)}"]`);
+    const heads = Array.from(document.querySelectorAll<HTMLElement>("main h2, main h3"));
+    return heads.find((h) => (h.textContent ?? "").trim().startsWith(focus)) ?? null;
+  };
+  const run = () => {
+    const el = find();
+    if (!el) { if (++tries < 15) window.setTimeout(run, 200); return; }
+    const box = el.closest<HTMLElement>("section, article") ?? el;
+    window.scrollTo({ top: Math.max(0, box.getBoundingClientRect().top + window.scrollY - 16), behavior: "smooth" });
+    box.style.transition = "box-shadow 0.4s";
+    box.style.boxShadow = "0 0 0 3px #009bd1";
+    window.setTimeout(() => { box.style.boxShadow = ""; }, 2600);
+  };
+  window.setTimeout(run, 350);
 }
 const matches = (s: Step, pathname: string) => (s.match ? pathname.startsWith(s.match) : s.href === pathname);
 
@@ -70,10 +91,9 @@ export function VisiteGuidee() {
       const ss = Number(window.localStorage.getItem(KEY_S) ?? "0");
       if (Number.isFinite(sp) && PARCOURS[sp]) setP(sp);
       if (Number.isFinite(ss)) setLast(ss);
-      if (!window.localStorage.getItem("mbambulaan_visite_plan")) {
-        setMenu(true);
-        window.localStorage.setItem("mbambulaan_visite_plan", "1");
-      }
+      // Première visite : on entre directement dans le parcours essentiel,
+      // sans choix à faire. Les autres parcours sont proposés à la fin.
+      window.localStorage.setItem("mbambulaan_visite_plan", "1");
     } catch {
       /* stockage indisponible */
     }
@@ -89,6 +109,11 @@ export function VisiteGuidee() {
       if (index < 0 && i >= 0) { index = i; pIndex = k; }
     });
   }
+
+  const focus = index >= 0 ? PARCOURS[pIndex].steps[index].focus : undefined;
+  useEffect(() => {
+    if (on && !menu && focus) showFocus(focus);
+  }, [on, menu, focus, pathname]);
 
   useEffect(() => {
     if (index < 0) return;
@@ -187,7 +212,7 @@ export function VisiteGuidee() {
               {nextParcours !== null ? (
                 <button type="button" className={v.next} onClick={() => choose(nextParcours)}>Parcours suivant <ArrowRight size={16} /></button>
               ) : (
-                <Link href="/contact?profil=organisation" className={v.next}>Nous contacter <ArrowRight size={16} /></Link>
+                <a href="/questions" className={v.next}>Questions fréquentes <ArrowRight size={16} /></a>
               )}
               <button type="button" className={v.prev} onClick={stop}>Explorer librement</button>
             </span>

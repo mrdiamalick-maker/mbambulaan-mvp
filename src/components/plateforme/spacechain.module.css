@@ -20,3 +20,6 @@ a.item:hover { border-color: #009bd1; }
   .arrow { display: none; }
 }
 @media print { .chain { display: none; } }
+
+/* Sur téléphone, le sélecteur d'espace en haut suffit : on gagne de la place. */
+@media (max-width: 900px) { .chain { display: none; } }

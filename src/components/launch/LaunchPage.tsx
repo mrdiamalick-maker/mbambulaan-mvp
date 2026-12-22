@@ -14,7 +14,7 @@ import { IMPACTS_EN, PEOPLE_EN, PILLARS_EN, SPACES_EN } from "./content-en";
 const UI = {
   fr: {
     home: "/", homeAria: "Mbàmbulaan, accueil", navAria: "Navigation principale",
-    navVideo: "Vidéo", navNews: "Actualités", navHow: "Comment ça marche", navImpacts: "Impacts", navProgramme: "Le programme",
+    navVideo: "Vidéo", navNews: "Actualités", navHow: "Comment ça marche", navImpacts: "Impacts", navProgramme: "Le programme", navQuestions: "Questions",
     login: "Connexion", discover: "Découvrir",
     otherHref: "/en", otherLang: "en", otherLabel: "EN", otherAria: "English version",
     pill: "Plateforme · Accélérateur · Conseil · Sénégal", h1: "Du quai à la décision.",
@@ -43,7 +43,7 @@ const UI = {
   },
   en: {
     home: "/en", homeAria: "Mbàmbulaan, home", navAria: "Main navigation",
-    navVideo: "Video", navNews: "News", navHow: "How it works", navImpacts: "Impact", navProgramme: "The programme (FR)",
+    navVideo: "Video", navNews: "News", navHow: "How it works", navImpacts: "Impact", navProgramme: "The programme (FR)", navQuestions: "FAQ (FR)",
     login: "Sign in", discover: "Explore",
     otherHref: "/", otherLang: "fr", otherLabel: "FR", otherAria: "Version française",
     pill: "Platform · Accelerator · Advisory · Senegal", h1: "From the landing site to the decision.",
@@ -91,6 +91,7 @@ export function LaunchPage({ lang = "fr" }: { lang?: "fr" | "en" }) {
             <a href="#programme" className={s.navLink}>{T.navHow}</a>
             <a href="#impacts" className={s.navLink}>{T.navImpacts}</a>
             <Link href="/mbambulaan" className={s.navLink}>{T.navProgramme}</Link>
+            <Link href="/questions" className={s.navLink}>{T.navQuestions}</Link>
           </nav>
           <div className={h.navActions}>
             <Link href="/connexion" className={h.login}>{T.login}</Link>
@@ -278,6 +279,7 @@ export function LaunchPage({ lang = "fr" }: { lang?: "fr" | "en" }) {
                 <span className={s.footerTitle}>{T.fProgramme}</span>
                 <Link href="/mbambulaan" className={s.footerLink}>{T.navProgramme}</Link>
                 <a href="#impacts" className={s.footerLink}>{T.navImpacts}</a>
+                <Link href="/questions" className={s.footerLink}>{T.navQuestions}</Link>
               </div>
               <div className={s.footerCol}>
                 <span className={s.footerTitle}>Contact</span>

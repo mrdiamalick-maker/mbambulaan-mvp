@@ -91,7 +91,7 @@ export function TerrainPhone() {
   const chips = suggestions(stage, profile.hint);
 
   return (
-    <div className={t.terrainGrid}>
+    <div className={t.terrainGrid} data-visite="telephone">
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div className={t.profiles} role="tablist" aria-label="Téléphone de démonstration">
           {PROFILES.map((p) => (
