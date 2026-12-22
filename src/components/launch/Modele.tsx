@@ -11,7 +11,7 @@ export const CYCLE = [
   { title: "La Coordination qualifie", text: "des données fiables" },
   { title: "L'État priorise", text: "et informe le terrain" },
   { title: "Les projets sont montés", text: "des dossiers prêts à financer" },
-  { title: "Les partenaires financent", text: "bailleurs et entreprises" },
+  { title: "Les partenaires financent", text: "bailleurs, investisseurs, entreprises" },
   { title: "Les résultats sont mesurés", text: "et le quai est prévenu" }
 ];
 
@@ -19,6 +19,7 @@ export const GAINS = [
   { who: "L'État", text: "Des projets prêts à présenter à ses partenaires, des fonds extérieurs captés, des résultats prouvés, sans endettement." },
   { who: "Les partenaires de développement", text: "Des projets nés du terrain, alignés sur les priorités nationales, suivis et mesurés jusqu'au résultat." },
   { who: "Les entreprises", text: "Une RSE mesurable et visible, un ancrage local, et de nouveaux marchés : froid, équipements, services." },
+  { who: "Les investisseurs", text: "Des projets de quai rentables et à impact, repérés sur le terrain et suivis : froid, transformation, équipements." },
   { who: "Les communautés", text: "Des réponses à leurs signaux, l'accès aux dispositifs et aux formations de l'État, des emplois pour les jeunes et des revenus." }
 ];
 
@@ -26,6 +27,7 @@ export const SOURCES = [
   { who: "L'État", role: "Le cadre", text: "Convention, comité de pilotage, contribution en nature et porte d'entrée vers ses partenaires." },
   { who: "Les partenaires de développement", role: "Le programme et les projets", text: "JICA, GIZ, Banque mondiale, Union européenne, AFD, fonds climat : ils financent déjà la filière et cherchent des projets prêts." },
   { who: "Les entreprises", role: "Quai partenaire", text: "Une entreprise soutient un quai (relais, équipement, suivi) et reçoit un rapport d'impact pour sa démarche RSE." },
+  { who: "Les investisseurs nationaux", role: "Une piste pour les projets rentables", text: "Des fonds comme le FONSIS investissent dans des projets rentables et à impact. Certains projets de quai (froid, transformation) pourraient leur être présentés, avec l'État." },
   { who: "Les services du programme", role: "Un revenu durable", text: "Montage de projets, mesure d'impact et campagnes d'information pour les programmes existants." }
 ];
 

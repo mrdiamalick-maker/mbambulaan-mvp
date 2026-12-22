@@ -6,7 +6,7 @@
 .numMoney { background: #009bd1; }
 .loop { margin-top: 4px; font-size: 15px; font-weight: 600; color: #009bd1; }
 
-.gains { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.gains { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
 .gain { display: flex; flex-direction: column; gap: 8px; padding: 22px; border-radius: 16px; background: #ffffff; border: 1px solid #dce3ea; min-width: 0; }
 .gainDark { background: #0a2f55; border-color: #1e4670; }
 .gainDark .who { color: #ffffff; }
@@ -14,7 +14,7 @@
 .who { font-size: 17px; font-weight: 700; line-height: 1.3; color: #042442; }
 .text { margin: 0; font-size: 15px; line-height: 1.55; color: #69727d; }
 
-.sources { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.sources { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
 .source { display: flex; flex-direction: column; gap: 6px; padding: 22px; border-radius: 16px; background: #f6f6f6; min-width: 0; }
 .sourceMain { background: #004c93; }
 .sourceMain .who, .sourceMain .role { color: #ffffff; }

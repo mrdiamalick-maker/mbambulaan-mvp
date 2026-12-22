@@ -70,6 +70,7 @@ export default async function ImpactsPage() {
           </div>
           <Cercle />
           <Sources />
+          <p className={i.frameLead}>Ce sont des pistes de financement à approcher avec l&apos;État ; aucun partenaire n&apos;est engagé à ce jour.</p>
           <h3 className={i.frameTitle} style={{ fontSize: 18 }}>Ce que chacun y gagne</h3>
           <Gains />
         </section>
