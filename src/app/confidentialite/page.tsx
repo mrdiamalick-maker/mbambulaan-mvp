@@ -22,7 +22,7 @@ const sections = [
   },
   {
     title: "Consentement",
-    text: "Chaque formulaire du site demande votre accord explicite avant l’envoi. Vous pouvez à tout moment demander la suppression de vos informations en écrivant à contact@mbambulaan.sn."
+    text: "Chaque formulaire du site demande votre accord explicite avant l’envoi. Vous pouvez à tout moment demander la suppression de vos informations en écrivant à malick_dia@hotmail.com."
   },
   {
     title: "Durée de conservation",

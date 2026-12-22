@@ -15,7 +15,7 @@ export default function LegalNoticePage() {
         <div className={`${s.wrap} ${s.narrow} ${s.prose}`}>
           <span className={`${s.tag} ${s.tagNeutral}`}>Version de prépublication : certaines informations juridiques seront complétées avant ouverture publique.</span>
           <section><h2>Éditeur du site</h2><p>Mbàmbulaan est une initiative privée sénégalaise, conçue et développée par EPIC CONSEIL. Les informations d’immatriculation complètes (raison sociale, forme juridique, siège social, numéro d’immatriculation) seront précisées ici lors de l’ouverture publique du site.</p></section>
-          <section><h2>Contact</h2><p>contact@mbambulaan.sn</p></section>
+          <section><h2>Contact</h2><p>malick_dia@hotmail.com</p></section>
           <section><h2>Hébergement</h2><p>Les informations relatives à l’hébergeur du site seront précisées ici lors de l’ouverture publique.</p></section>
           <section><h2>Propriété intellectuelle</h2><p>Les contenus publiés sur ce site (textes, données territoriales, identité visuelle) sont la propriété de Mbàmbulaan sauf mention contraire. Toute reproduction sans autorisation est interdite.</p></section>
           <section><h2>Données de démonstration</h2><p>Certains contenus, opportunités ou repères territoriaux affichés sur ce site sont explicitement identifiés comme des exemples ou des démonstrations éditoriales. Ils ne constituent pas des données officielles ou des engagements contractuels.</p></section>

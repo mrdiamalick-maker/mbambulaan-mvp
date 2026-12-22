@@ -157,7 +157,7 @@ function ContactForm() {
               <a href="/visite" className={`${s.btn} ${s.btnSky}`} style={{ alignSelf: "flex-start" }}>Découvrir la plateforme <ArrowRight size={18} /></a>
             </div>
             <div className={`${s.card} ${s.cardFlat}`}>
-              <a href="mailto:contact@mbambulaan.sn" className={s.contactLine}><Mail size={20} />contact@mbambulaan.sn</a>
+              <a href="mailto:malick_dia@hotmail.com" className={s.contactLine}><Mail size={20} />malick_dia@hotmail.com</a>
               <span className={s.contactLine}><MapPin size={20} />Dakar, Sénégal</span>
               <span className={s.hint}>Vos coordonnées servent uniquement à vous répondre.</span>
             </div>
