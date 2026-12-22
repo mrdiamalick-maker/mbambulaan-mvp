@@ -25,7 +25,7 @@ export default async function TerritoiresPage() {
           lead="Pour chaque territoire : son état, ses équipements, son activité de pêche, ses acteurs et ce qui y attend une réponse. Cliquez sur un territoire pour ouvrir sa fiche."
           takeaway={criticalNames.length ? `${criticalNames.length} territoires demandent une attention immédiate : ${criticalNames.slice(0, 4).join(", ")}.` : "Aucun territoire en situation critique."}
         />
-        <div className={pf.split} style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 0.55fr)" }}>
+        <div className={`${pf.split} stack-mobile`} style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 0.55fr)" }}>
           <Card title="Tous les territoires" sub={`${regions.length} régions : ${regions.join(", ")}`}>
             <div className={pf.tableBox}>
               <table className={pf.table}>

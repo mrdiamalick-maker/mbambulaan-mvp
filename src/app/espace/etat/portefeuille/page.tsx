@@ -62,7 +62,7 @@ export default async function PortefeuillePage() {
               </div>
             </div>
             <More label="Preuves, terrain, partenaires">
-            <div className={pf.split} style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)" }}>
+            <div className={`${pf.split} stack-mobile`} style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)" }}>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <span className={pf.statLabel}>Les preuves</span>
                 <div className={pf.list}>

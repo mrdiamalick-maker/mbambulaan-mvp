@@ -98,6 +98,10 @@ export function relationViews(state: ProductState): RelationView[] {
       const offer = state.terrainCapacities.find((c) => c.id === match.capacityId);
       const coordination = state.terrainCoordinations.find((c) => c.matchId === match.id);
       if (!need || !offer) return null;
+      // Une proposition dont le besoin ou l'offre a déjà été servi ailleurs
+      // n'est plus actionnable : on ne la montre pas (sinon « Mettre en
+      // relation » échouerait avec « Ce besoin n'est plus actif »).
+      if (match.status === "propose" && !coordination && (need.status !== "active" || offer.status !== "active")) return null;
       const qty = (q?: number, unit?: string) => (q !== undefined ? `${q} ${unit ?? ""}`.trim() : undefined);
       return {
         id: match.id,
@@ -127,7 +131,9 @@ export function hubCounts(state: ProductState) {
     contacts: state.conversations.filter((c) => c.onboardingStage === "complet").length,
     needs: state.terrainNeeds.filter((n) => n.status === "active").length,
     offers: state.terrainCapacities.filter((c) => c.status === "active").length,
-    toProcess: state.terrainMatches.filter((m) => m.status === "propose" && !state.terrainCoordinations.some((c) => c.matchId === m.id)).length,
+    toProcess: state.terrainMatches.filter((m) => m.status === "propose" && !state.terrainCoordinations.some((c) => c.matchId === m.id)
+      && state.terrainNeeds.some((n) => n.id === m.needId && n.status === "active")
+      && state.terrainCapacities.some((c) => c.id === m.capacityId && c.status === "active")).length,
     coordinations: state.terrainCoordinations.length,
     toReview: state.terrainInteractions.filter((i) => i.interpretation?.needsHumanReview).length
   };

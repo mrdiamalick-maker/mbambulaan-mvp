@@ -128,7 +128,11 @@ export function HubFeed({ initial, limit = 12 }: { initial: HubLiveData; limit?:
 
 export function HubRelations({ initial, compact }: { initial: HubLiveData; compact?: boolean }) {
   const { data, busy, error, act } = useHubLive(initial);
-  const relations = compact ? data.relations.slice(0, 4) : data.relations;
+  const [all, setAll] = useState(false);
+  // Les propositions à valider d'abord ; au-delà de six, la suite se déplie.
+  const ordered = [...data.relations].sort((a, b) => Number(b.status === "propose" && !b.coordination) - Number(a.status === "propose" && !a.coordination));
+  const relations = compact ? ordered.slice(0, 4) : all ? ordered : ordered.slice(0, 6);
+  const hidden = compact ? 0 : ordered.length - relations.length;
   return (
     <section className={s.card}>
       <div className={s.cardHead}>
@@ -150,6 +154,9 @@ export function HubRelations({ initial, compact }: { initial: HubLiveData; compa
           {relations.map((r) => (
             <RelationRow key={r.id} relation={r} busy={busy === r.id} onConnect={() => act("connect", r.id)} onReject={() => act("reject", r.id)} />
           ))}
+          {hidden > 0 && (
+            <button type="button" className={`${s.btn} ${s.btnLine}`} onClick={() => setAll(true)}>Voir les {hidden} autres</button>
+          )}
         </div>
       )}
     </section>
@@ -192,7 +199,10 @@ function RelationRow({ relation: r, busy, onConnect, onReject }: { relation: Rel
 
 export function HubNeedsOffers({ initial }: { initial: HubLiveData }) {
   const { data } = useHubLive(initial);
-  const column = (title: string, rows: HubLiveData["needs"], empty: string) => (
+  const [all, setAll] = useState(false);
+  const column = (title: string, list: HubLiveData["needs"], empty: string) => {
+    const rows = all ? list : list.slice(0, 5);
+    return (
     <section className={s.card}>
       <h2 className={s.cardTitle}>{title}</h2>
       {rows.length === 0 ? (
@@ -207,10 +217,14 @@ export function HubNeedsOffers({ initial }: { initial: HubLiveData }) {
               </div>
             </div>
           ))}
+          {list.length > rows.length && (
+            <button type="button" className={`${s.btn} ${s.btnLine}`} onClick={() => setAll(true)}>Voir les {list.length - rows.length} autres</button>
+          )}
         </div>
       )}
     </section>
-  );
+    );
+  };
   return (
     <div className={`${s.grid} ${s.g2}`}>
       {column("Besoins actifs", data.needs, "Aucun besoin actif.")}

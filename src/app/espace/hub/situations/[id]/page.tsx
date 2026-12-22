@@ -31,7 +31,7 @@ export default async function HubSituationPage({ params }: { params: Promise<{ i
           lead={situation.description}
           aside={<span style={{ display: "flex", gap: 8 }}><Pill tone="grey">{situationStatusLabels[situation.status] ?? situation.status}</Pill><PriorityPill priority={situation.priority} /></span>}
         />
-        <div className={pf.split} style={{ gridTemplateColumns: "minmax(0, 1.3fr) minmax(0, 1fr)" }}>
+        <div className={`${pf.split} stack-mobile`} style={{ gridTemplateColumns: "minmax(0, 1.3fr) minmax(0, 1fr)" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <Card title="Où en est-on ?">
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>

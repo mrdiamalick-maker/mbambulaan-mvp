@@ -72,7 +72,7 @@ export function HubCapture({ territories }: { territories: Territory[] }) {
   }
 
   return (
-    <div className={s.grid} style={{ gridTemplateColumns: "minmax(0, 1.3fr) minmax(0, 1fr)", alignItems: "start" }}>
+    <div className={`${s.grid} stack-mobile`} style={{ gridTemplateColumns: "minmax(0, 1.3fr) minmax(0, 1fr)", alignItems: "start" }}>
       <section className={s.card}>
         <div className={t.kinds} role="radiogroup" aria-label="Source du signal" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
           <button type="button" role="radio" aria-checked={mode === "whatsapp"} className={`${t.kind} ${mode === "whatsapp" ? t.kindOn : ""}`} onClick={() => setMode("whatsapp")}>

@@ -62,7 +62,7 @@ function ContactForm() {
   const [email, setEmail] = useState("");
   const [tel, setTel] = useState("");
   const [msg, setMsg] = useState("");
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [reference, setReference] = useState<string | null>(null);
 
@@ -73,11 +73,12 @@ function ContactForm() {
     if (!profile) return;
     const hasPhone = tel.replace(/[^0-9+]/g, "").length >= 8;
     const hasEmail = /^\S+@\S+\.\S+$/.test(email);
-    if (!nom.trim() || (!hasPhone && !hasEmail) || msg.trim().length < 3) {
-      setError(true);
-      return;
-    }
-    setError(false);
+    // Mêmes règles que le serveur, avec un message précis pour chaque cas.
+    if (!nom.trim() || (!hasPhone && !hasEmail)) { setError("Merci d’indiquer votre nom, un moyen de contact (e-mail ou téléphone) et votre message."); return; }
+    if (tel.trim() && !hasPhone) { setError("Le numéro de téléphone n’est pas complet : vérifiez-le, ou laissez-le vide si vous donnez un e-mail."); return; }
+    if (email.trim() && !hasEmail) { setError("L’adresse e-mail n’est pas valide."); return; }
+    if (msg.trim().length < 8) { setError("Votre message est un peu court : ajoutez quelques mots."); return; }
+    setError(null);
     setPending(true);
     try {
       const response = await fetch("/api/public/requests", {
@@ -101,12 +102,12 @@ function ContactForm() {
       });
       const payload = await response.json();
       if (!response.ok) {
-        setError(true);
+        setError(typeof payload?.error === "string" ? payload.error : "L’envoi n’a pas abouti. Réessayez dans un instant.");
         return;
       }
       setReference(payload.reference);
     } catch {
-      setError(true);
+      setError("L’envoi n’a pas abouti. Vérifiez votre connexion et réessayez.");
     } finally {
       setPending(false);
     }
@@ -115,7 +116,7 @@ function ContactForm() {
   function reset() {
     setProfile(null);
     setMetier(""); setKind(""); setTerr(""); setOrg(""); setOrgType(""); setFonction(""); setCollab(""); setSujet("");
-    setNom(""); setEmail(""); setTel(""); setMsg(""); setError(false); setReference(null);
+    setNom(""); setEmail(""); setTel(""); setMsg(""); setError(null); setReference(null);
   }
 
   const PROFILE_ICONS: Record<ContactProfileKey, React.ReactNode> = {
@@ -225,7 +226,7 @@ function ContactForm() {
                     <label className={s.field}>{CONTACT_MSG_LABEL[profile]}
                       <textarea className={s.textarea} value={msg} onChange={(e) => setMsg(e.target.value)} rows={5} />
                     </label>
-                    {error && <p role="alert" className={s.error}>Merci d’indiquer votre nom, un moyen de contact (e-mail ou téléphone) et votre message.</p>}
+                    {error && <p role="alert" className={s.error}>{error}</p>}
                     <div className={s.formFoot}>
                       <span className={s.hint}>Vos coordonnées servent uniquement à vous répondre.</span>
                       <button type="submit" disabled={pending} className={`${s.btn} ${s.btnSky}`}>{pending ? "Envoi…" : "Envoyer"}</button>

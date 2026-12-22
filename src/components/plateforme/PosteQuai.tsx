@@ -105,7 +105,7 @@ export function PosteQuai({ territories, beta = false }: { territories: Array<{ 
   }
 
   return (
-    <div className={`${s.grid}`} style={{ gridTemplateColumns: "minmax(0, 1.2fr) minmax(0, 1fr)", alignItems: "start" }}>
+    <div className={`${s.grid} stack-mobile`} style={{ gridTemplateColumns: "minmax(0, 1.2fr) minmax(0, 1fr)", alignItems: "start" }}>
       <section className={s.card}>
         <form
           className={t.form}

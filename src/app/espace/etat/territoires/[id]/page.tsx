@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, TriangleAlert } from "lucide-react";
 import { Shell } from "@/components/plateforme/Shell";
-import { Bar, Card, Empty, HealthPill, PageHead, Pill, PriorityPill, Stat, pf } from "@/components/plateforme/ui";
+import { Bar, Card, Empty, HealthPill, More, PageHead, Pill, PriorityPill, Stat, pf } from "@/components/plateforme/ui";
 import { getState } from "@/server/repository";
 import { TERRITORY_PROFILES } from "@/data/territory-profiles";
 import { liveFeed, relationViews } from "@/domain/plateforme-live";
@@ -164,6 +164,7 @@ export default async function TerritoirePage({ params }: { params: Promise<{ id:
               </div>
             </Card>
 
+            <More label="Quais et sites suivis">
             <Card title="Quais et sites">
               <div className={`${pf.grid} ${pf.g3}`}>
                 {sites.map((site) => (
@@ -174,6 +175,7 @@ export default async function TerritoirePage({ params }: { params: Promise<{ id:
                 ))}
               </div>
             </Card>
+            </More>
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -195,6 +197,7 @@ export default async function TerritoirePage({ params }: { params: Promise<{ id:
               )}
             </Card>
 
+            <More label="Besoins déclarés et acteurs présents">
             <Card title="Besoins déclarés" sub={`${requests.length} demandes ouvertes`}>
               <div className={pf.list}>
                 {[...requestsByIntent.entries()].sort((a, b) => b[1] - a[1]).map(([intent, count]) => (
@@ -217,6 +220,8 @@ export default async function TerritoirePage({ params }: { params: Promise<{ id:
                 ))}
               </div>
             </Card>
+
+            </More>
 
             <Card tone="night" title="Programmes" sub={programmes.length ? undefined : "Aucun programme sur ce territoire."}>
               <div className={pf.list}>

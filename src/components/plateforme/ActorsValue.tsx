@@ -15,7 +15,7 @@ const VALUE = [
 
 export function ActorsValue() {
   return (
-    <div className={s.grid} style={{ gridTemplateColumns: "minmax(0, 360px) minmax(0, 1fr)", alignItems: "start", gap: 24 }}>
+    <div className={`${s.grid} stack-mobile`} style={{ gridTemplateColumns: "minmax(0, 360px) minmax(0, 1fr)", alignItems: "start", gap: 24 }}>
       <div style={{ background: "#042442", borderRadius: 16, padding: 20, display: "flex", justifyContent: "center" }}>
         <HeroChat />
       </div>

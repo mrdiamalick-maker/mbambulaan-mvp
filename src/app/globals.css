@@ -449,3 +449,6 @@ button:disabled { cursor: not-allowed; }
   body { background: white; }
   .surface, .metric-premium { box-shadow: none; }
 }
+
+/* Grilles à deux colonnes réglées en ligne : une seule colonne sur téléphone. */
+@media (max-width: 900px) { .stack-mobile { grid-template-columns: minmax(0, 1fr) !important; } }

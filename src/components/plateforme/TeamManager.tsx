@@ -54,7 +54,7 @@ export function TeamManager({ initial, territories, selfEmail }: { initial: Acco
   }
 
   return (
-    <div className={s.grid} style={{ gridTemplateColumns: "minmax(0, 1.4fr) minmax(0, 1fr)", alignItems: "start" }}>
+    <div className={`${s.grid} stack-mobile`} style={{ gridTemplateColumns: "minmax(0, 1.4fr) minmax(0, 1fr)", alignItems: "start" }}>
       <section className={s.card}>
         <h2 className={s.cardTitle}>Comptes ({accounts.length})</h2>
         <div className={s.tableBox}>
