@@ -6,6 +6,7 @@ import { PhotoTabs } from "./PhotoTabs";
 import { IMPACTS, PEOPLE, PILLARS, SPACES, TEMOIGNAGES } from "./home-content";
 import { Cercle, Gains } from "./Modele";
 import { VideoCards } from "./VideoCards";
+import { Actus } from "./Actus";
 import h from "./home.module.css";
 import { inter, poppins } from "./fonts";
 
@@ -22,6 +23,7 @@ export function LaunchPage() {
           <Link href="/" className={s.brand} aria-label="Mbàmbulaan, accueil">Mbàmbulaan</Link>
           <nav className={s.navLinks} aria-label="Navigation principale">
             <a href="#video" className={s.navLink}>Vidéo</a>
+            <a href="#actus" className={s.navLink}>Actualités</a>
             <a href="#programme" className={s.navLink}>Comment ça marche</a>
             <a href="#impacts" className={s.navLink}>Impacts</a>
             <Link href="/mbambulaan" className={s.navLink}>Le programme</Link>
@@ -63,6 +65,16 @@ export function LaunchPage() {
                 <a href="/video/mbambulaan-presentation-en.mp4" target="_blank" rel="noopener" lang="en" className={h.videoAlt}>Watch in English <ArrowUpRight size={14} /></a>
               </span>
             </div>
+          </div>
+        </section>
+
+        <section id="actus" className={h.section} style={{ scrollMarginTop: 72 }}>
+          <div className={s.wrap}>
+            <div className={h.head}>
+              <span className={s.over}>Actualités</span>
+              <h2 className={h.h2}>L&apos;actualité du secteur, et ce que Mbàmbulaan y répond.</h2>
+            </div>
+            <Actus />
           </div>
         </section>
 
