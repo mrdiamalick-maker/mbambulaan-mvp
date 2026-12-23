@@ -3,9 +3,11 @@ import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Shell } from "@/components/plateforme/Shell";
 import { Card, PageHead, Pill, PriorityPill, pf } from "@/components/plateforme/ui";
+import { StateDecision } from "@/components/plateforme/StateDecision";
+import { STATE_DECISION_PREFIX } from "@/domain/suivi";
 import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
-import { historyLabel, decisionQueue, formatDate, situationStatusLabels, situationTrace, territoryName } from "@/domain/plateforme";
+import { decisionLabel, historyLabel, decisionQueue, formatDate, situationStatusLabels, situationTrace, territoryName } from "@/domain/plateforme";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +31,10 @@ export default async function TracePage({ params }: { params: Promise<{ id: stri
   const trace = situationTrace(state, id);
   if (!trace) redirect("/espace/etat/chaine?introuvable=1");
   const { situation, steps } = trace;
+  const decisions = state.decisions.filter((d) => d.situationId === situation.id);
+  const escalation = decisions.find((d) => d.type === "escalader");
+  const stateDecisions = decisions.filter((d) => d.rationale.startsWith(STATE_DECISION_PREFIX));
+  const solved = situation.status === "resultat" || situation.status === "reglee";
 
   return (
     <Shell space="etat" active="tableaux" ctx={ctx} counts={{ decisions: decisionQueue(state).length }}>
@@ -65,6 +71,21 @@ export default async function TracePage({ params }: { params: Promise<{ id: stri
             </div>
           </Card>
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            {stateDecisions.length > 0 && (
+              <Card title="Décision de l'État" sub="Transmise à la Coordination, qui poursuit la prise en charge.">
+                <div className={pf.list}>
+                  {stateDecisions.map((d) => (
+                    <div key={d.id} className={pf.item}>
+                      <div className={pf.itemBody}>
+                        <span className={pf.itemTitle}>{decisionLabel(d.type)}</span>
+                        <span className={pf.itemMeta}>{d.rationale.replace(STATE_DECISION_PREFIX, "")} · {formatDate(d.decidedAt)}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            )}
+            {!solved && stateDecisions.length === 0 && <StateDecision situationId={situation.id} escalation={escalation?.rationale} />}
             <Card title="Où en est-on ?">
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <Pill tone="grey">{situationStatusLabels[situation.status] ?? situation.status}</Pill>

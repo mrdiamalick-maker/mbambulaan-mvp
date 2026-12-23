@@ -16,6 +16,7 @@ import {
 } from "@/server/plateforme-actions";
 import type { DecisionType, Priority, Signal } from "@/domain/types";
 import { markPublicRequestInStudy } from "@/server/public-repository";
+import { getState } from "@/server/repository";
 
 export const dynamic = "force-dynamic";
 
@@ -48,11 +49,23 @@ export async function POST(request: NextRequest) {
           priority
         });
         break;
-      case "open_from_signal":
+      case "open_from_signal": {
         await openSituationFromSignal(session, str("id"), priority);
+        const state = await getState();
+        createdId = state.situations.find((sit) => sit.signalIds.includes(str("id")))?.id;
         break;
-      case "open_from_interaction":
-        await openSituationFromInteraction(session, str("id"), priority);
+      }
+      case "open_from_interaction": {
+        await openSituationFromInteraction(session, str("id"), priority, str("territoryId") || undefined);
+        const state = await getState();
+        const signal = state.signals.find((sg) => sg.sourceRef?.objectType === "terrain_interaction" && sg.sourceRef.objectId === str("id"));
+        createdId = signal ? state.situations.find((sit) => sit.signalIds.includes(signal.id))?.id : undefined;
+        break;
+      }
+      case "escalate":
+        // La Coordination transmet à l'État une situation qui demande une
+        // décision publique : elle apparaît en tête de sa file de décisions.
+        await recordDecision(session, str("situationId"), "escalader", str("rationale"));
         break;
       case "step":
         await situationStep(session, str("situationId"), str("action"));

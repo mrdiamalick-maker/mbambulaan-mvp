@@ -1,11 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeftRight, Check, Loader2, MessageCircle, RefreshCw, X } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, Check, Loader2, MessageCircle, RefreshCw, X } from "lucide-react";
 import s from "./pf.module.css";
 import Link from "next/link";
 import type { HubLive as HubLiveData, RelationView } from "@/domain/plateforme-live";
-import { OpenSituationButton } from "./HubCapture";
 
 const POLL_MS = 4000;
 
@@ -114,9 +113,9 @@ export function HubFeed({ initial, limit = 12 }: { initial: HubLiveData; limit?:
               {item.live && <span className={`${s.itemMeta} ${s.itemMetaDark}`}>{item.detail}</span>}
               {item.situationId ? (
                 <Link href={`/espace/hub/situations/${item.situationId}`} className={`${s.link} ${s.linkDark}`} style={{ fontSize: 13 }}>Voir la situation suivie</Link>
-              ) : item.openable ? (
-                <span><OpenSituationButton kind={item.openable.kind} id={item.openable.id} compact /></span>
-              ) : null}
+              ) : (
+                <Link href={item.href} className={`${s.btn} ${s.btnSky}`} style={{ minHeight: 36, padding: "0 12px", fontSize: 13, alignSelf: "flex-start" }}>Traiter <ArrowRight size={14} /></Link>
+              )}
             </div>
             <span className={`${s.itemMeta} ${s.itemMetaDark}`} style={{ whiteSpace: "nowrap" }}>{time(item.at)}</span>
           </div>

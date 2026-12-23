@@ -20,7 +20,6 @@ const DECISIONS = [
   ["ouvrir_coordination", "Ouvrir une coordination"],
   ["demander_verification", "Demander une vérification"],
   ["informer", "Informer"],
-  ["escalader", "Escalader"],
   ["lancer_intervention", "Lancer une intervention"],
   ["constituer_programme", "Constituer un programme"],
   ["cloturer_sans_action", "Clôturer sans action"]
@@ -32,7 +31,15 @@ async function post(body: Record<string, unknown>) {
   if (!response.ok) throw new Error(payload.error ?? "Action impossible.");
 }
 
-export function SituationActions({ situationId, nextAction, status }: { situationId: string; nextAction?: string; status: string }) {
+export function SituationActions({ situationId, nextAction, status, escalated, stateDecided, informed, channel }: {
+  situationId: string;
+  nextAction?: string;
+  status: string;
+  escalated?: boolean;
+  stateDecided?: boolean;
+  informed?: boolean;
+  channel?: string;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -41,6 +48,7 @@ export function SituationActions({ situationId, nextAction, status }: { situatio
   const [result, setResult] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [reason, setReason] = useState("");
+  const [ask, setAsk] = useState("");
 
   async function act(key: string, body: Record<string, unknown>, reset?: () => void) {
     setBusy(key);
@@ -57,10 +65,36 @@ export function SituationActions({ situationId, nextAction, status }: { situatio
   }
 
   const closed = status === "reglee";
+  const solved = status === "resultat" || status === "reglee";
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       {error && <p className={s.note} style={{ color: "#C0362C" }} role="alert">{error}</p>}
+
+      {solved && !informed && (
+        <section className={`${s.card} ${s.cardBlue}`}>
+          <span className={`${s.over} ${s.overDark}`}>Fermer la boucle</span>
+          <span style={{ font: "600 16px/1.4 var(--font-display, Poppins)" }}>Le résultat est enregistré. Prévenez la personne qui a signalé{channel ? `, par ${channel}` : ""}.</span>
+          <button type="button" className={`${s.btn} ${s.btnSky}`} disabled={busy !== null} onClick={() => act("inform", { kind: "inform_actor", channel: channel ?? "appel" })}>
+            {busy === "inform" ? <Loader2 size={16} className="animate-spin" /> : null} C&apos;est fait : la personne est prévenue
+          </button>
+        </section>
+      )}
+      {solved && informed && (
+        <section className={s.card}>
+          <span className={s.over}>Boucle fermée</span>
+          <span style={{ font: "400 15px/22px var(--font-ui)" }}>La personne qui a signalé a été prévenue du résultat.</span>
+        </section>
+      )}
+
+      {!solved && escalated && (
+        <section className={s.card}>
+          <span className={s.over}>{stateDecided ? "Décision de l'État reçue" : "Transmise à l'État"}</span>
+          <span style={{ font: "400 15px/22px var(--font-ui)" }}>
+            {stateDecided ? "L'État a décidé : voyez la décision ci-contre, puis poursuivez la prise en charge." : "La situation est en tête de la file de décisions de l'État. Vous pouvez continuer la prise en charge en attendant."}
+          </span>
+        </section>
+      )}
 
       {!closed && nextAction && nextAction !== "record_result" && (
         <section className={`${s.card} ${s.cardBlue}`}>
@@ -71,9 +105,23 @@ export function SituationActions({ situationId, nextAction, status }: { situatio
         </section>
       )}
 
+      {!solved && !escalated && (
+        <section className={s.card}>
+          <h2 className={s.cardTitle}>Une décision de l&apos;État est nécessaire ?</h2>
+          <p className={s.cardSub} style={{ margin: 0 }}>Un financement, une autorisation, un arbitrage entre quais : transmettez à l&apos;État.</p>
+          <form className={t.form} onSubmit={(e) => { e.preventDefault(); act("escalate", { kind: "escalate", rationale: ask }, () => setAsk("")); }}>
+            <div className={t.field}>
+              <label htmlFor="esc-why" className={t.label}>Ce que vous attendez de l&apos;État</label>
+              <textarea id="esc-why" className={t.textarea} value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Ex. : financer la réparation de la fabrique de glace" required maxLength={600} />
+            </div>
+            <button type="submit" className={`${s.btn} ${s.btnBlue}`} disabled={busy !== null}>{busy === "escalate" ? "Transmission…" : "Transmettre à l'État"}</button>
+          </form>
+        </section>
+      )}
+
       {!closed && (
         <section className={s.card}>
-          <h2 className={s.cardTitle}>Enregistrer une décision</h2>
+          <h2 className={s.cardTitle}>Enregistrer une décision de la Coordination</h2>
           <form className={t.form} onSubmit={(e) => { e.preventDefault(); act("decision", { kind: "decision", decisionType, rationale }, () => setRationale("")); }}>
             <div className={t.field}>
               <label htmlFor="dec-type" className={t.label}>Décision</label>

@@ -1,5 +1,6 @@
 import { terrainNeedStatusLabels, type ProductState } from "./types";
 import { situationStatusLabels } from "./plateforme";
+import { receivedHref } from "./plateforme-live";
 
 // « Mon suivi » : retrouver où en est ce que l'on a saisi, niveau par
 // niveau (Terrain → Coordination → État). Purement en lecture : aucune
@@ -24,7 +25,8 @@ export interface FollowItem {
   etat: FollowStep;
 }
 
-const COORDINATION_HOME = "/espace/hub";
+// Les décisions prises depuis l'espace État portent ce préfixe.
+export const STATE_DECISION_PREFIX = "Décision de l'État : ";
 
 const TRAINING: Pick<FollowItem, "coordination" | "etat"> = {
   coordination: { done: true, label: "Besoin de formation regroupé par thème", href: "/espace/hub/formation" },
@@ -35,7 +37,7 @@ function lowerFirst(text: string) {
   return text.charAt(0).toLowerCase() + text.slice(1);
 }
 
-function fromSignal(state: ProductState, signalId: string, terrain: FollowStep, fallbackTitle: string): Omit<FollowItem, "ref"> {
+function fromSignal(state: ProductState, signalId: string, terrain: FollowStep, fallbackTitle: string, fiche: string): Omit<FollowItem, "ref"> {
   const signal = state.signals.find((s) => s.id === signalId);
   const situation = state.situations.find((s) => s.signalIds.includes(signalId));
   const title = situation?.title ?? signal?.title ?? fallbackTitle;
@@ -45,20 +47,24 @@ function fromSignal(state: ProductState, signalId: string, terrain: FollowStep, 
       found: true,
       title,
       terrain,
-      coordination: { done: false, label: "Signal reçu, en attente d'une situation", href: COORDINATION_HOME },
+      coordination: { done: false, label: "Reçu par la Coordination · à traiter", href: fiche },
       etat: { done: false, label: "Visible par l'État une fois la situation ouverte" }
     };
   }
   const status = situationStatusLabels[situation.status] ?? situation.status;
-  const decisions = state.decisions.filter((d) => d.situationId === situation.id).length;
+  const decisions = state.decisions.filter((d) => d.situationId === situation.id);
+  const escalated = decisions.some((d) => d.type === "escalader");
+  const stateDecided = decisions.some((d) => d.rationale.startsWith(STATE_DECISION_PREFIX));
+  const informed = situation.history.some((h) => h.label === "inform_actor");
+  const solved = situation.status === "resultat" || situation.status === "reglee";
   return {
     found: true,
     title,
-    terrain,
-    coordination: { done: true, label: `Situation ouverte · ${lowerFirst(status)}`, href: `/espace/hub/situations/${situation.id}` },
+    terrain: solved ? { done: true, label: informed ? "Réglé · la personne a été prévenue" : "Réglé · la personne va être prévenue" } : terrain,
+    coordination: { done: true, label: `Situation suivie · ${lowerFirst(status)}`, href: `/espace/hub/situations/${situation.id}` },
     etat: {
-      done: true,
-      label: decisions > 0 ? `Suivie par l'État · ${decisions} décision${decisions > 1 ? "s" : ""}` : "Suivie par l'État · du quai à la décision",
+      done: escalated || stateDecided,
+      label: stateDecided ? "Décision de l'État prise" : escalated ? "Transmise à l'État · décision attendue" : "Visible par l'État · aucune décision requise pour l'instant",
       href: `/espace/etat/chaine/${situation.id}`
     }
   };
@@ -68,7 +74,7 @@ export function followItem(state: ProductState, ref: FollowRef): FollowItem {
   if (ref.type === "signal") {
     const signal = state.signals.find((s) => s.id === ref.id);
     if (!signal) return notFound(ref);
-    return { ref, ...fromSignal(state, signal.id, { done: true, label: "Signal saisi sur le terrain" }, signal.title) };
+    return { ref, ...fromSignal(state, signal.id, { done: true, label: "Signal saisi sur le terrain" }, signal.title, receivedHref("signal", signal.id)) };
   }
 
   const interaction = state.terrainInteractions.find((i) => i.id === ref.id);
@@ -77,7 +83,7 @@ export function followItem(state: ProductState, ref: FollowRef): FollowItem {
   const terrain: FollowStep = { done: true, label: "Message reçu et compris" };
 
   const signal = state.signals.find((s) => s.sourceRef?.objectType === "terrain_interaction" && s.sourceRef.objectId === interaction.id);
-  if (signal) return { ref, ...fromSignal(state, signal.id, terrain, title) };
+  if (signal) return { ref, ...fromSignal(state, signal.id, terrain, title, receivedHref("interaction", interaction.id)) };
 
   if (interaction.interpretation?.subject === "formation") return { ref, found: true, title, terrain, ...TRAINING };
 
@@ -109,7 +115,7 @@ export function followItem(state: ProductState, ref: FollowRef): FollowItem {
     found: true,
     title,
     terrain,
-    coordination: { done: false, label: "Reçu par la Coordination, à qualifier", href: COORDINATION_HOME },
+    coordination: { done: false, label: "Reçu par la Coordination · à traiter", href: receivedHref("interaction", interaction.id) },
     etat: { done: false, label: "Visible par l'État une fois la situation ouverte" }
   };
 }

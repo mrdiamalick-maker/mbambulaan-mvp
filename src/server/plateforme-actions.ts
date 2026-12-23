@@ -110,15 +110,15 @@ const SUBJECT_CATEGORY: Array<[string, Signal["category"]]> = [
 
 // Un message WhatsApp qui signale un problème devient un signal structuré
 // puis une situation suivie : la trace garde le message d'origine.
-export async function openSituationFromInteraction(session: Session, interactionId: string, priority: Priority) {
+export async function openSituationFromInteraction(session: Session, interactionId: string, priority: Priority, territoryOverride?: string) {
   const state = await getState();
   const interaction = state.terrainInteractions.find((i) => i.id === interactionId);
   if (!interaction) throw new ActionError("Message introuvable.");
   if (state.signals.some((s) => s.sourceRef?.objectType === "terrain_interaction" && s.sourceRef.objectId === interactionId)) {
     throw new ActionError("Une situation est déjà ouverte pour ce message.");
   }
-  const territoryId = interaction.territoryId ?? interaction.interpretation?.territoryId;
-  if (!territoryId) throw new ActionError("Le territoire de ce message n'est pas connu.");
+  const territoryId = interaction.territoryId ?? interaction.interpretation?.territoryId ?? (state.territories.some((tr) => tr.id === territoryOverride) ? territoryOverride : undefined);
+  if (!territoryId) throw new ActionError("Choisissez le quai concerné.");
   const subject = interaction.interpretation?.subject ?? "";
   const category = SUBJECT_CATEGORY.find(([key]) => subject.includes(key))?.[1] ?? "autre";
   const summary = interaction.interpretation?.summary ?? interaction.rawContent;
@@ -167,7 +167,7 @@ async function informMessageAuthors(session: Session, situationId: string, resul
     const ref = signal?.sourceRef;
     if (!ref || ref.objectType !== "terrain_interaction") continue;
     const interaction = state.terrainInteractions.find((i) => i.id === ref.objectId);
-    const conversation = interaction?.actorId ? state.conversations.find((c) => c.actorId === interaction.actorId) : undefined;
+    const conversation = state.conversations.find((c) => c.id === interaction?.conversationId) ?? (interaction?.actorId ? state.conversations.find((c) => c.actorId === interaction.actorId) : undefined);
     if (conversation) addresses.add(conversation.channelAddress);
   }
   for (const address of addresses) {
@@ -185,6 +185,27 @@ async function informMessageAuthors(session: Session, situationId: string, resul
   if (addresses.size) {
     await dispatch({ type: "inform_actor", actorId: session.actorId, situationId, channel: "message" }, `pf-action:inform_actor:${situationId}:message`);
   }
+}
+
+// Prévient par message les personnes à l'origine d'une situation (quand le
+// signal est venu d'un message) : une étape importante, comme une décision
+// de l'État, redescend jusqu'au quai.
+export async function notifyMessageAuthors(situationId: string, body: string, key: string) {
+  const state = await getState();
+  const situation = state.situations.find((x) => x.id === situationId);
+  if (!situation) return 0;
+  const addresses = new Set<string>();
+  for (const signalId of situation.signalIds) {
+    const ref = state.signals.find((sg) => sg.id === signalId)?.sourceRef;
+    if (!ref || ref.objectType !== "terrain_interaction") continue;
+    const interaction = state.terrainInteractions.find((i) => i.id === ref.objectId);
+    const conversation = state.conversations.find((c) => c.id === interaction?.conversationId) ?? (interaction?.actorId ? state.conversations.find((c) => c.actorId === interaction.actorId) : undefined);
+    if (conversation) addresses.add(conversation.channelAddress);
+  }
+  for (const address of addresses) {
+    await dispatch({ type: "send_channel_message", channel: "whatsapp", channelAddress: address, body, sentAt: new Date().toISOString() }, `pf-action:notify:${key}:${address}`);
+  }
+  return addresses.size;
 }
 
 export async function markActorInformed(session: Session, situationId: string, channel: string) {

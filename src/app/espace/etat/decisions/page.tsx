@@ -42,7 +42,7 @@ export default async function DecisionsPage() {
         </div>
 
         <div className={pf.split}>
-          <Card title="File des décisions" sub="Situations reçues, en qualification, priorisées ou en attente.">
+          <Card title="File des décisions" sub="En tête : ce que la Coordination vous a transmis. Ouvrez une situation pour décider.">
             {queue.length === 0 ? (
               <Empty>Aucune décision en attente.</Empty>
             ) : (
@@ -54,10 +54,10 @@ export default async function DecisionsPage() {
                   <tbody>
                     {queue.slice(0, 15).map((item) => (
                       <tr key={item.id}>
-                        <td><PriorityPill priority={item.priority} /></td>
+                        <td style={{ display: "flex", flexDirection: "column", gap: 4, alignItems: "flex-start" }}><PriorityPill priority={item.priority} />{item.escalated && <Pill tone="neutral">Transmise</Pill>}</td>
                         <td style={{ minWidth: 240 }}>
                           <Link href={`/espace/etat/chaine/${item.id}`} className={pf.rowLink}>{item.title}</Link>
-                          <div className={pf.small}>Prochaine étape : {item.nextStep}</div>
+                          <div className={pf.small}>{item.escalated ? "Transmise par la Coordination · votre décision est attendue" : `Prochaine étape : ${item.nextStep}`}</div>
                         </td>
                         <td><Link href={`/espace/etat/territoires/${item.territoryId}`} className={pf.rowLink} style={{ fontWeight: 500 }}>{item.territory}</Link></td>
                         <td><Pill tone="grey">{situationStatusLabels[item.status] ?? item.status}</Pill></td>

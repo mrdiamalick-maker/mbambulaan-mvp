@@ -22,6 +22,14 @@ export interface FeedItem {
   // pas déjà fait), ou la retrouver.
   openable?: { kind: "signal" | "interaction"; id: string };
   situationId?: string;
+  // La fiche « à traiter » de la Coordination pour cet élément (toujours
+  // présente) : c'est là que se prennent les décisions sur ce qui arrive.
+  href: string;
+}
+
+// Adresse de la fiche « à traiter » d'un message (i) ou d'un signal (s).
+export function receivedHref(kind: "interaction" | "signal", id: string) {
+  return `/espace/hub/recu/${kind === "interaction" ? "i" : "s"}~${encodeURIComponent(id)}`;
 }
 
 const INTENT_LABELS: Record<string, string> = {
@@ -53,8 +61,16 @@ export function liveFeed(state: ProductState, limit = 25, territoryId?: string):
     live: true,
     status: item.processingStatus,
     situationId: situationOfSignal(signalFromInteraction.get(item.id)),
-    openable: !signalFromInteraction.has(item.id) && (item.intent === "signal" || item.intent === "observation") ? { kind: "interaction" as const, id: item.id } : undefined
+    // Tout message sans situation peut en ouvrir une : par lui-même, ou par
+    // le signal que le pipeline en a déjà tiré.
+    openable: situationOfSignal(signalFromInteraction.get(item.id))
+      ? undefined
+      : signalFromInteraction.has(item.id)
+        ? { kind: "signal" as const, id: signalFromInteraction.get(item.id) as string }
+        : { kind: "interaction" as const, id: item.id },
+    href: receivedHref("interaction", item.id)
   }));
+  const shownInteractions = new Set(fromWhatsapp.map((item) => item.id));
   const fromSignals: FeedItem[] = state.signals.map((signal) => ({
     id: signal.id,
     at: signal.createdAt,
@@ -68,8 +84,14 @@ export function liveFeed(state: ProductState, limit = 25, territoryId?: string):
     live: false,
     status: signal.disposition ?? "",
     situationId: situationOfSignal(signal.id),
-    openable: !situationOfSignal(signal.id) ? { kind: "signal" as const, id: signal.id } : undefined
-  }));
+    openable: !situationOfSignal(signal.id) ? { kind: "signal" as const, id: signal.id } : undefined,
+    href: receivedHref("signal", signal.id)
+  }))
+    // Un signal tiré d'un message déjà listé ne s'affiche pas deux fois.
+    .filter((item) => {
+      const ref = state.signals.find((sg) => sg.id === item.id)?.sourceRef;
+      return !(ref?.objectType === "terrain_interaction" && shownInteractions.has(ref.objectId));
+    });
   return [...fromWhatsapp, ...fromSignals]
     .filter((item) => !territoryId || item.territoryId === territoryId)
     .sort((a, b) => b.at.localeCompare(a.at))

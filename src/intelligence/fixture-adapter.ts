@@ -92,7 +92,15 @@ function detectTimeWindow(normalized: string): string | undefined {
 }
 
 function detectTerritory(normalized: string, knownTerritories: Array<{ id: string; name: string }>): string | undefined {
-  return knownTerritories.find((territory) => normalized.includes(normalize(territory.name)))?.id;
+  const full = knownTerritories.find((territory) => normalized.includes(normalize(territory.name)));
+  if (full) return full.id;
+  // « Joal » pour « Joal-Fadiouth », « Mbour » pour « Mbour (Petite-Côte) » :
+  // le premier mot du nom suffit s'il est assez distinctif.
+  const words = ` ${normalized.replace(/[^a-z0-9]+/g, " ")} `;
+  return knownTerritories.find((territory) => {
+    const first = normalize(territory.name).split(/[^a-z0-9]+/)[0];
+    return first.length >= 4 && words.includes(` ${first} `);
+  })?.id;
 }
 
 function detectQuantity(normalized: string): { quantity?: number; unit?: string } {

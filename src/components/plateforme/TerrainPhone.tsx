@@ -14,6 +14,7 @@ interface Snapshot {
   capacities: Array<{ id: string; category: string; subject?: string; status: string }>;
   matches: Array<{ id: string; status: string; reasons: string[] }>;
   coordinations: Array<{ id: string; status: string }>;
+  report?: { title: string; terrain: { done: boolean; label: string }; coordination: { done: boolean; label: string }; etat: { done: boolean; label: string } } | null;
 }
 
 export const PROFILES = [
@@ -170,6 +171,19 @@ export function TerrainPhone() {
         </section>
         <section className={`${s.card} ${s.cardNight}`}>
           <h2 className={s.cardTitle}>Et ensuite ?</h2>
+          {snapshot?.report && (
+            <>
+              <p className={`${s.cardSub} ${s.cardSubDark}`} style={{ margin: 0 }}>Votre signalement : {snapshot.report.title}</p>
+              <div className={s.list}>
+                <Step done text="Reçu par Mbàmbulaan" />
+                <Step done={snapshot.report.coordination.done} text={`Coordination · ${snapshot.report.coordination.label.replace(/^Reçu par la Coordination · /, "")}`} />
+                <Step done={snapshot.report.etat.done} text={`État · ${snapshot.report.etat.label}`} />
+                <Step done={snapshot.report.terrain.label.startsWith("Réglé")} text={snapshot.report.terrain.label.startsWith("Réglé") ? snapshot.report.terrain.label : "Réglé, et vous êtes prévenu ici"} />
+              </div>
+              <p className={`${s.cardSub} ${s.cardSubDark}`}>Ouvrez la Coordination pour traiter ce signalement : il y attend dans le flux entrant, avec un bouton « Traiter ».</p>
+              <span className={s.over} style={{ color: "#9FD6F2", marginTop: 8 }}>Pour un besoin ou une offre</span>
+            </>
+          )}
           <div className={s.list}>
             <Step done={Boolean(snapshot?.needs.length || snapshot?.capacities.length)} text={`Besoin ou offre enregistré${snapshot && snapshot.needs.length + snapshot.capacities.length > 0 ? ` (${snapshot.needs.length + snapshot.capacities.length})` : ""}`} />
             <Step done={Boolean(snapshot?.matches.length)} text="Correspondance trouvée par la Coordination" />

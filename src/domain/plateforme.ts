@@ -587,14 +587,26 @@ export interface DecisionItem {
   nextStep: string;
   ageDays: number;
   hasDecision: boolean;
+  // Transmise par la Coordination et en attente d'une décision de l'État.
+  escalated: boolean;
 }
 
 export function decisionQueue(state: ProductState): DecisionItem[] {
   const ref = referenceDate(state).getTime();
   const decided = new Set(state.decisions.map((d) => d.situationId).filter(Boolean));
   const awaiting = new Set<SituationStatus>(["recue", "qualification", "priorisee", "attente"] as SituationStatus[]);
+  const closed = new Set<SituationStatus>(["resultat", "reglee"] as SituationStatus[]);
+  const escalatedIds = new Set(
+    state.situations
+      .filter((s) => !closed.has(s.status))
+      .filter((s) => {
+        const ds = state.decisions.filter((d) => d.situationId === s.id);
+        return ds.some((d) => d.type === "escalader") && !ds.some((d) => d.rationale.startsWith("Décision de l'État : "));
+      })
+      .map((s) => s.id)
+  );
   return state.situations
-    .filter((s) => awaiting.has(s.status))
+    .filter((s) => awaiting.has(s.status) || escalatedIds.has(s.id))
     .map((s) => {
       const created = s.history[0]?.at;
       return {
@@ -607,10 +619,11 @@ export function decisionQueue(state: ProductState): DecisionItem[] {
         status: s.status,
         nextStep: s.nextStep,
         ageDays: created ? Math.max(0, Math.floor((ref - new Date(created).getTime()) / DAY_MS)) : 0,
-        hasDecision: decided.has(s.id)
+        hasDecision: decided.has(s.id),
+        escalated: escalatedIds.has(s.id)
       };
     })
-    .sort((a, b) => PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority] || b.ageDays - a.ageDays);
+    .sort((a, b) => Number(b.escalated) - Number(a.escalated) || PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority] || b.ageDays - a.ageDays);
 }
 
 // Un fait d'alerte en mots lisibles : dates en clair, durées en jours et

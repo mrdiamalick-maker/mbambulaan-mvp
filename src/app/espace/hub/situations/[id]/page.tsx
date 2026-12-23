@@ -9,6 +9,7 @@ import { requireSpace } from "@/server/plateforme-access";
 import { hubCounts } from "@/domain/plateforme-live";
 import { decisionLabel, formatDate, situationStatusLabels, situationTrace, territoryName } from "@/domain/plateforme";
 import { availableAction } from "@/domain/rules";
+import { STATE_DECISION_PREFIX } from "@/domain/suivi";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,12 @@ export default async function HubSituationPage({ params }: { params: Promise<{ i
   if (!trace) redirect("/espace/hub/situations?introuvable=1");
   const { situation, steps } = trace;
   const decisions = state.decisions.filter((d) => d.situationId === id);
+  const escalated = decisions.some((d) => d.type === "escalader");
+  const stateDecided = decisions.some((d) => d.rationale.startsWith(STATE_DECISION_PREFIX));
+  const informed = situation.history.some((h) => h.label === "inform_actor");
+  const CHANNEL_WORD: Record<string, string> = { telephone: "appel", terrain: "le relais", poste_quai: "le poste de quai", espace_public: "le site", whatsapp_structure: "message" };
+  const origin = state.signals.find((sg) => situation.signalIds.includes(sg.id));
+  const channel = origin ? CHANNEL_WORD[origin.channel] : undefined;
 
   return (
     <Shell space="hub" active="situations" ctx={ctx} counts={{ relations: hubCounts(state).toProcess }}>
@@ -46,8 +53,8 @@ export default async function HubSituationPage({ params }: { params: Promise<{ i
                 {decisions.map((d) => (
                   <div key={d.id} className={pf.item}>
                     <div className={pf.itemBody}>
-                      <span className={pf.itemTitle}>{decisionLabel(d.type)}</span>
-                      <span className={pf.itemMeta}>{d.rationale} · {formatDate(d.decidedAt)}</span>
+                      <span className={pf.itemTitle}>{d.type === "escalader" ? "Transmise à l'État" : d.rationale.startsWith(STATE_DECISION_PREFIX) ? `État · ${decisionLabel(d.type)}` : decisionLabel(d.type)}</span>
+                      <span className={pf.itemMeta}>{d.rationale.replace(STATE_DECISION_PREFIX, "")} · {formatDate(d.decidedAt)}</span>
                     </div>
                   </div>
                 ))}
@@ -67,7 +74,7 @@ export default async function HubSituationPage({ params }: { params: Promise<{ i
               </div>
             </Card>
           </div>
-          <SituationActions situationId={situation.id} nextAction={availableAction(situation.status)} status={situation.status} />
+          <SituationActions situationId={situation.id} nextAction={availableAction(situation.status)} status={situation.status} escalated={escalated} stateDecided={stateDecided} informed={informed} channel={channel} />
         </div>
       </div>
     </Shell>

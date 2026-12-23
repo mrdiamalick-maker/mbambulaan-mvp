@@ -30,7 +30,7 @@ export default function QuestionsPage() {
 
       <section className={s.section}>
         <div className={s.wrap}>
-          <p className={q.printOnly}><b>Mbàmbulaan · Questions fréquentes</b> · mbambulaan-mvp.vercel.app/questions</p>
+          <p className={q.printOnly}><b>Mbàmbulaan · Questions fréquentes</b> · mbambulaan.sn/questions</p>
           <div className={q.grid}>
             {QUESTIONS.map((item, i) => (
               <article key={item.q} className={q.item}>

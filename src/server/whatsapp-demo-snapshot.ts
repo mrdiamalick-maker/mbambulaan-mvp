@@ -2,6 +2,7 @@ import "server-only";
 
 import { requireSession } from "@/server/session";
 import type { getState } from "@/server/repository";
+import { followItem } from "@/domain/suivi";
 
 // Partagé entre les deux routes du simulateur de démonstration
 // (src/app/api/demo/whatsapp-simulate) : la garde d'accès et la
@@ -29,7 +30,13 @@ export function snapshotForAddress(state: Awaited<ReturnType<typeof getState>>, 
   const matchIds = new Set(matches.map((item) => item.id));
   const coordinations = state.terrainCoordinations.filter((item) => matchIds.has(item.matchId));
 
+  // La suite du dernier signalement envoyé depuis ce téléphone, niveau par
+  // niveau (Coordination, État, retour au quai).
+  const lastReport = [...interactions].sort((a, b) => b.receivedAt.localeCompare(a.receivedAt)).find((item) => ["signal", "observation", "non_classifie"].includes(item.intent));
+  const report = lastReport ? followItem(state, { type: "interaction", id: lastReport.id }) : null;
+
   return {
+    report: report ? { title: report.title, terrain: report.terrain, coordination: report.coordination, etat: report.etat } : null,
     conversation: conversation
       ? {
           id: conversation.id,

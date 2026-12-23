@@ -60,6 +60,15 @@ export default async function EtatVueNationale() {
     <Shell space="etat" active="vue" ctx={ctx} counts={{ decisions: queue.length }}>
       <div className={pf.page}>
         <SpaceChain current="etat" spaces={ctx.spaces} />
+        {queue.some((q) => q.escalated) && (
+          <section className={pf.cardBlue} style={{ borderRadius: 16, padding: "18px 22px", display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center", justifyContent: "space-between" }}>
+            <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+              <span style={{ font: "600 12px var(--font-ui)", textTransform: "uppercase", color: "#9FD6F2" }}>Transmis par la Coordination</span>
+              <span style={{ font: "600 18px/1.35 var(--font-display, Poppins)" }}>{queue.filter((q) => q.escalated).length} situation{queue.filter((q) => q.escalated).length > 1 ? "s attendent" : " attend"} votre décision : {queue.find((q) => q.escalated)?.title}</span>
+            </span>
+            <Link href={`/espace/etat/chaine/${queue.find((q) => q.escalated)?.id}`} className={`${pf.btn} ${pf.btnSky}`}>Décider <ArrowRight size={16} /></Link>
+          </section>
+        )}
         <SpaceVideo src="/video/etat-detail.mp4" poster="/video/etat-detail.jpg" title="Votre espace État en vidéo" text="l'essentiel en une minute" />
 
         <section className={v.hero}>

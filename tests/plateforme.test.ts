@@ -96,10 +96,24 @@ test("un programme sans budget chiffré reste « à estimer », jamais zéro", (
   for (const v of unpriced) assert.equal(v.budgetFcfa, null);
 });
 
-test("la file des décisions est triée par priorité", () => {
+test("la file des décisions : d'abord ce que la Coordination a transmis, puis par priorité", () => {
   const queue = decisionQueue(createDemoState());
   const rank = { critique: 0, haute: 1, moyenne: 2, faible: 3 } as const;
-  for (let i = 1; i < queue.length; i += 1) assert.ok(rank[queue[i - 1].priority] <= rank[queue[i].priority]);
+  for (let i = 1; i < queue.length; i += 1) {
+    assert.ok(Number(queue[i - 1].escalated) >= Number(queue[i].escalated));
+    if (queue[i - 1].escalated === queue[i].escalated) assert.ok(rank[queue[i - 1].priority] <= rank[queue[i].priority]);
+  }
+});
+
+test("le flux de la Coordination : chaque élément a une fiche, et une action tant qu'aucune situation n'est ouverte", () => {
+  const state = createDemoState();
+  const feed = liveFeed(state, 200);
+  assert.ok(feed.length > 0);
+  for (const item of feed) {
+    assert.ok(item.href.startsWith("/espace/hub/recu/"));
+    if (!item.situationId) assert.ok(item.openable, `aucune action pour ${item.id}`);
+  }
+  assert.equal(new Set(feed.map((f) => f.id)).size, feed.length);
 });
 
 test("la trace d'une situation part du signal et inclut ses décisions", () => {
