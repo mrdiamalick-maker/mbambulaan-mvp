@@ -1,0 +1,20 @@
+.pains { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.pain { margin: 0; background: #fff; border: 1px solid #dce3ea; border-radius: 18px; padding: 18px 22px; font: italic 500 17px/1.5 var(--display); color: #042442; }
+.profiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.profile { background: #fff; border: 1px solid #dce3ea; border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; }
+.profile img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.profileBody { padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 10px; }
+.profileBody h3 { margin: 0; font: 700 19px/1.3 var(--display); color: #042442; }
+.profileBody ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.5; color: #3b4652; }
+.how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: how; }
+.step { background: #042442; color: #fff; border-radius: 22px; padding: 24px; display: flex; flex-direction: column; gap: 8px; }
+.step b { font: 700 13px var(--display); color: #9fd6f2; text-transform: uppercase; letter-spacing: 0.04em; }
+.step h3 { margin: 0; font: 700 21px/1.3 var(--display); color: #fff; }
+.step p { margin: 0; color: #c8d6e3; font-size: 15.5px; line-height: 1.55; }
+.promises { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.promise { border: 1px solid #dce3ea; border-radius: 18px; padding: 18px 20px; background: #fff; display: flex; flex-direction: column; gap: 6px; }
+.promise h3 { margin: 0; display: flex; gap: 8px; align-items: center; font: 700 16.5px/1.35 var(--display); color: #004c93; }
+.promise p { margin: 0; font-size: 15px; line-height: 1.5; color: #3b4652; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+@media (max-width: 960px) { .profiles, .promises { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .pains, .profiles, .how, .promises { grid-template-columns: minmax(0, 1fr); } }

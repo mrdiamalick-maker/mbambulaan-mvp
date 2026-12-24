@@ -38,6 +38,7 @@ export const SPACES: PhotoTab[] = [
 ];
 
 export const IMPACTS: PhotoTab[] = [
+  { key: "proximite", label: "Proximité", title: "L'État présent sur chaque quai", text: "Écouter ce que vit chaque quai, faire savoir ce que l'État décide, annoncer les résultats à ceux qui les attendaient. Sans intermédiaire, et sans politique : Mbàmbulaan sert le lien, quel que soit le gouvernement.", photo: "/images/photos/hub-relais.jpg", alt: "Un relais du quai échange avec deux pêcheurs" },
   { key: "emploi", label: "Emploi des jeunes", title: "Des métiers sur place", text: "Un relais de confiance par quai, des opérateurs formés à la Coordination : une perspective locale pour les jeunes du littoral.", photo: "/images/photos/jeunes-formation.jpg", alt: "Une formation de jeunes du littoral sur la plage" },
   { key: "securite", label: "Sécurité en mer", title: "Une alerte donnée tôt, suivie jusqu'au retour", text: "Une pirogue sans nouvelles, un équipement de sécurité manquant : l'alerte part du quai et ne se perd plus.", photo: "/images/photos/accueil-littoral.jpg", alt: "Débarquement du poisson à l'aube sur une plage du littoral" },
   { key: "climat", label: "Climat et littoral", title: "Là où frappe le climat, daté et localisé", text: "Érosion, houle, pollution : chaque quai exposé est connu, pour orienter les investissements d'adaptation.", photo: "/images/photos/littoral-climat.jpg", alt: "Un village de pêcheurs protège son quai de l'érosion" },

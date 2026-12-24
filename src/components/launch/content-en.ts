@@ -40,6 +40,7 @@ export const SPACES_EN: PhotoTab[] = [
 ];
 
 export const IMPACTS_EN: PhotoTab[] = [
+  { key: "proximite", label: "Proximity", title: "The State present on every landing site", text: "Listen to what each landing site lives through, let people know what the State decides, announce results to those who were waiting. No middlemen and no politics: Mbàmbulaan serves the link, whatever the government.", photo: "/images/photos/hub-relais.jpg", alt: "A landing-site relay talks with two fishers" },
   { key: "emploi", label: "Youth jobs", title: "Jobs close to home", text: "A trusted relay on each landing site, trained operators at the Coordination: a local future for coastal youth.", photo: "/images/photos/jeunes-formation.jpg", alt: "A training session for coastal youth on the beach" },
   { key: "securite", label: "Safety at sea", title: "An early alert, followed until the return", text: "A canoe with no news, missing safety equipment: the alert starts on the landing site and is no longer lost.", photo: "/images/photos/accueil-littoral.jpg", alt: "Fish landed at dawn on a beach" },
   { key: "climat", label: "Climate and coast", title: "Where climate hits, dated and located", text: "Erosion, swell, pollution: every exposed landing site is known, to guide adaptation investment.", photo: "/images/photos/littoral-climat.jpg", alt: "A fishing village protects its landing site from erosion" },

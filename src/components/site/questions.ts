@@ -46,17 +46,19 @@ export const QUESTIONS: Array<{ q: string; a: string[] }> = [
   {
     q: "Qu'est-ce que l'État y gagne ?",
     a: [
-      "Une vue de chaque quai, avec des informations suivies.",
+      "Être proche de chaque quai : écouter ce que vivent les gens, et leur faire savoir ce que l'État décide et réalise.",
       "Des projets prêts à présenter à ses partenaires.",
-      "Des résultats mesurés sur ses priorités : emploi des jeunes, prévention, souveraineté alimentaire."
+      "Des résultats mesurés sur ses priorités : emploi des jeunes, prévention, souveraineté alimentaire.",
+      "Mbàmbulaan ne fait pas de politique : il sert le lien entre l'État et le quai, quel que soit le gouvernement."
     ]
   },
   {
-    q: "Qu'est-ce que la filière et les populations y gagnent ?",
+    q: "Qu'est-ce que Mbàmbulaan apporte aux gens du quai ?",
     a: [
-      "Des réponses à leurs problèmes, et quelqu'un qui revient vers eux.",
-      "L'accès aux dispositifs et aux formations de l'État, expliqués dans leur langue.",
-      "Des emplois de relais et d'opérateurs pour les jeunes du littoral."
+      "Être entendu, et savoir ce que devient sa demande : on revient toujours vers la personne.",
+      "Une alerte rapide quand une pirogue ne rentre pas, une mise en relation pour la glace ou une panne.",
+      "L'accès aux gilets, aux formations et aux financements de l'État, expliqués dans sa langue.",
+      "C'est gratuit, et les informations ne servent jamais à contrôler ni à sanctionner."
     ]
   },
   {

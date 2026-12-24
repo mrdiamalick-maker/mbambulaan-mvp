@@ -28,9 +28,9 @@ export default async function InformerPage() {
       <div className={pf.page}>
         <PageHead
           over="Mbàmbulaan État · Informer le terrain"
-          title="Faire connaître les dispositifs de l'État, quai par quai"
+          title="Proche de chaque quai : écouter, informer, rendre compte"
           lead="Beaucoup d'acteurs ignorent les dispositifs que l'État a mis en place. Mbàmbulaan les relaie par les relais de quai, les comités de quai et des messages ciblés en wolof et en français, puis mesure qui a été informé et qui a engagé la démarche."
-          takeaway="Un dispositif que personne ne connaît ne sert à rien : Mbàmbulaan en fait un dispositif utilisé, et le mesure."
+          takeaway="Sans intermédiaire et sans politique : ce que l'État décide et réalise arrive sur le quai, et le quai sait que l'État l'a entendu."
         />
         <div className={`${pf.grid} ${pf.g4}`}>
           <Stat label="Dispositifs à relayer" value={DISPOSITIFS.length} detail="Sourcés, portés par l'État" />

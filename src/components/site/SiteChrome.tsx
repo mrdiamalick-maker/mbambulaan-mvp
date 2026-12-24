@@ -8,9 +8,8 @@ import { fontVars } from "./font-vars";
 import s from "./site.module.css";
 
 const LINKS: Array<{ href: string; label: string }> = [
+  { href: "/pour-vous", label: "Pour les gens du quai" },
   { href: "/mbambulaan", label: "Le programme" },
-  { href: "/#video", label: "Vidéo" },
-  { href: "/#impacts", label: "Impacts" },
   { href: "/questions", label: "Questions" },
   { href: "/contact", label: "Contact" }
 ];
@@ -69,6 +68,7 @@ export function SiteFooter() {
             <div className={s.footerCol}>
               <span className={s.footerTitle}>Programme</span>
               <Link href="/mbambulaan" className={s.footerLink}>Le programme</Link>
+              <Link href="/pour-vous" className={s.footerLink}>Pour les gens du quai</Link>
               <Link href="/questions" className={s.footerLink}>Questions fréquentes</Link>
               <Link href="/#impacts" className={s.footerLink}>Impacts</Link>
             </div>
