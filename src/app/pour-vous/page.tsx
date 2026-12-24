@@ -20,7 +20,7 @@ export default function PourVousPage() {
       <SiteHero
         over="Pour les gens du quai"
         title="Vous parlez. Quelqu'un répond."
-        lead="Pêcheurs, transformatrices, mareyeurs, jeunes, CLPA : Mbàmbulaan fait remonter ce que vous vivez jusqu'à ceux qui peuvent agir, et revient vers vous avec la suite."
+        lead={<>Pêcheurs, transformatrices, mareyeurs, jeunes, CLPA : Mbàmbulaan fait remonter ce que vous vivez jusqu&apos;à ceux qui peuvent agir, et revient vers vous avec la suite.<br /><span style={{ fontSize: "0.85em", opacity: 0.85 }}>Mbàmbulaan se prépare aujourd&apos;hui sur un premier quai pilote, avec le CLPA.</span></>}
         actions={
           <>
             <Link href="/contact?profil=signaler" className={`${s.btn} ${s.btnSky}`}><Megaphone size={18} /> Signaler une situation</Link>

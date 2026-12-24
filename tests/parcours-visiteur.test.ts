@@ -63,7 +63,8 @@ test("les pages publiques retirées redirigent, et la connexion n'offre que deux
 
 test("la visite suit l'ordre du réel : Terrain, puis Coordination, puis État, puis ce que ça rapporte", () => {
   const tour = read("../src/components/plateforme/VisiteGuidee.tsx");
-  const pos = (href: string) => tour.indexOf(`href: "${href}"`);
+  const pos = (href: string) => tour.indexOf(`href: "${href}`);
+  for (const href of ["/espace/terrain", "/espace/hub", "/espace/etat", "/espace/etat/impacts"]) assert.ok(pos(href) >= 0, href);
   assert.ok(pos("/espace/terrain") < pos("/espace/hub"));
   assert.ok(pos("/espace/hub") < pos("/espace/etat"));
   assert.ok(pos("/espace/etat") < pos("/espace/etat/impacts"));

@@ -20,10 +20,11 @@ const PARCOURS: Parcours[] = [
     title: "L'essentiel : un signal, du quai au résultat",
     promise: "La machine à glace de Joal-Fadiouth, de la panne à la réparation.",
     steps: [
-      { href: "/espace/terrain", title: "1. Le terrain signale", text: "Un mareyeur signale la panne, dans sa langue.", look: "Essayez : écrivez un message sur le téléphone.", focus: "#telephone" },
-      { href: "/espace/hub", title: "2. La Coordination vérifie", text: "Elle vérifie le signal et ouvre une situation à suivre.", look: "Regardez : le flux entrant.", focus: "Flux entrant" },
-      { href: "/espace/etat", title: "3. L'État décide", text: "La panne apparaît parmi les décisions attendues.", look: "Regardez : la colonne « État ».", focus: "Du quai jusqu'à vous" },
-      { href: "/espace/etat/exemple", match: "/espace/etat/chaine/", title: "4. Le quai est prévenu", text: "Toute l'histoire est tracée, jusqu'au retour au mareyeur.", look: "Regardez : la chaîne, étape par étape.", focus: "La chaîne complète" }
+      { href: "/espace/terrain", title: "1. Le terrain signale", text: "Un mareyeur signale la panne de glace, par un message dans sa langue.", look: "Essayez : écrivez un message sur le téléphone.", focus: "#telephone" },
+      { href: "/espace/hub", title: "2. La Coordination reçoit", text: "Chaque signal arrive dans le flux, avec un bouton « Traiter ».", look: "Regardez : le flux entrant.", focus: "Flux entrant" },
+      { href: "/espace/hub/situations/sit-glace", title: "3. Elle suit, et transmet à l'État", text: "Elle vérifie, organise, et transmet à l'État quand une décision publique est nécessaire.", look: "Regardez : « Transmettre à l'État ».", focus: "#transmettre" },
+      { href: "/espace/etat/chaine/sit-glace", title: "4. L'État décide", text: "Sa décision redescend aussitôt à la Coordination et au mareyeur.", look: "Regardez : le cadre « Décider ».", focus: "#decider" },
+      { href: "/espace/etat/exemple", match: "/espace/etat/chaine/", title: "5. Le quai est prévenu", text: "Le résultat est enregistré, et la personne reçoit un message : c'est réglé.", look: "Regardez : la chaîne, étape par étape.", focus: "La chaîne complète" }
     ]
   },
   {

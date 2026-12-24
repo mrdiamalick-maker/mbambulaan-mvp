@@ -106,7 +106,7 @@ export function SituationActions({ situationId, nextAction, status, escalated, s
       )}
 
       {!solved && !escalated && (
-        <section className={s.card}>
+        <section className={s.card} data-visite="transmettre">
           <h2 className={s.cardTitle}>Une décision de l&apos;État est nécessaire ?</h2>
           <p className={s.cardSub} style={{ margin: 0 }}>Un financement, une autorisation, un arbitrage entre quais : transmettez à l&apos;État.</p>
           <form className={t.form} onSubmit={(e) => { e.preventDefault(); act("escalate", { kind: "escalate", rationale: ask }, () => setAsk("")); }}>

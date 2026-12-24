@@ -46,7 +46,7 @@ export function StateDecision({ situationId, escalation }: { situationId: string
   }
 
   return (
-    <section className={`${s.card} ${s.cardBlue}`}>
+    <section className={`${s.card} ${s.cardBlue}`} data-visite="decider">
       <span className={`${s.over} ${s.overDark}`}>{escalation ? "Transmise par la Coordination" : "Décider"}</span>
       {escalation && <span style={{ font: "600 16px/1.4 var(--font-display, Poppins)" }}>« {escalation} »</span>}
       <form className={t.form} onSubmit={decide}>
