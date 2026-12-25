@@ -81,6 +81,13 @@ export const GAINS_EN = [
 
 export const ACTUS_EN: Actu[] = [
   {
+    date: "25 December 2026",
+    tag: "Project delivery",
+    title: "The BOCS, the Prime Minister's office unit for priority projects, strengthens project tracking for 2027: Delivery Units in ministries, spotting and clearing bottlenecks.",
+    answer: "Mbàmbulaan brings what rises from the landing sites: bottlenecks seen on the ground, decisions taken and results for people, complementing this tracking.",
+    source: { label: "RTS (French)", url: "https://www.rts.sn/actualite/detail/a-la-une/le-bocs-renforce-le-suivi-des-projets-prioritaires-de-letat-et-prepare-les-perspectives-de-2027" }
+  },
+  {
     date: "21 December 2026",
     tag: "Prevention",
     title: "Senegal's Fisheries Minister calls on the CLPA, the local fishing councils, to become relays for preventing dangerous departures at sea.",
@@ -94,13 +101,6 @@ export const ACTUS_EN: Actu[] = [
     title: "The Council of Ministers asks for a study of the economic and social causes of departures, and sets dated training and job targets for young people.",
     answer: "Mbàmbulaan reports, landing site by landing site, what coastal youth lack, and measures the training followed and the jobs created.",
     source: { label: "Afrique-sur7 (French)", url: "https://www.afrique-sur7.fr/conseil-des-ministres-senegal-10-decembre-2026" }
-  },
-  {
-    date: "20 November 2026",
-    tag: "Training",
-    title: "The 3FPT launches training for the seafarers of the Petite Côte: safety at sea, survival, first aid.",
-    answer: "Mbàmbulaan spots training needs on each landing site and links them to the courses that exist, like this one.",
-    source: { label: "allAfrica (French)", url: "https://fr.allafrica.com/stories/202611200617.html" }
   }
 ];
 

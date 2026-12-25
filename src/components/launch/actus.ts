@@ -14,6 +14,13 @@ export interface Actu {
 
 export const ACTUS: Actu[] = [
   {
+    date: "25 décembre 2026",
+    tag: "Suivi des projets",
+    title: "Le BOCS, sous la Primature, renforce le suivi des projets prioritaires de l'État pour 2027 : Delivery Units dans les ministères, détection et levée des blocages.",
+    answer: "Mbàmbulaan apporte ce qui remonte des quais : les blocages vus sur le terrain, les décisions prises et les résultats pour les populations, en complément de ce suivi.",
+    source: { label: "RTS", url: "https://www.rts.sn/actualite/detail/a-la-une/le-bocs-renforce-le-suivi-des-projets-prioritaires-de-letat-et-prepare-les-perspectives-de-2027" }
+  },
+  {
     date: "21 décembre 2026",
     tag: "Prévention",
     title: "La ministre des Pêches appelle les CLPA à devenir des relais de prévention des départs en mer.",
@@ -27,12 +34,5 @@ export const ACTUS: Actu[] = [
     title: "Le Conseil des ministres demande d'étudier les causes économiques et sociales des départs, et fixe des objectifs datés de formation et d'emploi pour les jeunes.",
     answer: "Mbàmbulaan fait remonter, quai par quai, ce qui manque aux jeunes du littoral, et mesure les formations suivies et les emplois créés.",
     source: { label: "Afrique-sur7", url: "https://www.afrique-sur7.fr/conseil-des-ministres-senegal-10-decembre-2026" }
-  },
-  {
-    date: "20 novembre 2026",
-    tag: "Formation",
-    title: "Le 3FPT lance la formation des marins de la Petite Côte : sécurité en mer, survie, premiers secours.",
-    answer: "Mbàmbulaan repère les besoins en formation sur chaque quai et les relie aux formations qui existent, comme celle-ci.",
-    source: { label: "allAfrica", url: "https://fr.allafrica.com/stories/202611200617.html" }
   }
 ];
