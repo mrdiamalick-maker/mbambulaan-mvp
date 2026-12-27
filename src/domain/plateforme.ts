@@ -154,7 +154,7 @@ export function interactionTerritory(interaction: ProductState["terrainInteracti
 // Messages WhatsApp qui portent un contenu métier. Les messages
 // d'inscription (« Bonjour » d'un numéro pas encore inscrit) sont exclus.
 export function businessInteractions(state: ProductState) {
-  return state.terrainInteractions.filter((i) => !(i.intent === "non_classifie" && !i.actorId));
+  return state.terrainInteractions.filter((i) => !(i.intent === "non_classifie" && !i.actorId) && i.interpretation?.subject !== "menu_whatsapp");
 }
 
 export function signalChain(state: ProductState): ChainStep[] {

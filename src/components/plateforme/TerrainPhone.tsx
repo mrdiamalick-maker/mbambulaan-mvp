@@ -20,7 +20,9 @@ interface Snapshot {
 export const PROFILES = [
   { address: "221770001001", label: "Awa", detail: "Mareyeuse à Mbour", hint: ["Awa", "2", "Mbour", "J'ai besoin de glace demain à Mbour"] },
   { address: "221770001002", label: "Modou", detail: "Fournisseur de glace à Mbour", hint: ["Modou", "4", "Mbour", "J'ai 3 tonnes de glace disponibles à Mbour"] },
-  { address: "221770001003", label: "Moussa", detail: "Capitaine à Kayar", hint: ["Moussa", "1", "Kayar", "Je cherche un acheteur pour 400 kg de thiof à Kayar"] }
+  { address: "221770001003", label: "Moussa", detail: "Capitaine à Kayar", hint: ["Moussa", "1", "Kayar", "Je cherche un acheteur pour 400 kg de thiof à Kayar"] },
+  { address: "221770001004", label: "Fatou", detail: "Transformatrice à Joal", hint: ["Fatou", "3", "Joal-Fadiouth", "Il nous faut 20 claies de séchage à Joal"] },
+  { address: "221770001005", label: "Ibrahima", detail: "Pêcheur à Saint-Louis", hint: ["Ibrahima", "1", "Saint-Louis", "Une pirogue n'est pas rentrée à Saint-Louis, pas de nouvelles depuis hier soir"] }
 ];
 
 const INTENT: Record<string, string> = { besoin: "Besoin", capacite: "Offre", signal: "Signalement", observation: "Observation", non_classifie: "À préciser" };
@@ -30,7 +32,7 @@ function suggestions(stage: string | undefined, hint: string[]) {
   if (stage === "prenom_demande") return [hint[0]];
   if (stage === "role_demande") return [hint[1]];
   if (stage === "site_demande") return [hint[2]];
-  return [hint[3], "Oui", "Non"];
+  return [hint[3], "Menu", "Suivi", "Services", "Oui", "Non"];
 }
 
 export function TerrainPhone() {
@@ -108,11 +110,11 @@ export function TerrainPhone() {
             <span className={t.phoneAvatar}>M</span>
             <span style={{ display: "flex", flexDirection: "column" }}>
               <span style={{ fontWeight: 600, fontSize: 16 }}>Mbàmbulaan</span>
-              <span style={{ fontSize: 12.5, color: "#9FD6F2", fontFamily: "var(--font-ui)" }}>WhatsApp · +{profile.address}</span>
+              <span style={{ fontSize: 12.5, color: "#9FD6F2", fontFamily: "var(--font-ui)" }}>WhatsApp · +{profile.address} · simulation, aucun envoi réel</span>
             </span>
           </div>
           <div className={t.phoneBody} ref={bodyRef} aria-live="polite">
-            {messages.length === 0 && <div className={t.phoneEmpty}>Écrivez « Bonjour » pour commencer, comme un acteur qui découvre Mbàmbulaan.</div>}
+            {messages.length === 0 && <div className={t.phoneEmpty}>Écrivez « Bonjour » pour commencer, comme un acteur qui découvre Mbàmbulaan. Une fois inscrit, « Menu » montre tout ce qu&apos;il peut faire.</div>}
             {messages.map((m) => (
               <div key={m.id} className={m.direction === "inbound" ? t.out : t.in}>{m.body}</div>
             ))}

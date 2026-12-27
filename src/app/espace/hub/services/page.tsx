@@ -38,6 +38,11 @@ export default async function HubServicesPage() {
           <Stat value={fcfa(collected)} label="Montants réglés" />
           <Stat value={fcfa(toQuai)} label="Revenu au quai" tone="blue" />
         </div>
+        <Card title="Enregistrer une demande reçue au quai ou par téléphone" sub="Pour ceux qui ne sont pas à l'aise avec le numérique : la Coordination ou le relais saisit la demande à leur place. Si leur numéro est connu, ils sont prévenus sur WhatsApp à chaque étape.">
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {SERVICES.map((d) => <a key={d.key} href={`/filiere/demande?service=${d.key}`} target="_blank" rel="noreferrer" className={`${pf.btn} ${pf.btnLine}`} style={{ minHeight: 38 }}>{d.title}</a>)}
+          </div>
+        </Card>
         {sum.simulated && <p className={pf.itemMeta} style={{ fontWeight: 600, margin: 0 }}>Données simulées : une projection réaliste de ce que les services peuvent rapporter, pas des résultats réels.</p>}
         {sum.quais.length > 0 && (
           <Card title="Ce qui revient à chaque quai" sub="Services réalisés et part reversée, quai par quai.">

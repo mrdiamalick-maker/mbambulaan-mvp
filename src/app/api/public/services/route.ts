@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ServiceInputError, publicServiceView } from "@/domain/services";
 import { createServiceOrder, getServiceOrderByReference } from "@/server/services-repository";
+import { notifyServicePhone } from "@/server/services-notify";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,11 @@ export async function POST(request: NextRequest) {
       details: typeof body.details === "object" && body.details !== null ? (body.details as Record<string, unknown>) : {},
       consent: body.consent === true
     });
+    try {
+      await notifyServicePhone(order, "recue");
+    } catch {
+      // la demande reste enregistrée
+    }
     return NextResponse.json({ reference: order.reference });
   } catch (error) {
     if (error instanceof ServiceInputError) return NextResponse.json({ error: error.message }, { status: 400 });

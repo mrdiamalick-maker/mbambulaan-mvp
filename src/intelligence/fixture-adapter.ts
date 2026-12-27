@@ -27,7 +27,7 @@ const SIGNAL_MARKERS = [
   "en panne", "ne fonctionne pas", "ne marche pas", "n'est pas venu", "n est pas venu", "casse", "endommage", "abime",
   // Déc. 2026 — situations du littoral remontées par les relais : accidents
   // en mer, retards sans nouvelles, destructions, débordements.
-  "chavire", "pas de nouvelles", "detruit", "debordent", "deborde"
+  "chavire", "pas de nouvelles", "detruit", "debordent", "deborde", "pas rentre", "pas rentree"
 ];
 const NEED_MARKERS = ["besoin de", "besoin d'", "j'ai besoin", "j ai besoin", "je cherche", "il me faut", "je recherche", "il nous faut", "on manque de", "nous manquons de"];
 const CAPACITY_MARKERS = ["disponible", "disponibles", "j'ai de la place", "libre", "je peux fournir", "j'offre", "a vendre"];
@@ -63,6 +63,7 @@ const SUBJECT_MARKERS: Array<{ pattern: string; subject: string }> = [
   { pattern: "moteur", subject: "moteur" },
   { pattern: "bois de fumage", subject: "bois de fumage" },
   { pattern: "fumoir", subject: "transformation (fumage)" },
+  { pattern: "claie", subject: "claies de séchage" },
   { pattern: "filet", subject: "filets" },
   { pattern: "eau potable", subject: "eau potable" },
   { pattern: "debarquement", subject: "débarquement" },

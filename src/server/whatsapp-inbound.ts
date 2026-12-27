@@ -11,6 +11,11 @@ import type { InboundChannelMessage } from "@/channels/types";
 import { intelligenceAdapter } from "@/intelligence/adapter";
 import { isValidInterpretation } from "@/intelligence/schemas";
 import { evaluatePromotion } from "@/domain/terrain-matching";
+import { MENU_SUBJECT, matchMenuKeyword, menuReply } from "@/domain/whatsapp-menu";
+import { followItem } from "@/domain/suivi";
+import { DISPOSITIFS } from "@/domain/dispositifs";
+import { SERVICE_STATUS_LABELS, serviceDef } from "@/domain/services";
+import { listServiceOrders } from "@/server/services-repository";
 
 // whatsapp-inbound.ts — extrait du pont webhook (src/app/api/webhooks/
 // whatsapp/route.ts) pour que le simulateur de démonstration
@@ -100,6 +105,9 @@ export async function processInboundWhatsappMessage(message: InboundChannelMessa
   );
   const pendingConfirmationBefore = conversationBefore?.pendingConfirmationInteractionId;
   const confirmationAnswer = pendingConfirmationBefore ? matchConfirmationAnswer(message.rawContent) : undefined;
+  // Les mots du menu (MENU, SUIVI, SERVICES, ETAT) orientent l'acteur
+  // inscrit ; ils ne deviennent jamais un signal.
+  const menuKey = conversationBefore?.onboardingStage === "complet" && !confirmationAnswer && message.messageType === "texte" ? matchMenuKeyword(message.rawContent) : undefined;
 
   let state = await dispatch(
     {
@@ -118,7 +126,13 @@ export async function processInboundWhatsappMessage(message: InboundChannelMessa
 
   let interaction = await findInteraction(state, message.externalMessageId);
 
-  if (interaction && interaction.processingStatus === "en_attente_traitement") {
+  if (menuKey && interaction && interaction.processingStatus === "en_attente_traitement") {
+    state = await dispatch(
+      { type: "apply_terrain_interpretation", interactionId: interaction.id, outcome: "succes", interpretation: { intent: "non_classifie", summary: "Mot du menu WhatsApp", subject: MENU_SUBJECT, confidence: "haute", needsHumanReview: false } },
+      `whatsapp:${message.externalMessageId}:menu`
+    );
+    interaction = await findInteraction(state, message.externalMessageId);
+  } else if (interaction && interaction.processingStatus === "en_attente_traitement") {
     let outcome: InterpretationOutcome;
     try {
       outcome = await runIntelligencePipeline(message, state.territories);
@@ -151,7 +165,7 @@ export async function processInboundWhatsappMessage(message: InboundChannelMessa
       : confirmationAnswer === "non"
         ? { kind: "ask_clarification" }
         : determineReplyIntent(conversation, interaction, state.territories);
-  const replyText = renderReplyText(intent, state.territories);
+  const replyText = menuKey ? await menuText(menuKey, state, conversation) : renderReplyText(intent, state.territories);
 
   if (!transmit) {
     await dispatch(
@@ -189,4 +203,22 @@ export async function processInboundWhatsappMessage(message: InboundChannelMessa
     );
     return { replyText, transmitted: false };
   }
+}
+
+async function menuText(key: ReturnType<typeof matchMenuKeyword> & string, state: ProductState, conversation: ProductState["conversations"][number]) {
+  const actor = conversation.actorId ? state.actors.find((a) => a.id === conversation.actorId) : undefined;
+  const mine = state.terrainInteractions.filter((i) => i.conversationId === conversation.id && i.interpretation?.subject !== MENU_SUBJECT);
+  const last = [...mine].sort((a, b) => b.receivedAt.localeCompare(a.receivedAt)).find((i) => ["signal", "observation", "besoin"].includes(i.intent));
+  const follow = last ? followItem(state, { type: "interaction", id: last.id }) : null;
+  const step = follow ? (follow.terrain.label.startsWith("Réglé") ? follow.terrain.label : follow.etat.done ? follow.etat.label : follow.coordination.label) : "";
+  let services: Array<{ title: string; statusLabel: string; reference: string }> = [];
+  try {
+    const digits = conversation.channelAddress.slice(-9);
+    services = (await listServiceOrders())
+      .filter((o) => o.phone.replace(/\D/g, "").endsWith(digits))
+      .map((o) => ({ title: serviceDef(o.service)?.title ?? o.service, statusLabel: SERVICE_STATUS_LABELS[o.status], reference: o.reference }));
+  } catch {
+    services = [];
+  }
+  return menuReply(key, { name: actor?.name, report: follow ? { title: follow.title.replace(/\.$/, ""), step } : null, services, dispositifs: DISPOSITIFS.map((d) => d.title) });
 }

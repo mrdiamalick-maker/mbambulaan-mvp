@@ -35,7 +35,7 @@ export function ServiceActions({ id, status, phone }: { id: string; status: Serv
       });
       const payload = await response.json();
       if (!response.ok) { setError(payload.error ?? "Action impossible."); return; }
-      setMessage(payload.message);
+      setMessage(payload.sentOnWhatsapp ? `${payload.message} (envoyé sur son WhatsApp)` : payload.message);
       setNote(""); setAmount(""); setShare("");
       router.refresh();
     } finally {
