@@ -41,10 +41,10 @@ test("chaque accueil d'espace rappelle la frontière Terrain → Coordination �
   assert.ok(read("../src/app/espace/hub/page.tsx").includes("Des emplois pour les jeunes du littoral"));
 });
 
-test("Mbàmbulaan se présente par ses quatre missions, dont le conseil à l'État et les opportunités", () => {
+test("Mbàmbulaan se présente par ses quatre missions, dont l'accélérateur qui transforme les signaux en opportunités", () => {
   const page = read("../src/components/launch/home-content.ts");
-  for (const m of ["Écouter chaque quai", "Protéger en mer", "Développer la filière", "Créer des opportunités"]) assert.ok(page.includes(m), m);
-  assert.ok(page.includes("accompagne l'État en conseil"));
+  for (const m of ["Écouter chaque quai", "Protéger en mer", "Des problèmes aux opportunités", "Développer la filière"]) assert.ok(page.includes(m), m);
+  assert.ok(page.includes("chaque signal devient une solution") && page.includes("accélérateur Mbàmbulaan"));
   const acc = read("../src/app/espace/etat/accelerateur/page.tsx");
   assert.ok(acc.includes("la priorisation se fait avec l'État"));
   assert.ok(acc.includes("Proposition : un Forum national"), "le forum reste une proposition");
