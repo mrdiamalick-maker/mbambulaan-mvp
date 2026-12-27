@@ -8,6 +8,7 @@ import { liveFeed } from "@/domain/plateforme-live";
 import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
 import { isBeta } from "@/server/platform-mode";
+import { listServiceOrders } from "@/server/services-repository";
 import { SpaceChain } from "@/components/plateforme/SpaceChain";
 import { alertsWithNames, decisionQueue, situationStatusLabels, territoryName, territorySummaries } from "@/domain/plateforme";
 import v from "./vue.module.css";
@@ -33,6 +34,14 @@ const PRIORITY_RANK = ["critique", "haute", "moyenne", "faible"];
 export default async function EtatVueNationale() {
   const ctx = await requireSpace("etat", "/espace/etat");
   const state = await getState();
+  let svc = { asked: 0, done: 0, toQuai: 0 };
+  try {
+    const orders = await listServiceOrders();
+    const done = orders.filter((o) => o.status === "realisee");
+    svc = { asked: orders.length, done: done.length, toQuai: done.reduce((sum, o) => sum + (o.quaiShare ?? 0), 0) };
+  } catch {
+    svc = { asked: 0, done: 0, toQuai: 0 };
+  }
   const now = Date.now();
   const alerts = alertsWithNames(state);
   const territories = territorySummaries(state, alerts);
@@ -69,6 +78,14 @@ export default async function EtatVueNationale() {
             <Link href={`/espace/etat/chaine/${queue.find((q) => q.escalated)?.id}`} className={`${pf.btn} ${pf.btnSky}`}>Décider <ArrowRight size={16} /></Link>
           </section>
         )}
+        <section className={pf.card} style={{ borderRadius: 16, padding: "16px 20px", display: "flex", flexWrap: "wrap", gap: 18, alignItems: "center", justifyContent: "space-between" }}>
+          <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            <span style={{ font: "600 12px var(--font-ui)", textTransform: "uppercase", color: "#004C93" }}>Services à impact</span>
+            <span style={{ font: "600 16px/1.4 var(--font-display, Poppins)", color: "#042442" }}>{svc.asked} demande{svc.asked > 1 ? "s" : ""} · {svc.done} réalisé{svc.done > 1 ? "s" : ""} · {svc.toQuai.toLocaleString("fr-FR")} FCFA revenus aux quais</span>
+            <span style={{ font: "400 13px/1.4 var(--font-ui)", color: "#69727D" }}>Visites, produits des transformatrices, parrainages, jumelages, ateliers : ce que les services rapportent directement aux quais.</span>
+          </span>
+          <Link href="/filiere" className={`${pf.btn} ${pf.btnLine}`}>Voir les services <ArrowRight size={16} /></Link>
+        </section>
         <SpaceVideo src="/video/etat-detail.mp4" poster="/video/etat-detail.jpg" title="Votre espace État en vidéo" text="l'essentiel en une minute" />
 
         <section className={v.hero}>

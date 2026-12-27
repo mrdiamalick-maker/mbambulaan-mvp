@@ -9,13 +9,12 @@ import { VideoCards } from "@/components/launch/VideoCards";
 import h from "@/components/launch/home.module.css";
 import { SitePage, SiteHero, site as s } from "@/components/site/SitePage";
 
-// Le programme : pourquoi maintenant, les trois espaces, les trois piliers
-// (plateforme, accélérateur, conseil), la vision de l'équipe et qui porte
+// Le programme : pourquoi maintenant, les trois espaces, les quatre missions, la vision de l'équipe et qui porte
 // Mbàmbulaan. Aucun partenaire n'est présenté comme engagé ; les faits de
 // contexte sont sourcés.
 export const metadata: Metadata = {
   title: "Le programme Mbàmbulaan",
-  description: "Mbàmbulaan, du quai à la décision : un programme sénégalais pour la pêche artisanale et l’économie bleue. Plateforme, accélérateur d’opportunités et conseil à l’État.",
+  description: "Mbàmbulaan, du quai à la décision : un programme sénégalais de développement de la pêche artisanale et de l’économie maritime, avec quatre missions et des services à impact.",
   alternates: { canonical: "/mbambulaan" }
 };
 
@@ -43,10 +42,10 @@ export default function MbambulaanPage() {
       <SiteHero
         over="Le programme"
         title="Mbàmbulaan, du quai à la décision"
-        lead="Un programme sénégalais pour développer la pêche artisanale et l’économie bleue : une plateforme qui relie le terrain à l’État, un accélérateur d’opportunités et une équipe qui accompagne."
+        lead="Un programme sénégalais de développement de la pêche artisanale et de l’économie maritime : quatre missions, des services à impact, et des femmes et des hommes sur chaque quai, avec l’État."
         actions={
           <>
-            <a href="/visite" className={`${s.btn} ${s.btnSky}`}>Découvrir la plateforme <ArrowRight size={18} /></a>
+            <a href="/visite" className={`${s.btn} ${s.btnSky}`}>Voir le programme en action <ArrowRight size={18} /></a>
             <Link href="/contact?profil=organisation" className={`${s.btn} ${s.btnWhite}`}>Nous écrire</Link>
           </>
         }
@@ -112,11 +111,11 @@ export default function MbambulaanPage() {
       <section className={s.section}>
         <div className={s.wrap}>
           <div className={s.sectionHead}>
-            <span className={s.over}>Plus qu’une plateforme</span>
-            <h2 className={s.h2}>Voir, accélérer, accompagner</h2>
+            <span className={s.over}>Nos missions</span>
+            <h2 className={s.h2}>Quatre missions, au service du quai et du pays</h2>
             <p className={s.text}>Mbàmbulaan identifie les opportunités ; la priorisation se fait avec l’État.</p>
           </div>
-          <div className={h.photoCards}>
+          <div className={h.photoCards} style={{ gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))" }}>
             {PILLARS.map((item) => (
               <a key={item.title} href={item.href} className={h.photoCard}>
                 <Image src={item.photo} alt={item.alt} fill sizes="(min-width: 960px) 33vw, 100vw" className={h.photoCardImg} />
@@ -137,7 +136,7 @@ export default function MbambulaanPage() {
           <div className={s.sectionHead}>
             <span className={s.over} style={{ color: "#9FD6F2" }}>Notre vision</span>
             <h2 className={s.h2}>Vers le jumeau numérique du littoral sénégalais</h2>
-            <p className={s.text} style={{ color: "#C8D6E3" }}>La plateforme est la première brique. Voici ce que l’équipe construit ensuite, avec l’État et ses partenaires.</p>
+            <p className={s.text} style={{ color: "#C8D6E3" }}>Le dispositif d’aujourd’hui est la première brique. Voici ce que l’équipe construit ensuite, avec l’État et ses partenaires.</p>
           </div>
           <div className={s.grid3}>
             {VISION.map((v) => (
@@ -171,7 +170,7 @@ export default function MbambulaanPage() {
           <div className={s.sectionHead}>
             <span className={s.over}>Un programme d’intérêt public</span>
             <h2 className={s.h2}>Le programme appartient au pays</h2>
-            <p className={s.text}>Mbàmbulaan est une initiative sénégalaise : son équipe, issue d’Epic Conseil, a conçu le programme et sa plateforme. Le programme, lui, se construit et se pilote avec l’État et la filière.</p>
+            <p className={s.text}>Mbàmbulaan est une initiative sénégalaise : son équipe, issue d’Epic Conseil, a conçu le programme, ses services et sa plateforme. Le programme, lui, se construit et se pilote avec l’État et la filière.</p>
           </div>
           <div className={s.grid3}>
             {[
@@ -186,7 +185,8 @@ export default function MbambulaanPage() {
             ))}
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 28 }}>
-            <a href="/visite" className={`${s.btn} ${s.btnBlue}`}>Découvrir la plateforme</a>
+            <a href="/visite" className={`${s.btn} ${s.btnBlue}`}>Voir le programme en action</a>
+            <Link href="/filiere" className={`${s.btn} ${s.btnGhost}`}>Services à impact</Link>
             <Link href="/contact?profil=organisation" className={`${s.btn} ${s.btnGhost}`}>Parler du programme <ArrowRight size={18} /></Link>
           </div>
         </div>

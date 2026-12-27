@@ -80,7 +80,8 @@ export const NAV: Record<Space, NavItem[]> = {
   terrain: [
     { key: "whatsapp", label: "Pour les acteurs", href: "/espace/terrain", icon: <MessageCircle {...ICON} /> },
     { key: "quai", label: "Poste de quai", href: "/espace/terrain/quai", icon: <Radio {...ICON} /> },
-    { key: "dispositifs", label: "Ce que l'État propose", href: "/espace/terrain/dispositifs", icon: <Megaphone {...ICON} /> }
+    { key: "dispositifs", label: "Ce que l'État propose", href: "/espace/terrain/dispositifs", icon: <Megaphone {...ICON} /> },
+    { key: "services", label: "Services à impact", href: "/filiere", icon: <HandHeart {...ICON} /> }
   ]
 };
 

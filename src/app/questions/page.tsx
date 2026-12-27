@@ -10,7 +10,7 @@ import q from "./questions.module.css";
 // à télécharger.
 export const metadata: Metadata = {
   title: "Mbàmbulaan — Questions fréquentes",
-  description: "Pourquoi maintenant, pourquoi pas l'État seul, qui finance, qu'est-ce que chacun y gagne : les réponses courtes sur Mbàmbulaan."
+  description: "Ce qu'est Mbàmbulaan, pourquoi pas l'État seul, qui finance, qu'est-ce que chacun y gagne : les réponses courtes sur Mbàmbulaan."
 };
 
 export default function QuestionsPage() {

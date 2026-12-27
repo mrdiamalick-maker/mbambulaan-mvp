@@ -10,6 +10,7 @@ import s from "./site.module.css";
 const LINKS: Array<{ href: string; label: string }> = [
   { href: "/pour-vous", label: "Pour les gens du quai" },
   { href: "/mbambulaan", label: "Le programme" },
+  { href: "/filiere", label: "Services à impact" },
   { href: "/questions", label: "Questions" },
   { href: "/contact", label: "Contact" }
 ];
@@ -43,7 +44,7 @@ export function SiteHeader() {
             <Link key={l.href} href={l.href} className={s.drawerLink}>{l.label}</Link>
           ))}
           <Link href="/connexion" className={s.drawerLink}>Connexion</Link>
-          <a href="/visite" className={`${s.btn} ${s.btnSky}`}>Découvrir la plateforme</a>
+          <a href="/visite" className={`${s.btn} ${s.btnSky}`}>Voir le programme en action</a>
         </nav>
       )}
     </header>
@@ -57,11 +58,11 @@ export function SiteFooter() {
         <div className={s.footerTop}>
           <div className={s.footerIntro}>
             <Link href="/" className={s.brand}>Mbàmbulaan</Link>
-            <span>Du quai à la décision. Plateforme, accélérateur d&apos;opportunités et conseil pour la pêche artisanale et l&apos;économie bleue.</span>
+            <span>Du quai à la décision. Un programme de développement de la pêche artisanale et de l&apos;économie maritime : des missions et des services à impact.</span>
           </div>
           <div className={s.footerCols}>
             <div className={s.footerCol}>
-              <span className={s.footerTitle}>Plateforme</span>
+              <span className={s.footerTitle}>Le programme en action</span>
               <a href="/visite" className={s.footerLink}>Visite guidée</a>
               <Link href="/connexion" className={s.footerLink}>Connexion</Link>
             </div>

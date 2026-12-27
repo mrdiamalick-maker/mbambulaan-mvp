@@ -48,9 +48,10 @@ export const IMPACTS: PhotoTab[] = [
 ];
 
 export const PILLARS: Array<{ title: string; text: string; photo: string; alt: string; href: string }> = [
-  { title: "Une plateforme", text: "Voir le littoral quai par quai et suivre chaque signal jusqu'au résultat.", photo: "/images/photos/hub-coordination.jpg", alt: "Une équipe de coordination devant une carte du littoral", href: "/visite" },
-  { title: "Un accélérateur d'opportunités", text: "Repérer dans le terrain les opportunités économiques, en faire des projets et accompagner ceux qui les portent.", photo: "/images/photos/port-connexion.jpg", alt: "Des pirogues au premier plan, un grand port de commerce au loin", href: "/mbambulaan" },
-  { title: "Un partenaire conseil de l'État", text: "Pilotage de programmes, montage de projets finançables, études, formation, concertation nationale.", photo: "/images/photos/jeunes-formation.jpg", alt: "Une formation de jeunes du littoral sur la plage", href: "/contact?profil=organisation" }
+  { title: "Écouter chaque quai", text: "Chaque pêcheur, transformatrice ou mareyeur est entendu dans sa langue, et reçoit une réponse.", photo: "/images/photos/hub-relais.jpg", alt: "Une relais de quai échange avec des pêcheurs", href: "/pour-vous" },
+  { title: "Protéger en mer", text: "Alertes, prévention des départs, sécurité des sorties : la vie des gens de mer d'abord.", photo: "/images/photos/accueil-littoral.jpg", alt: "Des pirogues au débarquement, au lever du jour", href: "/mbambulaan" },
+  { title: "Développer la filière", text: "Froid, transformation, infrastructures : des projets nés du terrain, priorisés avec l'État, prêts à être financés. Mbàmbulaan accompagne l'État en conseil.", photo: "/images/photos/quai-froid.jpg", alt: "De la glace versée sur du poisson frais au quai", href: "/mbambulaan#financement" },
+  { title: "Créer des opportunités", text: "Emploi des jeunes, services à impact, ouverture au monde : la mer fait vivre le quai.", photo: "/images/photos/jeunes-formation.jpg", alt: "Une formation de jeunes du littoral sur la plage", href: "/filiere" }
 ];
 
 // Le dispositif humain : le programme, ce sont d'abord des personnes.

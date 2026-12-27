@@ -41,9 +41,10 @@ test("chaque accueil d'espace rappelle la frontière Terrain → Coordination �
   assert.ok(read("../src/app/espace/hub/page.tsx").includes("Des emplois pour les jeunes du littoral"));
 });
 
-test("Mbàmbulaan se présente aussi comme accélérateur d'opportunités et partenaire conseil de l'État", () => {
+test("Mbàmbulaan se présente par ses quatre missions, dont le conseil à l'État et les opportunités", () => {
   const page = read("../src/components/launch/home-content.ts");
-  assert.ok(page.includes("Un accélérateur d'opportunités") && page.includes("Un partenaire conseil de l'État"));
+  for (const m of ["Écouter chaque quai", "Protéger en mer", "Développer la filière", "Créer des opportunités"]) assert.ok(page.includes(m), m);
+  assert.ok(page.includes("accompagne l'État en conseil"));
   const acc = read("../src/app/espace/etat/accelerateur/page.tsx");
   assert.ok(acc.includes("la priorisation se fait avec l'État"));
   assert.ok(acc.includes("Proposition : un Forum national"), "le forum reste une proposition");

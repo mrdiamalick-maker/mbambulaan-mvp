@@ -3,11 +3,11 @@
 // inventé, aucun rôle de l'État revendiqué. Mbàmbulaan propose, l'État décide.
 export const QUESTIONS: Array<{ q: string; a: string[] }> = [
   {
-    q: "Pourquoi maintenant ?",
+    q: "Qu'est-ce que Mbàmbulaan ?",
     a: [
-      "Le 21 décembre 2026, la ministre des Pêches a appelé les CLPA à devenir des relais de prévention des départs en mer.",
-      "Le 10 décembre 2026, le Conseil des ministres a fixé des objectifs datés de formation et d'emploi pour les jeunes.",
-      "Mbàmbulaan aide à atteindre ces objectifs, quai par quai."
+      "Un programme de développement de la pêche artisanale et de l'économie maritime, porté par une entreprise à impact sénégalaise.",
+      "Quatre missions : écouter chaque quai, protéger en mer, développer la filière, créer des opportunités.",
+      "Des services à impact (visites de quai, produits des transformatrices, parrainages, jumelages, ateliers) qui font vivre les quais et le programme."
     ]
   },
   {
@@ -74,9 +74,9 @@ export const QUESTIONS: Array<{ q: string; a: string[] }> = [
   {
     q: "Est-ce que cela fonctionne déjà ?",
     a: [
-      "La plateforme fonctionne, sur des données de démonstration.",
-      "Le pilote sur le terrain reste à lancer, avec l'État.",
-      "C'est précisément ce que nous proposons."
+      "Les trois espaces (Terrain, Coordination, État) et les services à impact fonctionnent de bout en bout, sur des données de démonstration.",
+      "Le premier quai pilote se prépare avec le CLPA ; l'État et ses partenaires y sont les bienvenus.",
+      "Aucun résultat n'est annoncé avant d'être réel."
     ]
   },
   {

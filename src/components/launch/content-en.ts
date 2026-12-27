@@ -50,9 +50,10 @@ export const IMPACTS_EN: PhotoTab[] = [
 ];
 
 export const PILLARS_EN: Array<{ title: string; text: string; photo: string; alt: string; href: string }> = [
-  { title: "A platform", text: "See the coast landing site by landing site, and follow every signal through to the result.", photo: "/images/photos/hub-coordination.jpg", alt: "A coordination team in front of a map of the coast", href: "/visite" },
-  { title: "An opportunity accelerator", text: "Spot economic opportunities on the ground, turn them into projects and support the people who carry them.", photo: "/images/photos/port-connexion.jpg", alt: "Canoes in the foreground, a large commercial port in the distance", href: "/mbambulaan" },
-  { title: "An advisory partner to the State", text: "Programme management, preparation of fundable projects, studies, training, national consultation.", photo: "/images/photos/jeunes-formation.jpg", alt: "A training session for coastal youth on the beach", href: "/contact?profil=organisation" }
+  { title: "Listen to every landing site", text: "Every fisher, processor or fish trader is heard in their own language, and gets an answer.", photo: "/images/photos/hub-relais.jpg", alt: "A landing-site relay talks with fishers", href: "/en#quai" },
+  { title: "Protect lives at sea", text: "Alerts, prevention of dangerous departures, safer trips: the lives of seafarers come first.", photo: "/images/photos/accueil-littoral.jpg", alt: "Canoes landing at dawn", href: "/mbambulaan" },
+  { title: "Develop the sector", text: "Cold chain, processing, infrastructure: projects born on the ground, prioritised with the State, ready to be funded. Mbàmbulaan advises the State.", photo: "/images/photos/quai-froid.jpg", alt: "Ice poured over fresh fish on the landing site", href: "/mbambulaan#financement" },
+  { title: "Create opportunities", text: "Jobs for young people, impact services, openness to the world: the sea keeps the landing site alive.", photo: "/images/photos/jeunes-formation.jpg", alt: "A training session for coastal youth on the beach", href: "/filiere" }
 ];
 
 export const PEOPLE_EN: Array<{ title: string; text: string; photo: string; alt: string }> = [

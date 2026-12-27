@@ -47,7 +47,8 @@ export default function ContactPage() {
 
 function ContactForm() {
   const searchParams = useSearchParams();
-  const initial = (searchParams.get("profil") as ContactProfileKey | null) ?? null;
+  const asked = searchParams.get("profil");
+  const initial = (asked && asked in CONTACT_FIELDS ? asked : null) as ContactProfileKey | null;
 
   const [profile, setProfile] = useState<ContactProfileKey | null>(initial);
   const [metier, setMetier] = useState("");
