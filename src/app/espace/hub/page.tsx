@@ -12,6 +12,7 @@ import { alertsWithNames, ecosystemOverview, situationStatusLabels, territoryNam
 import { voices } from "@/domain/plateforme-analytics";
 import { InformButton, PublicTakenButton } from "@/components/plateforme/HubCapture";
 import { getPendingPublicRequests } from "@/server/public-repository";
+import { listServiceOrders } from "@/server/services-repository";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,12 @@ export default async function HubPage() {
     fromPublic = (await getPendingPublicRequests()).slice(0, 8);
   } catch {
     fromPublic = [];
+  }
+  let servicesToHandle = 0;
+  try {
+    servicesToHandle = (await listServiceOrders()).filter((o) => o.status === "recue").length;
+  } catch {
+    servicesToHandle = 0;
   }
   // Boucle fermée : les situations réglées dont l'acteur n'a pas encore été
   // prévenu (signal venu par appel, relais, poste de quai ou site).
@@ -87,6 +94,9 @@ export default async function HubPage() {
                 </div>
                 {toInform.length > 5 && <p className={pf.note}>Et {toInform.length - 5} autre{toInform.length - 5 > 1 ? "s" : ""}.</p>}
               </Card>
+            )}
+            {servicesToHandle > 0 && (
+              <Card title="Demandes de services à confirmer" sub={`${servicesToHandle} demande${servicesToHandle > 1 ? "s" : ""} reçue${servicesToHandle > 1 ? "s" : ""} depuis la page Services à impact.`} action={<Link href="/espace/hub/services" className={pf.link}>Traiter <ArrowRight size={16} /></Link>} />
             )}
             {fromPublic.length > 0 && (
               <Card title="Reçu par le site public" sub="Messages envoyés depuis Contact et Partager une information. Lisez-les, puis marquez-les pris en charge.">

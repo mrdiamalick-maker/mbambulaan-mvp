@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
-import {
+import { HandHeart,
   Megaphone,
   ArrowLeftRight,
   ClipboardList,
@@ -74,6 +74,7 @@ export const NAV: Record<Space, NavItem[]> = {
     { key: "equipements", group: "Le réseau", label: "Équipements", href: "/espace/hub/equipements", icon: <Snowflake {...ICON} />, more: true },
     { key: "reseau", group: "Le réseau", label: "Réseau et relais", href: "/espace/hub/reseau", icon: <Network {...ICON} />, more: true },
     { key: "campagnes", group: "Le réseau", label: "Campagnes à relayer", href: "/espace/hub/campagnes", icon: <Megaphone {...ICON} /> },
+    { key: "services", group: "Le réseau", label: "Services à impact", href: "/espace/hub/services", icon: <HandHeart {...ICON} /> },
     { key: "equipe", group: "Le réseau", label: "Équipe et accès", href: "/espace/hub/equipe", icon: <UsersRound {...ICON} />, more: true }
   ],
   terrain: [

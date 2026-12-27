@@ -89,7 +89,7 @@ export default function PourVousPage() {
           <div className={p.cta}>
             <Link href="/contact?profil=signaler" className={`${s.btn} ${s.btnBlue}`}>Signaler une situation <ArrowRight size={18} /></Link>
             <Link href="/contact?profil=quai" className={`${s.btn} ${s.btnGhost}`}>Devenir relais sur mon quai</Link>
-            <Link href="/filiere" className={`${s.btn} ${s.btnGhost}`}>Découvrir la filière</Link>
+            <Link href="/filiere" className={`${s.btn} ${s.btnGhost}`}>Services à impact</Link>
             <Link href="/questions" className={`${s.btn} ${s.btnGhost}`}>Questions fréquentes</Link>
           </div>
         </div>

@@ -69,7 +69,8 @@ export function SiteFooter() {
               <span className={s.footerTitle}>Programme</span>
               <Link href="/mbambulaan" className={s.footerLink}>Le programme</Link>
               <Link href="/pour-vous" className={s.footerLink}>Pour les gens du quai</Link>
-              <Link href="/filiere" className={s.footerLink}>Découvrir la filière</Link>
+              <Link href="/filiere" className={s.footerLink}>Services à impact</Link>
+              <Link href="/suivi" className={s.footerLink}>Suivre ma demande</Link>
               <Link href="/questions" className={s.footerLink}>Questions fréquentes</Link>
               <Link href="/#impacts" className={s.footerLink}>Impacts</Link>
             </div>

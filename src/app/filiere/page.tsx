@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { SitePage, SiteHero, site as s } from "@/components/site/SitePage";
-import { FLOW, RULES, SERVICES } from "@/components/site/filiere";
+import { FLOW, RULES } from "@/components/site/filiere";
+import { SERVICES } from "@/domain/services";
 import p from "../pour-vous/pourvous.module.css";
 
 // Découvrir la filière : les services qui ouvrent les quais au public et
 // rendent Mbàmbulaan autonome. Tout est présenté comme « à venir ».
 export const metadata: Metadata = {
-  title: "Mbàmbulaan — Découvrir la filière",
+  title: "Mbàmbulaan — Services à impact",
   description: "Visites de quai, produits des transformatrices, parrainages, jumelages : les services Mbàmbulaan qui font vivre les quais et le programme."
 };
 
@@ -16,28 +17,29 @@ export default function FilierePage() {
   return (
     <SitePage>
       <SiteHero
-        over="Découvrir la filière"
+        over="Services à impact"
         title="La mer nous nourrit. Apprenons à la connaître."
-        lead={<>Mbàmbulaan ouvre les quais à tous les Sénégalais, à la diaspora et au monde. Une entreprise à impact : la mission passe d&apos;abord, et les revenus servent la mission.<br /><span style={{ fontSize: "0.85em", opacity: 0.85 }}>Ces services se préparent avec le premier quai pilote. Aucun n&apos;est encore lancé.</span></>}
+        lead={<>Mbàmbulaan ouvre les quais à tous les Sénégalais, à la diaspora et au monde. Une entreprise à impact : la mission passe d&apos;abord, et les revenus servent la mission.<br /><span style={{ fontSize: "0.85em", opacity: 0.85 }}>Les demandes sont ouvertes dès maintenant. Les premiers services se réalisent avec le quai pilote.</span></>}
         actions={
           <>
-            <Link href="/contact?profil=collaboration" className={`${s.btn} ${s.btnSky}`}>Devenir partenaire</Link>
-            <Link href="/contact?profil=autre" className={`${s.btn} ${s.btnWhite}`}>Être tenu informé</Link>
+            <a href="#services" className={`${s.btn} ${s.btnSky}`}>Voir les services</a>
+            <Link href="/suivi" className={`${s.btn} ${s.btnWhite}`}>Suivre ma demande</Link>
           </>
         }
       />
 
-      <section className={s.section}>
+      <section className={s.section} id="services">
         <div className={s.wrap}>
           <span className={s.over}>Les services Mbàmbulaan</span>
           <h2 className={s.h2} style={{ margin: "8px 0 20px" }}>Six façons de découvrir la filière, et de la faire vivre.</h2>
           <div className={p.promises}>
             {SERVICES.map((item) => (
-              <div key={item.title} className={p.promise}>
-                <span className={s.over} style={{ fontSize: 12 }}>À venir</span>
+              <div key={item.key} className={p.promise}>
+                <span className={s.over} style={{ fontSize: 12 }}>À venir · demandes ouvertes</span>
                 <h3>{item.title}</h3>
                 <p>{item.text}</p>
                 <p style={{ fontWeight: 600, color: "#042442" }}>{item.who}</p>
+                <Link href={`/filiere/demande?service=${item.key}`} className={`${s.btn} ${s.btnBlue}`} style={{ alignSelf: "flex-start", marginTop: 6 }}>{item.action} <ArrowRight size={16} /></Link>
               </div>
             ))}
           </div>
