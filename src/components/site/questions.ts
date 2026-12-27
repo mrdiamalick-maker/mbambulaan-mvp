@@ -6,7 +6,7 @@ export const QUESTIONS: Array<{ q: string; a: string[] }> = [
     q: "Qu'est-ce que Mbàmbulaan ?",
     a: [
       "Un programme de développement de la pêche artisanale et de l'économie maritime, porté par une entreprise à impact sénégalaise.",
-      "Quatre missions : écouter chaque quai, protéger en mer, des problèmes aux opportunités, développer la filière.",
+      "Quatre missions : écouter chaque quai, prévenir les risques en mer, des problèmes aux opportunités, développer la filière.",
       "Des services à impact (visites de quai, produits des transformatrices, parrainages, jumelages, ateliers) qui font vivre les quais et le programme."
     ]
   },

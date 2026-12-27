@@ -49,7 +49,7 @@ export const IMPACTS: PhotoTab[] = [
 
 export const PILLARS: Array<{ title: string; text: string; photo: string; alt: string; href: string }> = [
   { title: "Écouter chaque quai", text: "Chaque pêcheur, transformatrice ou mareyeur est entendu dans sa langue, et reçoit une réponse.", photo: "/images/photos/hub-relais.jpg", alt: "Une relais de quai échange avec des pêcheurs", href: "/pour-vous" },
-  { title: "Protéger en mer", text: "Alertes, prévention des départs, sécurité des sorties : la vie des gens de mer d'abord.", photo: "/images/photos/accueil-littoral.jpg", alt: "Des pirogues au débarquement, au lever du jour", href: "/mbambulaan" },
+  { title: "Prévenir les risques en mer", text: "Sensibiliser sur chaque quai et faire remonter vite les alertes aux services de l'État chargés des secours.", photo: "/images/photos/accueil-littoral.jpg", alt: "Des pirogues au débarquement, au lever du jour", href: "/mbambulaan" },
   { title: "Des problèmes aux opportunités", text: "Une panne, un manque de froid, une perte : chaque signal devient une solution, un projet, un service ou un emploi. C'est l'accélérateur Mbàmbulaan.", photo: "/images/photos/jeunes-formation.jpg", alt: "Une formation de jeunes du littoral sur la plage", href: "/filiere" },
   { title: "Développer la filière", text: "Froid, transformation, infrastructures : des projets nés du terrain, priorisés avec l'État, prêts à être financés.", photo: "/images/photos/quai-froid.jpg", alt: "De la glace versée sur du poisson frais au quai", href: "/mbambulaan#financement" }
 ];

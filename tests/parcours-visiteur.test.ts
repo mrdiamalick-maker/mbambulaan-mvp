@@ -43,7 +43,7 @@ test("chaque accueil d'espace rappelle la frontière Terrain → Coordination �
 
 test("Mbàmbulaan se présente par ses quatre missions, dont l'accélérateur qui transforme les signaux en opportunités", () => {
   const page = read("../src/components/launch/home-content.ts");
-  for (const m of ["Écouter chaque quai", "Protéger en mer", "Des problèmes aux opportunités", "Développer la filière"]) assert.ok(page.includes(m), m);
+  for (const m of ["Écouter chaque quai", "Prévenir les risques en mer", "Des problèmes aux opportunités", "Développer la filière"]) assert.ok(page.includes(m), m);
   assert.ok(page.includes("chaque signal devient une solution") && page.includes("accélérateur Mbàmbulaan"));
   const acc = read("../src/app/espace/etat/accelerateur/page.tsx");
   assert.ok(acc.includes("la priorisation se fait avec l'État"));

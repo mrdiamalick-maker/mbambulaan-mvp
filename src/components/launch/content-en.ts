@@ -51,7 +51,7 @@ export const IMPACTS_EN: PhotoTab[] = [
 
 export const PILLARS_EN: Array<{ title: string; text: string; photo: string; alt: string; href: string }> = [
   { title: "Listen to every landing site", text: "Every fisher, processor or fish trader is heard in their own language, and gets an answer.", photo: "/images/photos/hub-relais.jpg", alt: "A landing-site relay talks with fishers", href: "/en#quai" },
-  { title: "Protect lives at sea", text: "Alerts, prevention of dangerous departures, safer trips: the lives of seafarers come first.", photo: "/images/photos/accueil-littoral.jpg", alt: "Canoes landing at dawn", href: "/mbambulaan" },
+  { title: "Prevent risks at sea", text: "Raise awareness on every landing site and pass alerts quickly to the State services in charge of rescue.", photo: "/images/photos/accueil-littoral.jpg", alt: "Canoes landing at dawn", href: "/mbambulaan" },
   { title: "From problems to opportunities", text: "A breakdown, a lack of ice, a loss: every signal becomes a solution, a project, a service or a job. This is the Mbàmbulaan accelerator.", photo: "/images/photos/jeunes-formation.jpg", alt: "A training session for coastal youth on the beach", href: "/filiere" },
   { title: "Develop the sector", text: "Cold chain, processing, infrastructure: projects born on the ground, prioritised with the State, ready to be funded.", photo: "/images/photos/quai-froid.jpg", alt: "Ice poured over fresh fish on the landing site", href: "/mbambulaan#financement" }
 ];
