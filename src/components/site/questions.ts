@@ -67,6 +67,7 @@ export const QUESTIONS: Array<{ q: string; a: string[] }> = [
       "Mbàmbulaan a conçu le programme, la méthode et la plateforme : ce travail se rémunère.",
       "Une licence d'utilisation de la plateforme, avec son hébergement et sa maintenance.",
       "La coordination, le suivi et la préparation des projets, inscrits au budget du programme.",
+      "Des services qui font découvrir la filière (visites de quai, produits des transformatrices, parrainages, jumelages), payés par ceux qui en profitent, avec une part pour le quai.",
       "Tout est connu de l'État et des partenaires dès le départ. Pas de prêt, pas d'intérêts."
     ]
   },
