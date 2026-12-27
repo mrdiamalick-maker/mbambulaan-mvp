@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, MessageCircle } from "lucide-react";
-import { NEXT_STATUSES, SERVICE_STATUS_LABELS, type ServiceStatus } from "@/domain/services";
+import { NEXT_STATUSES, QUAI_SHARE_TO, SERVICE_STATUS_LABELS, type ServiceStatus } from "@/domain/services";
 import s from "./pf.module.css";
 import t from "./terrain.module.css";
 
@@ -17,6 +17,7 @@ export function ServiceActions({ id, status, phone }: { id: string; status: Serv
   const [note, setNote] = useState("");
   const [amount, setAmount] = useState("");
   const [share, setShare] = useState("");
+  const [shareTo, setShareTo] = useState(QUAI_SHARE_TO[0]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -30,7 +31,7 @@ export function ServiceActions({ id, status, phone }: { id: string; status: Serv
       const response = await fetch("/api/plateforme/services", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, to, note, amount: to === "realisee" ? amount : undefined, quaiShare: to === "realisee" ? share : undefined })
+        body: JSON.stringify({ id, to, note, amount: to === "realisee" ? amount : undefined, quaiShare: to === "realisee" ? share : undefined, quaiShareTo: to === "realisee" ? shareTo : undefined })
       });
       const payload = await response.json();
       if (!response.ok) { setError(payload.error ?? "Action impossible."); return; }
@@ -61,6 +62,9 @@ export function ServiceActions({ id, status, phone }: { id: string; status: Serv
             <>
               <input className={t.textInput} style={{ width: 150 }} inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Montant (FCFA)" aria-label="Montant réglé" />
               <input className={t.textInput} style={{ width: 170 }} inputMode="numeric" value={share} onChange={(e) => setShare(e.target.value)} placeholder="Part du quai (FCFA)" aria-label="Part reversée au quai" />
+              <select className={t.select} value={shareTo} onChange={(e) => setShareTo(e.target.value)} aria-label="Bénéficiaire de la part du quai">
+                {QUAI_SHARE_TO.map((b) => <option key={b} value={b}>{b}</option>)}
+              </select>
             </>
           )}
           <button type="button" className={`${s.btn} ${s.btnBlue}`} disabled={busy || !to} onClick={apply}>

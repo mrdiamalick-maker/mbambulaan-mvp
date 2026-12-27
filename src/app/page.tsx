@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/", languages: { fr: "/", en: "/en" } }
 };
 
+export const dynamic = "force-dynamic";
+
 export default function HomePage() {
   return <LaunchPage />;
 }

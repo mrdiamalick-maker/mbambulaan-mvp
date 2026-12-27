@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { SERVICES } from "@/domain/services";
+import { ImpactCounter } from "@/components/site/ImpactCounter";
 import { ArrowRight, ArrowUpRight, PlayCircle } from "lucide-react";
 import s from "./launch.module.css";
 import { PhotoTabs } from "./PhotoTabs";
@@ -179,6 +180,7 @@ export function LaunchPage({ lang = "fr" }: { lang?: "fr" | "en" }) {
                 </Link>
               ))}
             </div>
+            {!en && <div style={{ marginTop: 18 }}><ImpactCounter link={false} /></div>}
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 20 }}>
               <Link href="/filiere" className={`${s.btn} ${s.btnBlue}`}>{T.servicesCta}</Link>
               <Link href="/suivi" className={s.btn} style={{ border: "1.5px solid #DCE3EA", color: "#004C93", background: "#fff" }}>{T.track}</Link>

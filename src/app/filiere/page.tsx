@@ -5,6 +5,7 @@ import { SitePage, SiteHero, site as s } from "@/components/site/SitePage";
 import { FLOW, RULES } from "@/components/site/filiere";
 import { SERVICES } from "@/domain/services";
 import { SpaceVideo } from "@/components/launch/VideoCards";
+import { ImpactCounter } from "@/components/site/ImpactCounter";
 import p from "../pour-vous/pourvous.module.css";
 
 // Découvrir la filière : les services qui ouvrent les quais au public et
@@ -13,6 +14,8 @@ export const metadata: Metadata = {
   title: "Mbàmbulaan — Services à impact",
   description: "Visites de quai, produits des transformatrices, parrainages, jumelages : les services Mbàmbulaan qui font vivre les quais et le programme."
 };
+
+export const dynamic = "force-dynamic";
 
 export default function FilierePage() {
   return (
@@ -52,6 +55,7 @@ export default function FilierePage() {
         <div className={s.wrap}>
           <span className={s.over}>Où va l&apos;argent</span>
           <h2 className={s.h2} style={{ margin: "8px 0 20px" }}>Les revenus servent la mission.</h2>
+          <div style={{ marginBottom: 22 }}><ImpactCounter link={false} /></div>
           <div className={p.how}>
             {FLOW.map((step, i) => (
               <div key={step.title} className={p.step}>

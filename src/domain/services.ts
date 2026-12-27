@@ -51,7 +51,8 @@ export const SERVICES: ServiceDef[] = [
       { key: "produit", label: "Produit", kind: "select", options: ["Poisson séché", "Poisson fumé", "Kéthiakh", "Yeet", "Autre produit transformé"], required: true },
       { key: "quantite", label: "Quantité souhaitée (kg)", kind: "number", required: true },
       { key: "lieu", label: "Lieu de livraison ou de retrait", kind: "text", required: true, placeholder: "Quartier, ville" },
-      { key: "date", label: "Pour quand ?", kind: "date" }
+      { key: "date", label: "Pour quand ?", kind: "date" },
+      { key: "quai", label: "Quai d'origine souhaité", kind: "select", options: QUAIS }
     ]
   },
   {
@@ -89,7 +90,8 @@ export const SERVICES: ServiceDef[] = [
       { key: "theme", label: "Thème", kind: "select", options: ["Découverte de la filière", "Sécurité en mer", "Transformation du poisson", "Autre thème"], required: true },
       { key: "structure", label: "Votre organisation", kind: "text", required: true },
       { key: "personnes", label: "Nombre de participants", kind: "number", required: true },
-      { key: "date", label: "Période souhaitée", kind: "date" }
+      { key: "date", label: "Période souhaitée", kind: "date" },
+      { key: "quai", label: "Quai concerné", kind: "select", options: QUAIS }
     ]
   },
   {
@@ -150,7 +152,12 @@ export interface ServiceOrder {
   history: ServiceStep[];
   amount?: number;
   quaiShare?: number;
+  quaiShareTo?: string;
+  simulated?: boolean;
 }
+
+// À qui revient la part du quai.
+export const QUAI_SHARE_TO = ["Guides du quai", "Femmes transformatrices", "Caisse du CLPA", "Relais de quai", "Autre bénéficiaire"];
 
 export interface ServiceOrderInput {
   service: string;
@@ -191,18 +198,21 @@ export function validateServiceInput(input: ServiceOrderInput): Omit<ServiceOrde
 }
 
 // Changement d'étape par la Coordination : seules les étapes prévues.
-export function advanceService(order: ServiceOrder, to: ServiceStatus, note: string | undefined, by: string, money?: { amount?: number; quaiShare?: number }): ServiceOrder {
+export function advanceService(order: ServiceOrder, to: ServiceStatus, note: string | undefined, by: string, money?: { amount?: number; quaiShare?: number; quaiShareTo?: string }): ServiceOrder {
   if (!NEXT_STATUSES[order.status].includes(to)) throw new ServiceInputError(`Impossible de passer de « ${SERVICE_STATUS_LABELS[order.status]} » à « ${SERVICE_STATUS_LABELS[to]} ».`);
   const amount = money?.amount;
   const quaiShare = money?.quaiShare;
   if (amount !== undefined && !(amount >= 0)) throw new ServiceInputError("Montant invalide.");
   if (quaiShare !== undefined && !(quaiShare >= 0)) throw new ServiceInputError("Part du quai invalide.");
   if (amount !== undefined && quaiShare !== undefined && quaiShare > amount) throw new ServiceInputError("La part du quai ne peut pas dépasser le montant.");
+  const quaiShareTo = money?.quaiShareTo?.trim() || undefined;
+  if (quaiShareTo && !QUAI_SHARE_TO.includes(quaiShareTo)) throw new ServiceInputError("Bénéficiaire inconnu.");
   return {
     ...order,
     status: to,
     amount: amount ?? order.amount,
     quaiShare: quaiShare ?? order.quaiShare,
+    quaiShareTo: quaiShareTo ?? order.quaiShareTo,
     history: [...order.history, { at: new Date().toISOString(), status: to, note: note?.trim() || undefined, by }]
   };
 }
@@ -217,7 +227,8 @@ export function publicServiceView(order: ServiceOrder) {
     statusLabel: SERVICE_STATUS_LABELS[order.status],
     createdAt: order.createdAt,
     history: order.history.map((h) => ({ at: h.at, statusLabel: SERVICE_STATUS_LABELS[h.status], note: h.note })),
-    quaiShare: order.status === "realisee" ? order.quaiShare : undefined
+    quaiShare: order.status === "realisee" ? order.quaiShare : undefined,
+    quaiShareTo: order.status === "realisee" ? order.quaiShareTo : undefined
   };
 }
 
@@ -234,4 +245,73 @@ export function serviceMessage(order: ServiceOrder, to: ServiceStatus, note?: st
     annulee: "ne peut pas aboutir pour le moment."
   };
   return `${head} ${map[to]}${tail} Suivi : mbambulaan.sn/suivi?ref=${order.reference}`;
+}
+
+// Le quai d'une demande, quand le service en concerne un.
+export function quaiOf(order: ServiceOrder): string {
+  const q = order.details.quai;
+  return q && q !== "Autre ou je ne sais pas" ? q : "Quai non précisé";
+}
+
+// Ce que les services rapportent aux quais, au total et quai par quai.
+export function impactSummary(orders: ServiceOrder[]) {
+  const done = orders.filter((o) => o.status === "realisee");
+  const byQuai = new Map<string, { quai: string; done: number; toQuai: number; to: Record<string, number> }>();
+  for (const o of done) {
+    const key = quaiOf(o);
+    const row = byQuai.get(key) ?? { quai: key, done: 0, toQuai: 0, to: {} };
+    row.done += 1;
+    row.toQuai += o.quaiShare ?? 0;
+    if (o.quaiShareTo && o.quaiShare) row.to[o.quaiShareTo] = (row.to[o.quaiShareTo] ?? 0) + o.quaiShare;
+    byQuai.set(key, row);
+  }
+  return {
+    asked: orders.length,
+    open: orders.filter((o) => o.status !== "realisee" && o.status !== "annulee").length,
+    done: done.length,
+    collected: done.reduce((sum, o) => sum + (o.amount ?? 0), 0),
+    toQuai: done.reduce((sum, o) => sum + (o.quaiShare ?? 0), 0),
+    quais: [...byQuai.values()].sort((a, b) => b.toQuai - a.toQuai),
+    simulated: orders.some((o) => o.simulated)
+  };
+}
+
+// Données simulées pour la démonstration : une projection réaliste de ce
+// que les services peuvent rapporter à quelques quais, jamais des
+// résultats réels. Chaque demande est marquée « simulated ».
+export function simulatedServiceOrders(now = new Date()): ServiceOrder[] {
+  const day = (n: number) => new Date(now.getTime() - n * 86_400_000).toISOString();
+  const rows: Array<[ServiceKey, string, Record<string, string>, ServiceStatus, number, [number, number, string]?, string?]> = [
+    ["visite", "Classe de 4e, collège de Joal (simulation)", { quai: "Joal-Fadiouth", date: day(-3).slice(0, 10), personnes: "30", public: "Une école ou une classe" }, "realisee", 18, [45000, 30000, "Guides du quai"]],
+    ["visite", "Famille de la diaspora (simulation)", { quai: "Mbour", date: day(9).slice(0, 10), personnes: "6", public: "La diaspora en séjour" }, "realisee", 12, [30000, 18000, "Guides du quai"]],
+    ["commande", "Restaurant à Dakar (simulation)", { produit: "Kéthiakh", quantite: "20", lieu: "Dakar, Mermoz", quai: "Joal-Fadiouth" }, "realisee", 10, [60000, 54000, "Femmes transformatrices"]],
+    ["commande", "Groupement d'achat à Thiès (simulation)", { produit: "Poisson séché", quantite: "15", lieu: "Thiès", quai: "Kayar" }, "realisee", 7, [52500, 47000, "Femmes transformatrices"]],
+    ["parrainage", "Association de la diaspora (simulation)", { besoin: "Gilets de sauvetage", quai: "Saint-Louis", montant: "150000" }, "realisee", 15, [150000, 135000, "Caisse du CLPA"]],
+    ["atelier", "Entreprise de Mbour (simulation)", { theme: "Sécurité en mer", structure: "Entreprise de Mbour", personnes: "20", quai: "Mbour" }, "realisee", 5, [200000, 60000, "Relais de quai"]],
+    ["visite", "Groupe de visiteurs (simulation)", { quai: "Kayar", date: day(-6).slice(0, 10), personnes: "12", public: "Un groupe" }, "planifiee", 3, undefined, "Samedi, 8 h, au débarquement"],
+    ["commande", "Particulier à Dakar (simulation)", { produit: "Poisson fumé", quantite: "5", lieu: "Dakar, Parcelles", quai: "Joal-Fadiouth" }, "confirmee", 2],
+    ["jumelage", "Collectivité littorale en Europe (simulation)", { structure: "Collectivité littorale", pays: "France", quai: "Saint-Louis", themes: "Sécurité en mer, froid" }, "recue", 1],
+    ["recit", "Entreprise partenaire (simulation)", { role: "Soutenir les récits (entreprise, sponsor)", structure: "Entreprise partenaire", quai: "Joal-Fadiouth" }, "recue", 0]
+  ];
+  const order: ServiceStatus[] = ["recue", "confirmee", "planifiee", "realisee"];
+  return rows.map(([service, who, details, status, age, money, note], i) => {
+    const created = day(age + 2);
+    const steps = order.slice(0, order.indexOf(status) + 1).map((st, k) => ({ at: day(age + 2 - k * 0.5 > age ? age + 2 - k * 0.5 : age), status: st, note: st === "planifiee" ? note ?? "Date et lieu confirmés avec le demandeur" : undefined, by: "Coordination (simulation)" }));
+    return {
+      id: `sim-${i + 1}`,
+      reference: `MBA-SRV-SIMU-${String(i + 1).padStart(2, "0")}`,
+      service,
+      createdAt: created,
+      contactName: who,
+      phone: "+221 70 000 00 00",
+      message: "",
+      details,
+      status,
+      history: steps,
+      amount: money?.[0],
+      quaiShare: money?.[1],
+      quaiShareTo: money?.[2],
+      simulated: true
+    };
+  });
 }

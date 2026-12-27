@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
     const num = (v: unknown) => (v === undefined || v === null || v === "" ? undefined : Number(v));
     const state = await getState();
     const by = session.demo ? "Visite de découverte" : state.actors.find((a) => a.id === session.actorId)?.name ?? "Coordination";
-    const order = await updateServiceOrder(String(body.id ?? ""), to, typeof body.note === "string" ? body.note : undefined, by, { amount: num(body.amount), quaiShare: num(body.quaiShare) });
+    const order = await updateServiceOrder(String(body.id ?? ""), to, typeof body.note === "string" ? body.note : undefined, by, { amount: num(body.amount), quaiShare: num(body.quaiShare), quaiShareTo: typeof body.quaiShareTo === "string" ? body.quaiShareTo : undefined });
     return NextResponse.json({ ok: true, status: order.status, message: serviceMessage(order, to, typeof body.note === "string" ? body.note : undefined) });
   } catch (error) {
     if (error instanceof SpaceAccessError) return NextResponse.json({ error: error.message }, { status: error.status });

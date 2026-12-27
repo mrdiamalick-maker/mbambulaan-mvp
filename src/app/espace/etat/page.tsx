@@ -9,6 +9,7 @@ import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
 import { isBeta } from "@/server/platform-mode";
 import { listServiceOrders } from "@/server/services-repository";
+import { impactSummary } from "@/domain/services";
 import { SpaceChain } from "@/components/plateforme/SpaceChain";
 import { alertsWithNames, decisionQueue, situationStatusLabels, territoryName, territorySummaries } from "@/domain/plateforme";
 import v from "./vue.module.css";
@@ -34,13 +35,11 @@ const PRIORITY_RANK = ["critique", "haute", "moyenne", "faible"];
 export default async function EtatVueNationale() {
   const ctx = await requireSpace("etat", "/espace/etat");
   const state = await getState();
-  let svc = { asked: 0, done: 0, toQuai: 0 };
+  let svc = impactSummary([]);
   try {
-    const orders = await listServiceOrders();
-    const done = orders.filter((o) => o.status === "realisee");
-    svc = { asked: orders.length, done: done.length, toQuai: done.reduce((sum, o) => sum + (o.quaiShare ?? 0), 0) };
+    svc = impactSummary(await listServiceOrders());
   } catch {
-    svc = { asked: 0, done: 0, toQuai: 0 };
+    svc = impactSummary([]);
   }
   const now = Date.now();
   const alerts = alertsWithNames(state);
@@ -83,6 +82,8 @@ export default async function EtatVueNationale() {
             <span style={{ font: "600 12px var(--font-ui)", textTransform: "uppercase", color: "#004C93" }}>Services à impact</span>
             <span style={{ font: "600 16px/1.4 var(--font-display, Poppins)", color: "#042442" }}>{svc.asked} demande{svc.asked > 1 ? "s" : ""} · {svc.done} réalisé{svc.done > 1 ? "s" : ""} · {svc.toQuai.toLocaleString("fr-FR")} FCFA revenus aux quais</span>
             <span style={{ font: "400 13px/1.4 var(--font-ui)", color: "#69727D" }}>Visites, produits des transformatrices, parrainages, jumelages, ateliers : ce que les services rapportent directement aux quais.</span>
+            {svc.quais.length > 0 && <span style={{ font: "500 13.5px/1.5 var(--font-ui)", color: "#042442" }}>{svc.quais.map((q) => `${q.quai} : ${q.toQuai.toLocaleString("fr-FR")} FCFA`).join(" · ")}</span>}
+            {svc.simulated && <span style={{ font: "600 12.5px/1.4 var(--font-ui)", color: "#69727D" }}>Données simulées : une projection réaliste, pas des résultats réels.</span>}
           </span>
           <Link href="/filiere" className={`${pf.btn} ${pf.btnLine}`}>Voir les services <ArrowRight size={16} /></Link>
         </section>

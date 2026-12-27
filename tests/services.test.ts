@@ -32,3 +32,14 @@ test("le parcours de bout en bout respecte les étapes et la part du quai", () =
   assert.ok(!JSON.stringify(view).includes("+221"), "le suivi public ne montre jamais les coordonnées");
   assert.match(serviceMessage(r, "realisee"), /mbambulaan\.sn\/suivi\?ref=MBA-SRV-2026-ABC123/);
 });
+
+test("les données simulées sont marquées et réalistes, et le total par quai est juste", async () => {
+  const { simulatedServiceOrders, impactSummary } = await import("../src/domain/services");
+  const orders = simulatedServiceOrders(new Date("2026-12-27T12:00:00Z"));
+  assert.ok(orders.length >= 6 && orders.every((o) => o.simulated && o.reference.startsWith("MBA-SRV-SIMU-")));
+  for (const o of orders) if (o.status === "realisee") assert.ok((o.quaiShare ?? 0) <= (o.amount ?? 0) && o.quaiShareTo);
+  const sum = impactSummary(orders);
+  assert.equal(sum.simulated, true);
+  assert.equal(sum.toQuai, sum.quais.reduce((t, q) => t + q.toQuai, 0));
+  assert.equal(impactSummary([]).done, 0);
+});

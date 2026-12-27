@@ -36,7 +36,8 @@ export default async function SuiviPage({ searchParams }: { searchParams: Promis
                   </li>
                 ))}
               </ol>
-              {view.quaiShare !== undefined && <p className={s.text} style={{ margin: 0 }}>Part revenue au quai : <strong style={{ color: "#042442" }}>{view.quaiShare.toLocaleString("fr-FR")} FCFA</strong></p>}
+              {view.quaiShare !== undefined && <p className={s.text} style={{ margin: 0 }}>Part revenue au quai : <strong style={{ color: "#042442" }}>{view.quaiShare.toLocaleString("fr-FR")} FCFA</strong>{view.quaiShareTo ? ` · ${view.quaiShareTo}` : ""}</p>}
+              {order?.simulated && <p className={s.text} style={{ margin: 0, fontWeight: 600 }}>Demande simulée, pour la démonstration : ce n&apos;est pas une demande réelle.</p>}
             </div>
           )}
           <Link href="/filiere" className={`${s.btn} ${s.btnGhost}`} style={{ alignSelf: "flex-start" }}>Voir les services à impact</Link>
