@@ -40,7 +40,7 @@ const UI = {
     publicNote: "Un programme d\u2019intérêt public, co-construit avec l\u2019État et la filière, porté par Mbàmbulaan.",
     pilot: "Devenir partenaire pilote",
     footerTag: "Du quai à la décision. Un programme de développement de la pêche artisanale et de l\u2019économie maritime.",
-    fPlatform: "Le programme en action", navServices: "Services à impact", servicesOver: "Services à impact", servicesH2: "Des services qui font vivre les quais, ouverts dès maintenant.", servicesP: "La mission passe d\u2019abord : les revenus des services reviennent en partie au quai et font vivre le programme. Sans endettement.", servicesCta: "Voir les services", track: "Suivre ma demande", fTour: "Visite guidée", fProgramme: "Programme", fWrite: "Nous écrire", fReport: "Signaler une situation",
+    fPlatform: "Le programme en action", navServices: "Services à impact", navVideos: "Vidéos", servicesOver: "Services à impact", servicesH2: "Des services qui font vivre les quais, ouverts dès maintenant.", servicesP: "La mission passe d\u2019abord : les revenus des services reviennent en partie au quai et font vivre le programme. Sans endettement.", servicesCta: "Voir les services", track: "Suivre ma demande", fTour: "Visite guidée", fProgramme: "Programme", fWrite: "Nous écrire", fReport: "Signaler une situation",
     fBottom: "Une initiative sénégalaise · Plateforme conçue par Epic Conseil · Dakar", fLegal: "Mentions légales", fPrivacy: "Confidentialité"
   },
   en: {
@@ -69,7 +69,7 @@ const UI = {
     publicNote: "A public-interest programme, co-designed with the State and the sector, led by Mbàmbulaan.",
     pilot: "Become a pilot partner",
     footerTag: "From the landing site to the decision. A development programme for artisanal fishing and the maritime economy.",
-    fPlatform: "The programme in action", navServices: "Impact services (FR)", servicesOver: "Impact services", servicesH2: "Services that keep landing sites alive, open now.", servicesP: "The mission comes first: part of the revenue goes back to the landing site, the rest keeps the programme running. No debt.", servicesCta: "See the services (FR)", track: "Track my request (FR)", fTour: "Guided tour", fProgramme: "Programme", fWrite: "Contact us", fReport: "Report a situation",
+    fPlatform: "The programme in action", navServices: "Impact services (FR)", navVideos: "Videos (FR)", servicesOver: "Impact services", servicesH2: "Services that keep landing sites alive, open now.", servicesP: "The mission comes first: part of the revenue goes back to the landing site, the rest keeps the programme running. No debt.", servicesCta: "See the services (FR)", track: "Track my request (FR)", fTour: "Guided tour", fProgramme: "Programme", fWrite: "Contact us", fReport: "Report a situation",
     fBottom: "A Senegalese initiative · Platform designed by Epic Conseil · Dakar", fLegal: "Legal notice", fPrivacy: "Privacy"
   }
 } as const;
@@ -91,6 +91,7 @@ export function LaunchPage({ lang = "fr" }: { lang?: "fr" | "en" }) {
             <Link href={en ? "/en#quai" : "/pour-vous"} className={s.navLink}>{T.navVideo}</Link>
             <Link href="/mbambulaan" className={s.navLink}>{T.navProgramme}</Link>
             <Link href="/filiere" className={s.navLink}>{T.navServices}</Link>
+            <Link href="/videos" className={`${s.navLink} ${h.hideSm}`}>{T.navVideos}</Link>
             <Link href="/questions" className={s.navLink}>{T.navQuestions}</Link>
           </nav>
           <div className={h.navActions}>
@@ -285,6 +286,7 @@ export function LaunchPage({ lang = "fr" }: { lang?: "fr" | "en" }) {
                 <Link href="/mbambulaan" className={s.footerLink}>{T.navProgramme}</Link>
                 <Link href="/filiere" className={s.footerLink}>{T.navServices}</Link>
                 <a href="#impacts" className={s.footerLink}>{T.navImpacts}</a>
+                <Link href="/videos" className={s.footerLink}>{T.navVideos}</Link>
                 <Link href="/questions" className={s.footerLink}>{T.navQuestions}</Link>
               </div>
               <div className={s.footerCol}>

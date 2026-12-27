@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { SitePage, SiteHero, site as s } from "@/components/site/SitePage";
 import { FLOW, RULES } from "@/components/site/filiere";
 import { SERVICES } from "@/domain/services";
+import { SpaceVideo } from "@/components/launch/VideoCards";
 import p from "../pour-vous/pourvous.module.css";
 
 // Découvrir la filière : les services qui ouvrent les quais au public et
@@ -32,6 +33,7 @@ export default function FilierePage() {
         <div className={s.wrap}>
           <span className={s.over}>Les services Mbàmbulaan</span>
           <h2 className={s.h2} style={{ margin: "8px 0 20px" }}>Six façons de découvrir la filière, et de la faire vivre.</h2>
+          <div style={{ marginBottom: 20 }}><SpaceVideo src="/video/services-impact.mp4" poster="/video/services-impact.jpg" title="Les services à impact en vidéo" text="une minute" /></div>
           <div className={p.promises}>
             {SERVICES.map((item) => (
               <div key={item.key} className={p.promise}>
