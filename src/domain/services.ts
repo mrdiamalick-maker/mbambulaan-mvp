@@ -59,9 +59,11 @@ export const SERVICES: ServiceDef[] = [
     key: "parrainage",
     title: "Parrainer un quai",
     action: "Parrainer un besoin",
-    text: "Pour la diaspora et les amis du Sénégal : financer un besoin précis (gilets, caisses isothermes, formation) et voir le résultat sur la plateforme.",
-    who: "Payé par les parrains ; les frais de gestion sont affichés.",
+    text: "Pour la diaspora, les amis du Sénégal et les entreprises (RSE) : financer un besoin précis d'un quai (gilets, caisses isothermes, formation) et en recevoir la preuve : photos et compte rendu.",
+    who: "Payé par les parrains, particuliers ou entreprises ; les frais de gestion sont affichés.",
     fields: [
+      { key: "parrain", label: "Vous êtes", kind: "select", options: ["Un particulier ou une famille", "Une association de la diaspora", "Une entreprise (RSE)", "Une autre organisation"], required: true },
+      { key: "structure", label: "Nom de l'entreprise ou de l'organisation", kind: "text", placeholder: "Ex. : nom de votre société" },
       { key: "besoin", label: "Besoin à parrainer", kind: "select", options: ["Gilets de sauvetage", "Caisses isothermes", "Formation sécurité en mer", "Formation des jeunes", "Autre besoin du quai"], required: true },
       { key: "quai", label: "Quai", kind: "select", options: QUAIS, required: true },
       { key: "montant", label: "Montant envisagé (FCFA)", kind: "number" }
@@ -286,12 +288,13 @@ export function simulatedServiceOrders(now = new Date()): ServiceOrder[] {
     ["visite", "Famille de la diaspora (simulation)", { quai: "Mbour", date: day(9).slice(0, 10), personnes: "6", public: "La diaspora en séjour" }, "realisee", 12, [30000, 18000, "Guides du quai"]],
     ["commande", "Restaurant à Dakar (simulation)", { produit: "Kéthiakh", quantite: "20", lieu: "Dakar, Mermoz", quai: "Joal-Fadiouth" }, "realisee", 10, [60000, 54000, "Femmes transformatrices"]],
     ["commande", "Groupement d'achat à Thiès (simulation)", { produit: "Poisson séché", quantite: "15", lieu: "Thiès", quai: "Kayar" }, "realisee", 7, [52500, 47000, "Femmes transformatrices"]],
-    ["parrainage", "Association de la diaspora (simulation)", { besoin: "Gilets de sauvetage", quai: "Saint-Louis", montant: "150000" }, "realisee", 15, [150000, 135000, "Caisse du CLPA"]],
+    ["parrainage", "Association de la diaspora (simulation)", { parrain: "Une association de la diaspora", besoin: "Gilets de sauvetage", quai: "Saint-Louis", montant: "150000" }, "realisee", 15, [150000, 135000, "Caisse du CLPA"]],
     ["atelier", "Entreprise de Mbour (simulation)", { theme: "Sécurité en mer", structure: "Entreprise de Mbour", personnes: "20", quai: "Mbour" }, "realisee", 5, [200000, 60000, "Relais de quai"]],
     ["visite", "Groupe de visiteurs (simulation)", { quai: "Kayar", date: day(-6).slice(0, 10), personnes: "12", public: "Un groupe" }, "planifiee", 3, undefined, "Samedi, 8 h, au débarquement"],
     ["commande", "Particulier à Dakar (simulation)", { produit: "Poisson fumé", quantite: "5", lieu: "Dakar, Parcelles", quai: "Joal-Fadiouth" }, "confirmee", 2],
     ["jumelage", "Collectivité littorale en Europe (simulation)", { structure: "Collectivité littorale", pays: "France", quai: "Saint-Louis", themes: "Sécurité en mer, froid" }, "recue", 1],
-    ["recit", "Entreprise partenaire (simulation)", { role: "Soutenir les récits (entreprise, sponsor)", structure: "Entreprise partenaire", quai: "Joal-Fadiouth" }, "recue", 0]
+    ["recit", "Entreprise partenaire (simulation)", { role: "Soutenir les récits (entreprise, sponsor)", structure: "Entreprise partenaire", quai: "Joal-Fadiouth" }, "recue", 0],
+    ["parrainage", "Entreprise de Dakar, démarche RSE (simulation)", { parrain: "Une entreprise (RSE)", structure: "Entreprise de Dakar", besoin: "Caisses isothermes", quai: "Kayar", montant: "300000" }, "confirmee", 1]
   ];
   const order: ServiceStatus[] = ["recue", "confirmee", "planifiee", "realisee"];
   return rows.map(([service, who, details, status, age, money, note], i) => {

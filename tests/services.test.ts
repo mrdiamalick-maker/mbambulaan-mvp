@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { SERVICES, ServiceInputError, advanceService, publicServiceView, serviceMessage, validateServiceInput, type ServiceOrder } from "../src/domain/services";
+import { SERVICES, ServiceInputError, advanceService, publicServiceView, serviceMessage, validateServiceInput, simulatedServiceOrders, type ServiceOrder } from "../src/domain/services";
 
 const base = { service: "visite", contactName: "Awa", phone: "+221 77 000 00 00", consent: true, details: { quai: "Joal-Fadiouth", date: "2027-01-15", personnes: "12", public: "Une école ou une classe" } };
 
@@ -42,4 +42,16 @@ test("les données simulées sont marquées et réalistes, et le total par quai 
   assert.equal(sum.simulated, true);
   assert.equal(sum.toQuai, sum.quais.reduce((t, q) => t + q.toQuai, 0));
   assert.equal(impactSummary([]).done, 0);
+});
+
+test("parrainage : ouvert aux entreprises (RSE), avec preuve", () => {
+  const def = SERVICES.find((s) => s.key === "parrainage")!;
+  const parrain = def.fields.find((f) => f.key === "parrain")!;
+  assert.ok(parrain.required && parrain.options!.includes("Une entreprise (RSE)"));
+  assert.match(def.text, /entreprises \(RSE\)/);
+  assert.match(def.text, /compte rendu/);
+  const ok = validateServiceInput({ service: "parrainage", contactName: "Awa", phone: "+221 77 000 00 00", consent: true, details: { parrain: "Une entreprise (RSE)", structure: "Société X", besoin: "Caisses isothermes", quai: "Kayar" } });
+  assert.equal(ok.details.structure, "Société X");
+  assert.throws(() => validateServiceInput({ service: "parrainage", contactName: "Awa", phone: "+221 77 000 00 00", consent: true, details: { besoin: "Caisses isothermes", quai: "Kayar" } }));
+  assert.ok(simulatedServiceOrders().some((o) => o.service === "parrainage" && o.details.parrain === "Une entreprise (RSE)" && o.simulated));
 });

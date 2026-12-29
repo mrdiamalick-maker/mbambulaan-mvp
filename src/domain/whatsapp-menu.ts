@@ -52,7 +52,7 @@ export function menuReply(key: MenuKey, ctx: MenuContext): string {
       "Les services Mbàmbulaan :",
       "• Visite de quai, pour une école, une famille, la diaspora",
       "• Commande des produits des transformatrices",
-      "• Parrainage d'un besoin du quai (gilets, caisses isothermes, formation)",
+      "• Parrainage d'un besoin du quai par un particulier ou une entreprise (gilets, caisses isothermes, formation)",
       "• Jumelage avec un port à l'étranger",
       "• Atelier ou formation",
       "Pour demander : parlez-en au relais de votre quai, ou sur mbambulaan.sn/filiere. Une part revient toujours au quai."

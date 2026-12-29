@@ -22,18 +22,20 @@ export async function generateMetadata(): Promise<Metadata> {
   const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "localhost:3000";
   const protocol = requestHeaders.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
   const metadataBase = new URL(`${protocol}://${host}`);
-  const title = "Mbàmbulaan — Connecter les acteurs. Coordonner les territoires. Faire circuler la valeur.";
-  const description = "Mbàmbulaan construit une infrastructure de connaissance et de coordination pour l’économie maritime, en commençant par la filière halieutique sénégalaise.";
+  const title = "Mbàmbulaan — Du quai à la décision, en un message";
+  const description = "Programme de développement de la pêche artisanale et de l'économie maritime au Sénégal : écouter chaque quai, prévenir les risques en mer, transformer les problèmes en opportunités. Missions et services à impact.";
 
   return {
     metadataBase,
     title,
     description,
     manifest: "/manifest.webmanifest",
+    icons: { icon: "/favicon.ico", apple: "/icons/apple-icon.png" },
+    appleWebApp: { capable: true, title: "Mbàmbulaan", statusBarStyle: "default" },
     openGraph: {
       title,
       description,
-      images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Mbàmbulaan, infrastructure de coordination de la filière halieutique." }]
+      images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Mbàmbulaan, programme de développement de la pêche artisanale au Sénégal." }]
     },
     twitter: {
       card: "summary_large_image",
@@ -51,7 +53,7 @@ export const viewport: Viewport = {
   // valeur précédente (#071d26) venait de --mb-navy (brand.css), un
   // navy legacy distinct de la palette de marque, jamais destiné à
   // piloter la couleur système PWA/navigateur.
-  themeColor: "#0B1A2A"
+  themeColor: "#042442"
 };
 
 // Public V2 (mandat "Relais exceptionnel Codex — Public V2 ISO design") —
