@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { MobileAppTeaser } from "./MobileAppTeaser";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
@@ -61,7 +60,6 @@ export function SiteFooter() {
           <div className={s.footerIntro}>
             <Link href="/" className={s.brand}>Mbàmbulaan</Link>
             <span>Du quai à la décision. Un programme de développement de la pêche artisanale et de l&apos;économie maritime : des missions et des services à impact.</span>
-            <MobileAppTeaser />
           </div>
           <div className={s.footerCols}>
             <div className={s.footerCol}>

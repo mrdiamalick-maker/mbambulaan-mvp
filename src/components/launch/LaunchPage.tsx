@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { MobileAppTeaser } from "@/components/site/MobileAppTeaser";
 import { SERVICES } from "@/domain/services";
 import { ImpactCounter } from "@/components/site/ImpactCounter";
 import { ArrowRight, ArrowUpRight, PlayCircle } from "lucide-react";
@@ -277,7 +276,6 @@ export function LaunchPage({ lang = "fr" }: { lang?: "fr" | "en" }) {
             <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 360 }}>
               <Link href={T.home} className={s.brand}>Mbàmbulaan</Link>
               <span>{T.footerTag}</span>
-              <MobileAppTeaser lang={lang} />
             </div>
             <div className={s.footerCols}>
               <div className={s.footerCol}>
