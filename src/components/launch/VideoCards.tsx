@@ -5,8 +5,8 @@ import { LEVEL_VIDEOS_EN } from "./content-en";
 // générale ; la visite détaillée de l'espace État n'est visible que dans
 // l'espace État.
 export const LEVEL_VIDEOS = [
-  { key: "terrain", over: "Niveau 1", title: "Terrain", text: "Être entendu, être suivi, être prévenu.", src: "/video/niveau-terrain.mp4", poster: "/video/niveau-terrain.jpg" },
-  { key: "coordination", over: "Niveau 2", title: "Coordination", text: "Vérifier, suivre, révéler les besoins.", src: "/video/niveau-coordination.mp4", poster: "/video/niveau-coordination.jpg" },
+  { key: "terrain", over: "Niveau 1", title: "Le quai, sur WhatsApp", text: "Un message, une réponse, un résultat.", src: "/video/niveau-terrain.mp4", poster: "/video/niveau-terrain.jpg" },
+  { key: "coordination", over: "Niveau 2", title: "Le Guichet", text: "Répondre, envoyer à l'État, régler.", src: "/video/niveau-coordination.mp4", poster: "/video/niveau-coordination.jpg" },
   { key: "etat", over: "Niveau 3", title: "État", text: "Voir, décider, développer.", src: "/video/niveau-etat.mp4", poster: "/video/niveau-etat.jpg" }
 ];
 

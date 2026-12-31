@@ -1,8 +1,9 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, BatteryMedium, Camera, CheckCheck, Mic, MoreVertical, Paperclip, Phone, Play, Reply, SendHorizontal, Signal, Smile, Square, Video, Volume2, Wifi } from "lucide-react";
+import { ArrowLeft, Camera, CheckCheck, Mic, MoreVertical, Paperclip, Phone, Play, Reply, SendHorizontal, Smile, Square, Video, Volume2 } from "lucide-react";
 import w from "./whatsapp.module.css";
+import { PhoneFrame } from "./PhoneFrame";
 
 // Un téléphone de démonstration qui ressemble à une discussion WhatsApp :
 // bulles, coches, boutons de réponse, messages vocaux. Rien n'est envoyé à
@@ -139,9 +140,7 @@ export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick
   }
 
   return (
-    <div className={w.wa}>
-      <div className={w.screen}>
-        <div className={w.status} aria-hidden="true"><span>{hhmm()}</span><span className={w.statusIcons}><Signal size={14} /><Wifi size={14} /><BatteryMedium size={18} /></span></div>
+    <PhoneFrame displayClassName={w.screen} time={hhmm()} homeBg="#efeae2">
         <div className={w.head}>
           <span className={w.back} aria-hidden="true"><ArrowLeft size={22} /></span>
           <span className={w.avatar} aria-hidden="true">{avatar}</span>
@@ -214,7 +213,6 @@ export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick
             <button type="button" className={w.round} aria-label="Message vocal" onClick={startVoice} disabled={busy}><Mic size={22} /></button>
           )}
         </form>
-      </div>
-    </div>
+    </PhoneFrame>
   );
 }

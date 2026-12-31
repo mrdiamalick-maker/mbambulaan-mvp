@@ -12,9 +12,9 @@ export const SPACES: PhotoTab[] = [
   {
     key: "hub", label: "Le Guichet", over: "Le Guichet · on lit, on répond, on règle",
     title: "Un guichet pour chaque quai, et pour tout le littoral",
-    text: "Le relais, le CLPA et la Coordination traitent au même guichet ce qui remonte : répondre, transmettre à l'État ou régler, puis prévenir celui qui a signalé.",
+    text: "Le relais, le CLPA et l'équipe Mbàmbulaan traitent au même Guichet ce qui remonte : répondre, transmettre à l'État ou régler, puis prévenir celui qui a signalé.",
     tag: "Des emplois pour les jeunes du littoral",
-    photo: "/images/photos/hub-coordination.jpg", alt: "Une cellule de coordination suit les signaux sur une carte du littoral"
+    photo: "/images/photos/hub-coordination.jpg", alt: "L'équipe du Guichet suit les remontées sur une carte du littoral"
   },
   {
     key: "etat", label: "L'État", over: "L'État · il voit et décide",
@@ -39,7 +39,7 @@ export const SPACES: PhotoTab[] = [
 
 export const IMPACTS: PhotoTab[] = [
   { key: "proximite", label: "Proximité", title: "L'État présent sur chaque quai", text: "Écouter ce que vit chaque quai, faire savoir ce que l'État décide, annoncer les résultats à ceux qui les attendaient. Sans intermédiaire, et sans politique : Mbàmbulaan sert le lien, quel que soit le gouvernement.", photo: "/images/photos/hub-relais.jpg", alt: "Un relais du quai échange avec deux pêcheurs" },
-  { key: "emploi", label: "Emploi des jeunes", title: "Des métiers sur place", text: "Un relais de confiance par quai, des opérateurs formés à la Coordination : une perspective locale pour les jeunes du littoral.", photo: "/images/photos/jeunes-formation.jpg", alt: "Une formation de jeunes du littoral sur la plage" },
+  { key: "emploi", label: "Emploi des jeunes", title: "Des métiers sur place", text: "Un relais de confiance par quai, des opérateurs formés au Guichet : une perspective locale pour les jeunes du littoral.", photo: "/images/photos/jeunes-formation.jpg", alt: "Une formation de jeunes du littoral sur la plage" },
   { key: "securite", label: "Sécurité en mer", title: "Une alerte donnée tôt, suivie jusqu'au retour", text: "Une pirogue sans nouvelles, un équipement de sécurité manquant : l'alerte part du quai et ne se perd plus.", photo: "/images/photos/accueil-littoral.jpg", alt: "Débarquement du poisson à l'aube sur une plage du littoral" },
   { key: "climat", label: "Climat et littoral", title: "Là où frappe le climat, daté et localisé", text: "Érosion, houle, pollution : chaque quai exposé est connu, pour orienter les investissements d'adaptation.", photo: "/images/photos/littoral-climat.jpg", alt: "Un village de pêcheurs protège son quai de l'érosion" },
   { key: "eco", label: "Économie bleue", title: "Moins de poisson perdu, plus de valeur", text: "Une chaîne du froid qui tient, des débouchés vers les marchés et les ports : des revenus préservés.", photo: "/images/photos/quai-froid.jpg", alt: "De la glace versée sur le poisson frais au quai" },
@@ -57,7 +57,7 @@ export const PILLARS: Array<{ title: string; text: string; photo: string; alt: s
 // Le dispositif humain : le programme, ce sont d'abord des personnes.
 export const PEOPLE: Array<{ title: string; text: string; photo: string; alt: string }> = [
   { title: "Les relais de quai", text: "Recrutés dans la communauté et formés, ils recueillent les signaux, vérifient sur place et reviennent vers chacun.", photo: "/images/photos/hub-relais.jpg", alt: "Une relais de quai échange avec des pêcheurs" },
-  { title: "La cellule de coordination", text: "De jeunes opérateurs qui qualifient chaque signal et suivent chaque situation avec les services concernés.", photo: "/images/photos/hub-coordination.jpg", alt: "De jeunes opérateurs suivent les signaux sur une carte du littoral" },
+  { title: "L'équipe du Guichet", text: "De jeunes opérateurs qui répondent à chaque remontée et la suivent avec les services concernés, jusqu'au résultat.", photo: "/images/photos/hub-coordination.jpg", alt: "De jeunes opérateurs suivent les signaux sur une carte du littoral" },
   { title: "Les comités de quai", text: "Avec les CLPA, relais de prévention sur chaque quai, les organisations professionnelles et les collectivités : le programme se construit avec ceux qui vivent le quai.", photo: "/images/photos/femmes-transformation.jpg", alt: "Des femmes transformatrices au travail dans une aire aménagée" },
   { title: "La formation", text: "Mbàmbulaan repère les besoins en formation sur chaque quai et les relie aux formations existantes, comme celles du 3FPT.", photo: "/images/photos/jeunes-formation.jpg", alt: "Une formation de jeunes du littoral sur la plage" }
 ];

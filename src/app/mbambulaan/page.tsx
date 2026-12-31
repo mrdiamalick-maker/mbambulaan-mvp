@@ -1,15 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight, Boxes, Database, Network, Recycle, Ship, Warehouse } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { PhotoTabs } from "@/components/launch/PhotoTabs";
-import { PEOPLE, PILLARS, SPACES } from "@/components/launch/home-content";
+import { PILLARS, SPACES } from "@/components/launch/home-content";
 import { Cercle, Sources } from "@/components/launch/Modele";
-import { VideoCards } from "@/components/launch/VideoCards";
 import h from "@/components/launch/home.module.css";
 import { SitePage, SiteHero, site as s } from "@/components/site/SitePage";
 
-// Le programme : pourquoi maintenant, les trois espaces, les quatre missions, la vision de l'équipe et qui porte
+// Le programme : pourquoi maintenant, les étapes, les quatre missions, le financement et qui porte
 // Mbàmbulaan. Aucun partenaire n'est présenté comme engagé ; les faits de
 // contexte sont sourcés.
 export const metadata: Metadata = {
@@ -27,14 +26,6 @@ const CONTEXT = [
 
 
 
-const VISION = [
-  { icon: <Boxes size={22} />, title: "Un jumeau numérique du littoral", text: "Une réplique vivante des quais, des équipements et des flux, pour simuler avant d’investir." },
-  { icon: <Database size={22} />, title: "Une plateforme de données", text: "Les données de la filière réunies, fiables et partagées, avec l’IA pour comprendre les messages et repérer les tendances." },
-  { icon: <Warehouse size={22} />, title: "De vraies infrastructures", text: "Quais, froid, aires de transformation : des équipements à la bonne échelle, là où le terrain en a besoin." },
-  { icon: <Ship size={22} />, title: "La connexion aux ports", text: "Relier la pêche artisanale aux ports de Dakar et de Ndayane : logistique, débouchés, valeur ajoutée." },
-  { icon: <Recycle size={22} />, title: "Une économie circulaire et solidaire", text: "Valoriser les coproduits, renforcer les groupements de femmes et de jeunes, partager la valeur." },
-  { icon: <Network size={22} />, title: "La petite échelle d’abord", text: "Des solutions pensées pour la pêche artisanale, quai par quai, avant de les étendre." }
-];
 
 export default function MbambulaanPage() {
   return (
@@ -42,7 +33,7 @@ export default function MbambulaanPage() {
       <SiteHero
         over="Le programme"
         title="Mbàmbulaan, du quai à la décision"
-        lead="Un programme sénégalais de développement de la pêche artisanale et de l’économie maritime : quatre missions, des services à impact, et des femmes et des hommes sur chaque quai, avec l’État."
+        lead="Un programme sénégalais de développement de la pêche artisanale et de l’économie maritime : quatre missions, des services à impact, et des femmes et des hommes sur chaque quai. Un projet proposé à l’État."
         actions={
           <>
             <a href="/visite" className={`${s.btn} ${s.btnSky}`}>Voir le programme en action <ArrowRight size={18} /></a>
@@ -81,32 +72,9 @@ export default function MbambulaanPage() {
             <h2 className={s.h2}>Du quai à la décision, et de l’État au quai</h2>
           </div>
           <PhotoTabs items={SPACES} />
-          <h3 style={{ margin: "clamp(32px, 4vw, 48px) 0 16px", font: "700 22px/1.3 var(--font-launch-display, var(--display, Poppins))", color: "#042442" }}>Chaque niveau, en vidéo</h3>
-          <VideoCards />
         </div>
       </section>
 
-      <section className={s.section}>
-        <div className={s.wrap}>
-          <div className={s.sectionHead}>
-            <span className={s.over}>Le dispositif humain</span>
-            <h2 className={s.h2}>Des femmes et des hommes sur chaque quai</h2>
-            <p className={s.text}>Le numérique est l’outil. Le programme, ce sont eux : il crée des emplois sur place, s’appuie sur les organisations de la filière et redonne confiance à ceux qui signalent.</p>
-          </div>
-          <div className={h.peopleCards}>
-            {PEOPLE.map((item) => (
-              <div key={item.title} className={h.personCard}>
-                <Image src={item.photo} alt={item.alt} fill sizes="(min-width: 960px) 25vw, (min-width: 640px) 50vw, 100vw" className={h.photoCardImg} />
-                <span className={h.photoCardShade} aria-hidden="true" />
-                <span className={h.photoCardBody} style={{ paddingRight: 26 }}>
-                  <span className={h.photoCardTitle}>{item.title}</span>
-                  <span className={h.photoCardText}>{item.text}</span>
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       <section className={s.section}>
         <div className={s.wrap}>
@@ -131,24 +99,6 @@ export default function MbambulaanPage() {
         </div>
       </section>
 
-      <section className={`${s.section} ${s.sectionNight}`} style={{ background: "linear-gradient(rgba(4,36,66,0.93), rgba(4,36,66,0.96)), url('/images/photos/port-connexion.jpg') center / cover no-repeat" }}>
-        <div className={s.wrap}>
-          <div className={s.sectionHead}>
-            <span className={s.over} style={{ color: "#9FD6F2" }}>Notre vision</span>
-            <h2 className={s.h2}>Vers le jumeau numérique du littoral sénégalais</h2>
-            <p className={s.text} style={{ color: "#C8D6E3" }}>Le dispositif d’aujourd’hui est la première brique. Voici ce que l’équipe construit ensuite, avec l’État et ses partenaires.</p>
-          </div>
-          <div className={s.grid3}>
-            {VISION.map((v) => (
-              <div key={v.title} className={`${s.card} ${s.cardNight}`}>
-                <span className={s.icon}>{v.icon}</span>
-                <h3 className={s.h3}>{v.title}</h3>
-                <p className={s.text}>{v.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       <section id="financement" className={`${s.section} ${s.sectionAlt}`}>
         <div className={s.wrap}>
@@ -170,13 +120,13 @@ export default function MbambulaanPage() {
           <div className={s.sectionHead}>
             <span className={s.over}>Un programme d’intérêt public</span>
             <h2 className={s.h2}>Le programme appartient au pays</h2>
-            <p className={s.text}>Mbàmbulaan est une initiative sénégalaise : son équipe, issue d’Epic Conseil, a conçu le programme, ses services et sa plateforme. Le programme, lui, se construit et se pilote avec l’État et la filière.</p>
+            <p className={s.text}>Mbàmbulaan est une initiative sénégalaise : son équipe, issue d’Epic Conseil, a conçu le programme, ses services et sa plateforme. Le programme, lui, est proposé à l’État : il a vocation à se construire et à se piloter avec lui et avec la filière.</p>
           </div>
           <div className={s.grid3}>
             {[
-              { title: "Co-construit", text: "Avec le ministère, les CLPA, les organisations professionnelles et les collectivités du littoral." },
-              { title: "Copiloté", text: "Un comité de pilotage proposé avec l’État, la filière et les partenaires fixe les priorités et suit les résultats." },
-              { title: "Au service du Sénégal", text: "Les données servent les décideurs et les communautés, dans un cadre de protection défini avec la Commission des données personnelles." }
+              { title: "À co-construire", text: "Avec le ministère, les CLPA, les organisations professionnelles et les collectivités du littoral." },
+              { title: "Copiloté", text: "Nous proposons un comité de pilotage avec l’État, la filière et les partenaires, pour fixer les priorités et suivre les résultats." },
+              { title: "Au service du Sénégal", text: "Les données servent les décideurs et les communautés, dans un cadre de protection à définir avec la Commission des données personnelles." }
             ].map((item) => (
               <div key={item.title} className={`${s.card} ${s.cardFlat}`}>
                 <h3 className={s.h3}>{item.title}</h3>

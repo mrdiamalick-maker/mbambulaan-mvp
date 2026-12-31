@@ -14,9 +14,9 @@ export const SPACES_EN: PhotoTab[] = [
   {
     key: "hub", label: "The Desk", over: "The Desk · read, reply, settle",
     title: "A desk for each landing site, and for the whole coast",
-    text: "The relay, the CLPA and the coordination team handle what comes in at the same desk: reply, pass on to the State or settle, then tell the person who reported.",
+    text: "The relay, the CLPA and the Mbàmbulaan team handle what comes in at the same Guichet (the desk): reply, pass on to the State or settle, then tell the person who reported.",
     tag: "Jobs for coastal youth",
-    photo: "/images/photos/hub-coordination.jpg", alt: "A coordination unit follows signals on a map of the coast"
+    photo: "/images/photos/hub-coordination.jpg", alt: "The Guichet team follows reports on a map of the coast"
   },
   {
     key: "etat", label: "The State", over: "The State · it sees and decides",
@@ -41,7 +41,7 @@ export const SPACES_EN: PhotoTab[] = [
 
 export const IMPACTS_EN: PhotoTab[] = [
   { key: "proximite", label: "Proximity", title: "The State present on every landing site", text: "Listen to what each landing site lives through, let people know what the State decides, announce results to those who were waiting. No middlemen and no politics: Mbàmbulaan serves the link, whatever the government.", photo: "/images/photos/hub-relais.jpg", alt: "A landing-site relay talks with two fishers" },
-  { key: "emploi", label: "Youth jobs", title: "Jobs close to home", text: "A trusted relay on each landing site, trained operators at the Coordination: a local future for coastal youth.", photo: "/images/photos/jeunes-formation.jpg", alt: "A training session for coastal youth on the beach" },
+  { key: "emploi", label: "Youth jobs", title: "Jobs close to home", text: "A trusted relay on each landing site, trained operators at the Guichet: a local future for coastal youth.", photo: "/images/photos/jeunes-formation.jpg", alt: "A training session for coastal youth on the beach" },
   { key: "securite", label: "Safety at sea", title: "An early alert, followed until the return", text: "A canoe with no news, missing safety equipment: the alert starts on the landing site and is no longer lost.", photo: "/images/photos/accueil-littoral.jpg", alt: "Fish landed at dawn on a beach" },
   { key: "climat", label: "Climate and coast", title: "Where climate hits, dated and located", text: "Erosion, swell, pollution: every exposed landing site is known, to guide adaptation investment.", photo: "/images/photos/littoral-climat.jpg", alt: "A fishing village protects its landing site from erosion" },
   { key: "eco", label: "Blue economy", title: "Less fish lost, more value", text: "A cold chain that holds, outlets to markets and ports: incomes protected.", photo: "/images/photos/quai-froid.jpg", alt: "Ice poured on fresh fish at the landing site" },
@@ -50,7 +50,7 @@ export const IMPACTS_EN: PhotoTab[] = [
 ];
 
 export const PILLARS_EN: Array<{ title: string; text: string; photo: string; alt: string; href: string }> = [
-  { title: "Listen to every landing site", text: "Every fisher, processor or fish trader is heard in their own language, and gets an answer.", photo: "/images/photos/hub-relais.jpg", alt: "A landing-site relay talks with fishers", href: "/en#quai" },
+  { title: "Listen to every landing site", text: "Every fisher, processor or fish trader is heard in their own language, and gets an answer.", photo: "/images/photos/hub-relais.jpg", alt: "A landing-site relay talks with fishers", href: "/pour-vous" },
   { title: "Prevent risks at sea", text: "Raise awareness on every landing site and pass alerts quickly to the State services in charge of rescue.", photo: "/images/photos/accueil-littoral.jpg", alt: "Canoes landing at dawn", href: "/mbambulaan" },
   { title: "From problems to opportunities", text: "A breakdown, a lack of ice, a loss: every signal becomes a solution, a project, a service or a job. This is the Mbàmbulaan accelerator.", photo: "/images/photos/jeunes-formation.jpg", alt: "A training session for coastal youth on the beach", href: "/filiere" },
   { title: "Develop the sector", text: "Cold chain, processing, infrastructure: projects born on the ground, prioritised with the State, ready to be funded.", photo: "/images/photos/quai-froid.jpg", alt: "Ice poured over fresh fish on the landing site", href: "/mbambulaan#financement" }
@@ -58,8 +58,8 @@ export const PILLARS_EN: Array<{ title: string; text: string; photo: string; alt
 
 export const PEOPLE_EN: Array<{ title: string; text: string; photo: string; alt: string }> = [
   { title: "Landing-site relays", text: "Recruited from the community and trained, they collect signals, check on the spot and get back to everyone.", photo: "/images/photos/hub-relais.jpg", alt: "A landing-site relay talks with fishers" },
-  { title: "The coordination unit", text: "Young operators who qualify each signal and follow each situation with the services concerned.", photo: "/images/photos/hub-coordination.jpg", alt: "Young operators follow signals on a map of the coast" },
-  { title: "Landing-site committees", text: "With the CLPA (local artisanal fishing councils), prevention relays on each landing site, professional organisations and local authorities: the programme is built with those who live the landing site.", photo: "/images/photos/femmes-transformation.jpg", alt: "Women processors at work in a fitted area" },
+  { title: "The Guichet team", text: "Young operators who answer each report and follow it with the services concerned, until it is settled.", photo: "/images/photos/hub-coordination.jpg", alt: "Young operators follow signals on a map of the coast" },
+  { title: "Landing-site committees", text: "With the CLPA (local artisanal fishing councils), prevention relays on each landing site, professional organisations and local authorities: the programme is designed to be built with those who live the landing site.", photo: "/images/photos/femmes-transformation.jpg", alt: "Women processors at work in a fitted area" },
   { title: "Training", text: "Mbàmbulaan spots training needs on each landing site and links them to existing courses, such as those of the 3FPT, the national vocational training fund.", photo: "/images/photos/jeunes-formation.jpg", alt: "A training session for coastal youth on the beach" }
 ];
 
@@ -106,8 +106,8 @@ export const ACTUS_EN: Actu[] = [
 ];
 
 export const LEVEL_VIDEOS_EN = [
-  { key: "terrain", over: "Level 1 · in French", title: "Field", text: "Being heard, followed up, and told.", src: "/video/niveau-terrain.mp4", poster: "/video/niveau-terrain.jpg" },
-  { key: "coordination", over: "Level 2 · in French", title: "Coordination", text: "Check, follow up, reveal needs.", src: "/video/niveau-coordination.mp4", poster: "/video/niveau-coordination.jpg" },
+  { key: "terrain", over: "Level 1 · in French", title: "The landing site, on WhatsApp", text: "One message, one reply, one result.", src: "/video/niveau-terrain.mp4", poster: "/video/niveau-terrain.jpg" },
+  { key: "coordination", over: "Level 2 · in French", title: "The Guichet", text: "Reply, pass on to the State, settle.", src: "/video/niveau-coordination.mp4", poster: "/video/niveau-coordination.jpg" },
   { key: "etat", over: "Level 3 · in French", title: "State", text: "See, decide, develop.", src: "/video/niveau-etat.mp4", poster: "/video/niveau-etat.jpg" }
 ];
 
@@ -115,5 +115,5 @@ export const PARTNERS_EN: Array<{ who: string; gain: string; proof: string; href
   { who: "The State and its services", gain: "See every landing site on the map, decide on facts, inform the field and announce results, with no debt.", proof: "The case: a broken ice machine in Joal, from the fish trader's message to the decision, then the landing site informed.", href: "/visite", cta: "See the case in the tour" },
   { who: "Donors, agencies and NGOs", gain: "Target donations and investments, track how equipment is used, prove impact site by site.", proof: "The case: repeated breakdowns become a shared cold-chain project, with evidence from the field.", href: "/visite", cta: "See the case in the tour" },
   { who: "Companies", gain: "Sponsor a landing site as part of a CSR approach, with proof; meet real needs: cold chain, equipment, buying products.", proof: "The case: a company sponsors insulated boxes in Kayar and receives the report.", href: "/filiere/demande?service=parrainage", cta: "Sponsor a landing site (FR)" },
-  { who: "CLPAs, local authorities and communities", gain: "Be heard in your own language, followed up and informed; prevent risks at sea; part of the services revenue goes to the landing site.", proof: "The case: a fisher reports a missing pirogue in Saint-Louis; the alert goes out at once.", href: "/en#quai", cta: "What Mbàmbulaan brings the landing site" }
+  { who: "CLPAs, local authorities and communities", gain: "Be heard in your own language, followed up and informed; prevent risks at sea; part of the services revenue goes to the landing site.", proof: "The case: a fisher reports a missing pirogue in Saint-Louis; the alert goes out at once.", href: "/pour-vous", cta: "What Mbàmbulaan brings the landing site (FR)" }
 ];

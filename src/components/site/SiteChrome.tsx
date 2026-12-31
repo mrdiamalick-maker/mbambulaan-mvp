@@ -8,10 +8,8 @@ import { fontVars } from "./font-vars";
 import s from "./site.module.css";
 
 const LINKS: Array<{ href: string; label: string }> = [
-  { href: "/pour-vous", label: "Pour les gens du quai" },
   { href: "/mbambulaan", label: "Le programme" },
-  { href: "/filiere", label: "Services à impact" },
-  { href: "/videos", label: "Vidéos" },
+  { href: "/pour-vous", label: "Pour les gens du quai" },
   { href: "/questions", label: "Questions" },
   { href: "/contact", label: "Contact" }
 ];
@@ -59,7 +57,7 @@ export function SiteFooter() {
         <div className={s.footerTop}>
           <div className={s.footerIntro}>
             <Link href="/" className={s.brand}>Mbàmbulaan</Link>
-            <span>Du quai à la décision. Un programme de développement de la pêche artisanale et de l&apos;économie maritime : des missions et des services à impact.</span>
+            <span>Du quai à la décision. Un programme de développement de la pêche artisanale et de l&apos;économie maritime, proposé à l&apos;État.</span>
           </div>
           <div className={s.footerCols}>
             <div className={s.footerCol}>
@@ -75,7 +73,6 @@ export function SiteFooter() {
               <Link href="/suivi" className={s.footerLink}>Suivre ma demande</Link>
               <Link href="/videos" className={s.footerLink}>Vidéos</Link>
               <Link href="/questions" className={s.footerLink}>Questions fréquentes</Link>
-              <Link href="/#partenaires" className={s.footerLink}>Pour qui</Link>
             </div>
             <div className={s.footerCol}>
               <span className={s.footerTitle}>Contact</span>

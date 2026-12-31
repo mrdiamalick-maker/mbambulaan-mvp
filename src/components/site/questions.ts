@@ -40,7 +40,7 @@ export const QUESTIONS: Array<{ q: string; a: string[] }> = [
       "Les partenaires techniques et financiers, qui financent déjà la filière.",
       "Des entreprises, qui soutiennent un quai dans leur démarche RSE.",
       "Des investisseurs, pour les projets rentables. Sans endettement de l'État.",
-      "Aucun n'est engagé à ce jour : nous les approchons, et c'est avec l'État qu'ils viendront."
+      "Aucun n'est engagé à ce jour : nous proposons d'abord le programme à l'État, puis à ses partenaires."
     ]
   },
   {
@@ -66,16 +66,16 @@ export const QUESTIONS: Array<{ q: string; a: string[] }> = [
     a: [
       "Mbàmbulaan a conçu le programme, la méthode et la plateforme : ce travail se rémunère.",
       "Une licence d'utilisation de la plateforme, avec son hébergement et sa maintenance.",
-      "La coordination, le suivi et la préparation des projets, inscrits au budget du programme.",
+      "Le Guichet, le suivi et la préparation des projets, inscrits au budget du programme.",
       "Des services qui font découvrir la filière (visites de quai, produits des transformatrices, parrainages, jumelages), payés par ceux qui en profitent, avec une part pour le quai.",
-      "Tout est connu de l'État et des partenaires dès le départ. Pas de prêt, pas d'intérêts."
+      "Tout sera présenté à l'État et aux partenaires dès le départ. Pas de prêt, pas d'intérêts."
     ]
   },
   {
     q: "Est-ce que cela fonctionne déjà ?",
     a: [
       "Le Guichet, l'espace État et les services à impact fonctionnent de bout en bout, sur des données de démonstration.",
-      "Le premier quai pilote se prépare avec le CLPA ; l'État et ses partenaires y sont les bienvenus.",
+      "Les premiers quais pilotes se préparent, avec les CLPA ; l'État et ses partenaires y sont les bienvenus.",
       "Aucun résultat n'est annoncé avant d'être réel."
     ]
   },
@@ -84,7 +84,7 @@ export const QUESTIONS: Array<{ q: string; a: string[] }> = [
     a: [
       "Elles servent la prévention, la sécurité en mer et la décision publique.",
       "Mbàmbulaan ne suit aucune personne.",
-      "La convention avec l'État fixe leur usage."
+      "Leur usage sera fixé avec l'État, dans une convention."
     ]
   }
 ];

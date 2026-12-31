@@ -2,7 +2,7 @@
 
 // Onglets numérotés (01, 02, 03…) avec une grande photo et le texte posé
 // dessus : un seul bloc pour présenter plusieurs éléments, sans faire
-// défiler la page. Utilisé pour les trois espaces et les impacts.
+// défiler la page. Utilisé pour les étapes et les impacts.
 import Image from "next/image";
 import { useId, useState, type KeyboardEvent } from "react";
 import { ArrowRight } from "lucide-react";

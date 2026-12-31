@@ -1,0 +1,37 @@
+/* Un téléphone récent, sans marque : bords fins, coins très arrondis,
+   pastille en haut de l'écran, boutons sur la tranche, barre d'accueil. */
+
+.device {
+  position: relative; width: 100%; max-width: 384px; margin: 0 auto;
+  padding: 11px; border-radius: 60px;
+  background: linear-gradient(145deg, #3a3f45 0%, #1b1e22 45%, #2c3035 100%);
+  box-shadow:
+    inset 0 0 0 1.5px #5b6168,
+    inset 0 0 0 4px #121417,
+    0 2px 2px rgba(0, 0, 0, 0.25),
+    0 30px 60px rgba(4, 36, 66, 0.30);
+}
+.btn { position: absolute; width: 4px; border-radius: 2px; background: linear-gradient(90deg, #2a2e33, #4b5157); }
+.btnPower { right: -3px; top: 190px; height: 92px; }
+.btnVolUp { left: -3px; top: 160px; height: 58px; }
+.btnVolDown { left: -3px; top: 230px; height: 58px; }
+.btnAction { left: -3px; top: 112px; height: 30px; }
+
+.display { position: relative; border-radius: 49px; overflow: hidden; background: #000; display: flex; flex-direction: column; isolation: isolate; }
+.island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 112px; height: 33px; border-radius: 20px; background: #000; z-index: 20; }
+.island::after { content: ""; position: absolute; right: 14px; top: 11px; width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #2b3a55 0%, #0b0f18 60%); }
+
+.status { display: flex; justify-content: space-between; align-items: center; height: 54px; padding: 16px 30px 0 36px; font: 600 15.5px/1 var(--font-ui, Inter), -apple-system, system-ui, sans-serif; letter-spacing: -0.01em; flex: none; }
+.statusIcons { display: inline-flex; align-items: center; gap: 6px; }
+.battery { position: relative; width: 25px; height: 12px; border-radius: 4px; border: 1.5px solid currentColor; opacity: 0.95; }
+.battery::before { content: ""; position: absolute; inset: 1.5px; right: 5px; border-radius: 1.5px; background: currentColor; }
+.battery::after { content: ""; position: absolute; right: -4px; top: 3px; width: 2px; height: 4px; border-radius: 0 1px 1px 0; background: currentColor; opacity: 0.6; }
+
+.homeBar { flex: none; height: 26px; display: grid; place-items: center; }
+.homeBar::after { content: ""; width: 128px; height: 5px; border-radius: 3px; background: #111b21; opacity: 0.85; }
+
+@media (max-width: 560px) {
+  .device { max-width: 360px; padding: 8px; border-radius: 52px; }
+  .display { border-radius: 44px; }
+  .btnPower, .btnVolUp, .btnVolDown, .btnAction { display: none; }
+}

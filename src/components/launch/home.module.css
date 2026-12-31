@@ -144,3 +144,25 @@
 .partnerProof { margin: 0; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.14); font: 500 14px/1.5 var(--font-launch-ui, Inter), sans-serif; color: #9fd6f2; }
 .partnerCta { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; color: #ffffff; font: 600 14.5px var(--font-launch-ui, Inter), sans-serif; text-decoration: none; }
 .partnerCta:hover { text-decoration: underline; }
+
+/* Accueil simplifié : ouverture avec le téléphone WhatsApp, trois étapes, engagements. */
+.heroActions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.ghostCta { display: inline-flex; align-items: center; min-height: 56px; padding: 0 24px; border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, 0.45); color: #ffffff; font-weight: 600; font-size: 16px; text-decoration: none; }
+.ghostCta:hover { border-color: #ffffff; }
+.videoLink { display: inline-flex; align-items: center; gap: 8px; color: #c8d6e3; font-size: 15px; font-weight: 600; text-decoration: none; }
+.videoLink:hover { color: #ffffff; }
+.heroPhone { display: flex; justify-content: center; min-width: 0; }
+.heroPhone > * { max-width: 340px; }
+.stepPlain { padding: 24px; }
+.pledges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.pledge { display: flex; gap: 14px; align-items: flex-start; padding: 20px 22px; border-radius: 16px; border: 1px solid #dce3ea; background: #ffffff; font-size: 16px; line-height: 1.55; color: #42505e; }
+.pledge strong { color: #042442; }
+.pledgeIcon { flex: none; color: #004c93; margin-top: 1px; }
+@media (max-width: 960px) {
+  .heroPhone { order: 2; }
+}
+@media (max-width: 640px) {
+  .pledges { grid-template-columns: minmax(0, 1fr); }
+  .ghostCta { min-height: 52px; }
+}
+.heroGrid { padding-top: clamp(40px, 6vw, 88px); }
