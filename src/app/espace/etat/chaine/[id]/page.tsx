@@ -72,7 +72,7 @@ export default async function TracePage({ params }: { params: Promise<{ id: stri
           </Card>
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             {stateDecisions.length > 0 && (
-              <Card title="Décision de l'État" sub="Transmise à la Coordination, qui poursuit la prise en charge.">
+              <Card title="Décision de l'État" sub="Transmise au Guichet, qui poursuit la prise en charge.">
                 <div className={pf.list}>
                   {stateDecisions.map((d) => (
                     <div key={d.id} className={pf.item}>

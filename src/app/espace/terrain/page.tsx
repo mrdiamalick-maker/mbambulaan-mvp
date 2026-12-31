@@ -36,7 +36,7 @@ export default async function TerrainPage() {
         <PageHead
           over="Mbàmbulaan Terrain · Canal message"
           title="Le quai parle, Mbàmbulaan comprend"
-          lead="Choisissez un acteur et écrivez comme lui. Son message arrive à la Coordination, qui le traite ; la suite et le résultat reviennent sur ce téléphone. L'appel, le relais et le poste de quai arrivent au même endroit."
+          lead="Choisissez un acteur et écrivez comme lui. Son message arrive au Guichet, qui le traite ; la suite et le résultat reviennent sur ce téléphone. L'appel, le relais et le poste de quai arrivent au même endroit."
           aside={<span className={pf.demoTag}>Ligne WhatsApp simulée</span>}
         />
         <TerrainPhone />

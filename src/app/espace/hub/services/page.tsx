@@ -27,9 +27,9 @@ export default async function HubServicesPage() {
     <Shell space="hub" active="services" ctx={ctx} counts={{ relations: hubCounts(state).toProcess }}>
       <div className={pf.page}>
         <PageHead
-          over="Mbàmbulaan Coordination · Services à impact"
+          over="Mbàmbulaan · Le Guichet · Services à impact"
           title="Les demandes de services, de la réception au résultat"
-          lead="Visites de quai, commandes des transformatrices, parrainages, jumelages, ateliers, récits : chaque demande du site arrive ici. La Coordination la confirme, la planifie, la réalise et note la part revenue au quai. Le demandeur suit chaque étape avec sa référence."
+          lead="Visites de quai, commandes des transformatrices, parrainages, jumelages, ateliers, récits : chaque demande du site arrive ici. Le Guichet la confirme, la planifie, la réalise et note la part revenue au quai. Le demandeur suit chaque étape avec sa référence."
           takeaway="La mission passe d'abord : les revenus des services font vivre le quai et le programme."
         />
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 14 }}>
@@ -38,7 +38,7 @@ export default async function HubServicesPage() {
           <Stat value={fcfa(collected)} label="Montants réglés" />
           <Stat value={fcfa(toQuai)} label="Revenu au quai" tone="blue" />
         </div>
-        <Card title="Enregistrer une demande reçue au quai ou par téléphone" sub="Pour ceux qui ne sont pas à l'aise avec le numérique : la Coordination ou le relais saisit la demande à leur place. Si leur numéro est connu, ils sont prévenus sur WhatsApp à chaque étape.">
+        <Card title="Enregistrer une demande reçue au quai ou par téléphone" sub="Pour ceux qui ne sont pas à l'aise avec le numérique : le Guichet ou le relais saisit la demande à leur place. Si leur numéro est connu, ils sont prévenus sur WhatsApp à chaque étape.">
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {SERVICES.map((d) => <a key={d.key} href={`/filiere/demande?service=${d.key}`} target="_blank" rel="noreferrer" className={`${pf.btn} ${pf.btnLine}`} style={{ minHeight: 38 }}>{d.title}</a>)}
           </div>

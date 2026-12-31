@@ -1,6 +1,6 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { FileText, HandCoins, HandHeart, ListChecks, Map as MapIcon, Megaphone, MessageCircle, Network, Radio } from "lucide-react";
+import { Suspense, type ReactNode } from "react";
+import { FileText, HandCoins, HandHeart, Inbox, ListChecks, Map as MapIcon, Megaphone, MessageCircle, Network, Radio } from "lucide-react";
 import s from "./pf.module.css";
 import { inter, poppins } from "@/components/launch/fonts";
 import { LogoutButton } from "./LogoutButton";
@@ -11,7 +11,7 @@ import { roleLabels } from "@/domain/plateforme";
 import type { Space, SpaceContext } from "@/server/plateforme-access";
 import { isBeta } from "@/server/platform-mode";
 
-const SPACE_NAMES: Record<Space, string> = { terrain: "Terrain", hub: "Coordination", etat: "État" };
+const SPACE_NAMES: Record<Space, string> = { terrain: "Le Guichet", hub: "Le Guichet", etat: "L'État" };
 
 interface NavTab {
   key: string;
@@ -29,12 +29,35 @@ interface NavItem {
   tabs?: NavTab[];
   // Autres pages qui allument ce menu (fiches, détails).
   also?: string[];
+  // Espace d'accès de la page (le Guichet réunit Terrain et Coordination).
+  space?: Space;
 }
 
 const ICON = { size: 18, strokeWidth: 1.9 } as const;
 
-// Un menu court par espace, sans « Autres vues » : chaque menu est une
-// étape de la chaîne de valeur (signalé, traité, décidé, réglé, prévenu).
+// Le Guichet réunit le Terrain et la Coordination : là où arrive ce que le
+// terrain fait remonter, et où on le traite. Chacun n'en voit que les pages
+// de son rôle.
+const GUICHET: NavItem[] = [
+  { key: "guichet", label: "Le Guichet", href: "/espace/hub", icon: <Inbox {...ICON} />, also: ["tour", "capter", "situations"], space: "hub" },
+  { key: "quai", label: "Saisir une remontée", href: "/espace/terrain/quai", icon: <Radio {...ICON} />, space: "terrain" },
+  { key: "services", label: "Services à impact", href: "/espace/hub/services", icon: <HandHeart {...ICON} />, space: "hub" },
+  {
+    key: "reseau-groupe", label: "Réseau", href: "/espace/hub/reseau", icon: <Network {...ICON} />, space: "hub",
+    tabs: [
+      { key: "reseau", label: "Relais et partenaires", href: "/espace/hub/reseau" },
+      { key: "relations", label: "Besoins et offres", href: "/espace/hub/relations" },
+      { key: "equipements", label: "Équipements", href: "/espace/hub/equipements" },
+      { key: "campagnes", label: "Campagnes à relayer", href: "/espace/hub/campagnes" },
+      { key: "formation", label: "Formation", href: "/espace/hub/formation" },
+      { key: "equipe", label: "Équipe et accès", href: "/espace/hub/equipe" }
+    ]
+  },
+  { key: "whatsapp", label: "Simuler un message", href: "/espace/terrain", icon: <MessageCircle {...ICON} />, also: ["dispositifs"], space: "terrain" }
+];
+
+// Deux espaces, un menu court chacun, sans « Autres vues » : chaque menu
+// est une étape de la chaîne (signalé, traité, décidé, réglé, prévenu).
 export const NAV: Record<Space, NavItem[]> = {
   etat: [
     { key: "vue", label: "Vue nationale", href: "/espace/etat", icon: <MapIcon {...ICON} />, also: ["atlas", "territoires"] },
@@ -57,25 +80,8 @@ export const NAV: Record<Space, NavItem[]> = {
     },
     { key: "note", label: "Note de situation", href: "/espace/etat/note", icon: <FileText {...ICON} /> }
   ],
-  hub: [
-    { key: "tour", label: "Suivi", href: "/espace/hub", icon: <ListChecks {...ICON} />, also: ["capter", "situations"] },
-    { key: "services", label: "Services à impact", href: "/espace/hub/services", icon: <HandHeart {...ICON} /> },
-    {
-      key: "reseau-groupe", label: "Réseau", href: "/espace/hub/reseau", icon: <Network {...ICON} />,
-      tabs: [
-        { key: "reseau", label: "Relais et partenaires", href: "/espace/hub/reseau" },
-        { key: "relations", label: "Besoins et offres", href: "/espace/hub/relations" },
-        { key: "equipements", label: "Équipements", href: "/espace/hub/equipements" },
-        { key: "campagnes", label: "Campagnes à relayer", href: "/espace/hub/campagnes" },
-        { key: "formation", label: "Formation", href: "/espace/hub/formation" },
-        { key: "equipe", label: "Équipe et accès", href: "/espace/hub/equipe" }
-      ]
-    }
-  ],
-  terrain: [
-    { key: "whatsapp", label: "Téléphone des acteurs", href: "/espace/terrain", icon: <MessageCircle {...ICON} />, also: ["dispositifs"] },
-    { key: "quai", label: "Poste de quai", href: "/espace/terrain/quai", icon: <Radio {...ICON} /> }
-  ]
+  hub: GUICHET,
+  terrain: GUICHET
 };
 
 function owner(items: NavItem[], active: string) {
@@ -102,7 +108,13 @@ export function Shell({
     .slice(0, 2)
     .toUpperCase();
   const admin = ctx.session.role === "administrateur" && !ctx.session.demo;
-  const visible = NAV[space].map((item) => ({ ...item, tabs: item.tabs?.filter((t) => t.key !== "equipe" || admin) }));
+  const visible = NAV[space]
+    .filter((item) => !item.space || ctx.spaces.includes(item.space))
+    .map((item) => ({ ...item, tabs: item.tabs?.filter((t) => t.key !== "equipe" || admin) }));
+  // Le sélecteur montre deux espaces : le Guichet (Terrain et Coordination) et l'État.
+  const switches: Array<{ key: string; label: string; href: string; on: boolean }> = [];
+  if (ctx.spaces.includes("hub") || ctx.spaces.includes("terrain")) switches.push({ key: "guichet", label: "Le Guichet", href: ctx.spaces.includes("hub") ? "/espace/hub" : "/espace/terrain", on: space !== "etat" });
+  if (ctx.spaces.includes("etat")) switches.push({ key: "etat", label: "L'État", href: "/espace/etat", on: space === "etat" });
   const current = owner(visible, active);
   const on = current?.key;
   return (
@@ -114,11 +126,11 @@ export function Shell({
             <span className={s.brandSpace}>{SPACE_NAMES[space]}</span>
           </Link>
 
-          {ctx.spaces.length > 1 && (
+          {switches.length > 1 && (
             <nav className={s.switcher} aria-label="Changer d'espace">
-              {ctx.spaces.map((item) => (
-                <Link key={item} href={`/espace/${item}`} className={`${s.switch} ${item === space ? s.switchOn : ""}`} aria-current={item === space ? "page" : undefined}>
-                  {SPACE_NAMES[item]}
+              {switches.map((item) => (
+                <Link key={item.key} href={item.href} className={`${s.switch} ${item.on ? s.switchOn : ""}`} aria-current={item.on ? "page" : undefined}>
+                  {item.label}
                 </Link>
               ))}
             </nav>
@@ -169,7 +181,7 @@ export function Shell({
               </nav>
             </div>
           )}
-          {children}{ctx.session.demo && <VisiteGuidee />}</main>
+          {children}{ctx.session.demo && <Suspense fallback={null}><VisiteGuidee /></Suspense>}</main>
       </div>
     </div>
   );

@@ -54,7 +54,7 @@ export function ServiceForm({ def }: { def: ServiceDef }) {
       <div className={s.success}>
         <span className={s.successIcon}><CheckCircle2 size={28} /></span>
         <h2 className={s.h2}>Votre demande est enregistrée.</h2>
-        <p className={s.text}>La Coordination Mbàmbulaan vous recontacte pour la confirmer. Gardez votre référence : <strong style={{ color: "#042442" }}>{reference}</strong></p>
+        <p className={s.text}>Le Guichet Mbàmbulaan vous recontacte pour la confirmer. Gardez votre référence : <strong style={{ color: "#042442" }}>{reference}</strong></p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
           <Link href={`/suivi?ref=${reference}`} className={`${s.btn} ${s.btnBlue}`}>Suivre ma demande</Link>
           <Link href="/filiere" className={`${s.btn} ${s.btnGhost}`}>Voir les autres services</Link>

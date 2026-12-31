@@ -8,7 +8,7 @@ import { CYCLE_EN, GAINS_EN } from "./content-en";
 
 export const CYCLE = [
   { title: "Le terrain signale", text: "besoins et besoins en formation" },
-  { title: "La Coordination qualifie", text: "des données fiables" },
+  { title: "Le Guichet qualifie", text: "des données fiables" },
   { title: "L'État priorise", text: "et informe le terrain" },
   { title: "Les projets sont montés", text: "des dossiers prêts à financer" },
   { title: "Les partenaires financent", text: "bailleurs, investisseurs, entreprises" },

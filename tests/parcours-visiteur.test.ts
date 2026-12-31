@@ -39,9 +39,9 @@ test("chaque accueil d'espace rappelle la frontière Terrain → Coordination �
   for (const [path, space] of [["../src/app/espace/etat/page.tsx", "etat"], ["../src/app/espace/terrain/page.tsx", "terrain"]]) {
     assert.ok(read(path).includes(`<SpaceChain current="${space}"`), path);
   }
-  // La Coordination : un seul écran de travail, rangé par étape.
+  // Le Guichet : un seul écran de travail, rangé par étape.
   const hub = read("../src/app/espace/hub/page.tsx");
-  assert.ok(hub.includes("SUIVI_STAGES") && hub.includes("suiviBoard"));
+  assert.ok(hub.includes("GUICHET_STAGES") && hub.includes("guichetBoard"), "la Coordination est devenue le Guichet");
 });
 
 test("Mbàmbulaan se présente par ses quatre missions, dont l'accélérateur qui transforme les signaux en opportunités", () => {

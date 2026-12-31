@@ -16,7 +16,7 @@ export const PROFILES: Array<{ key: string; who: string; photo: string; alt: str
     photo: "/images/photos/accueil-littoral.jpg",
     alt: "Des pirogues au débarquement, au lever du jour",
     gets: [
-      "Une pirogue sans nouvelles ? L'alerte part tout de suite vers la Coordination, qui prévient les secours.",
+      "Une pirogue sans nouvelles ? L'alerte part tout de suite au Guichet, qui prévient les services de secours.",
       "Une panne de moteur ou de glace : on vous met en relation avec quelqu'un du réseau.",
       "Les gilets gratuits, les permis, les formations : on vous dit où et comment, dans votre langue."
     ]
@@ -49,7 +49,7 @@ export const PROFILES: Array<{ key: string; who: string; photo: string; alt: str
     photo: "/images/photos/jeunes-formation.jpg",
     alt: "Une formation en plein air pour des jeunes du littoral",
     gets: [
-      "Devenir relais sur votre quai ou opérateur à la Coordination : un travail près de chez vous.",
+      "Devenir relais sur votre quai ou agent au Guichet : un travail près de chez vous.",
       "Connaître les formations qui existent, comme celles du 3FPT pour les marins.",
       "D'autres chemins que la pirogue vers l'Europe, avec des gens qui vous connaissent."
     ]
@@ -69,7 +69,7 @@ export const PROFILES: Array<{ key: string; who: string; photo: string; alt: str
 
 export const HOW = [
   { title: "Vous parlez", text: "Un message vocal, un appel, ou un mot au relais de votre quai. Pas d'application à installer, pas besoin de savoir écrire." },
-  { title: "Quelqu'un vérifie et suit", text: "Le relais et la Coordination vérifient, trouvent qui peut agir, et transmettent à l'État quand une décision est nécessaire." },
+  { title: "Quelqu'un vérifie et suit", text: "Le relais et le Guichet vérifient, trouvent qui peut agir, et transmettent à l'État quand une décision est nécessaire." },
   { title: "On revient vers vous", text: "Vous êtes prévenu de ce qui se passe, et du résultat. Votre parole compte, et vous le voyez." }
 ];
 

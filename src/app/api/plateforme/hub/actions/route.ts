@@ -7,6 +7,9 @@ import {
   openSituationFromInteraction,
   openSituationFromSignal,
   markActorInformed,
+  guichetReply,
+  guichetSettle,
+  guichetTransmit,
   recordDecision,
   registerInfrastructure,
   updateInfrastructure,
@@ -102,6 +105,15 @@ export async function POST(request: NextRequest) {
         break;
       case "inform_actor":
         await markActorInformed(session, str("situationId"), str("channel"));
+        break;
+      case "guichet_reply":
+        await guichetReply(session, str("key"), str("message"));
+        break;
+      case "guichet_transmit":
+        createdId = await guichetTransmit(session, str("key"), str("rationale"), str("territoryId") || undefined);
+        break;
+      case "guichet_settle":
+        createdId = await guichetSettle(session, str("key"), str("result"), str("informedBy"), str("territoryId") || undefined);
         break;
       case "public_taken":
         if (!str("id")) throw new ActionError("Demande inconnue.");

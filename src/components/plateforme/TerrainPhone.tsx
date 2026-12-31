@@ -178,21 +178,21 @@ export function TerrainPhone() {
               <p className={`${s.cardSub} ${s.cardSubDark}`} style={{ margin: 0 }}>Votre signalement : {snapshot.report.title}</p>
               <div className={s.list}>
                 <Step done text="Reçu par Mbàmbulaan" />
-                <Step done={snapshot.report.coordination.done} text={`Coordination · ${snapshot.report.coordination.label.replace(/^Reçu par la Coordination · /, "")}`} />
+                <Step done={snapshot.report.coordination.done} text={`Guichet · ${snapshot.report.coordination.label.replace(/^Reçu au Guichet · /, "")}`} />
                 <Step done={snapshot.report.etat.done} text={`État · ${snapshot.report.etat.label}`} />
                 <Step done={snapshot.report.terrain.label.startsWith("Réglé")} text={snapshot.report.terrain.label.startsWith("Réglé") ? snapshot.report.terrain.label : "Réglé, et vous êtes prévenu ici"} />
               </div>
-              <p className={`${s.cardSub} ${s.cardSubDark}`}>Ouvrez la Coordination pour traiter ce signalement : il y attend dans le flux entrant, avec un bouton « Traiter ».</p>
+              <p className={`${s.cardSub} ${s.cardSubDark}`}>Ouvrez le Guichet : ce signalement y attend dans « Nouveau ».</p>
               <span className={s.over} style={{ color: "#9FD6F2", marginTop: 8 }}>Pour un besoin ou une offre</span>
             </>
           )}
           <div className={s.list}>
             <Step done={Boolean(snapshot?.needs.length || snapshot?.capacities.length)} text={`Besoin ou offre enregistré${snapshot && snapshot.needs.length + snapshot.capacities.length > 0 ? ` (${snapshot.needs.length + snapshot.capacities.length})` : ""}`} />
-            <Step done={Boolean(snapshot?.matches.length)} text="Correspondance trouvée par la Coordination" />
+            <Step done={Boolean(snapshot?.matches.length)} text="Correspondance trouvée au Guichet" />
             <Step done={Boolean(snapshot?.coordinations.length)} text="Capacité du réseau proposée" />
             <Step done={Boolean(snapshot?.coordinations.some((c) => c.status === "connectee"))} text="Les deux acteurs ont dit oui : contacts échangés" />
           </div>
-          <p className={`${s.cardSub} ${s.cardSubDark}`}>Le parcours complet : un besoin ici (Awa), une offre (Modou), puis « Mettre en relation » dans le Suivi de la Coordination. Chacun répond « Oui » sur son téléphone.</p>
+          <p className={`${s.cardSub} ${s.cardSubDark}`}>Le parcours complet : un besoin ici (Awa), une offre (Modou), puis « Mettre en relation » au Guichet. Chacun répond « Oui » sur son téléphone.</p>
         </section>
       </div>
     </div>

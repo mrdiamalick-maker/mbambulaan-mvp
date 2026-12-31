@@ -14,7 +14,7 @@ interface Item { ref: { type: string; id: string }; found: boolean; title: strin
 
 const LEVELS: Array<{ key: "terrain" | "coordination" | "etat"; name: string }> = [
   { key: "terrain", name: "Terrain" },
-  { key: "coordination", name: "Coordination" },
+  { key: "coordination", name: "Guichet" },
   { key: "etat", name: "État" }
 ];
 

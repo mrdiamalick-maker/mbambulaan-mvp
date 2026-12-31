@@ -47,7 +47,7 @@ function fromSignal(state: ProductState, signalId: string, terrain: FollowStep, 
       found: true,
       title,
       terrain,
-      coordination: { done: false, label: "Reçu par la Coordination · à traiter", href: fiche },
+      coordination: { done: false, label: "Reçu au Guichet · à traiter", href: fiche },
       etat: { done: false, label: "Visible par l'État une fois la situation ouverte" }
     };
   }
@@ -115,7 +115,7 @@ export function followItem(state: ProductState, ref: FollowRef): FollowItem {
     found: true,
     title,
     terrain,
-    coordination: { done: false, label: "Reçu par la Coordination · à traiter", href: receivedHref("interaction", interaction.id) },
+    coordination: { done: false, label: "Reçu au Guichet · à traiter", href: receivedHref("interaction", interaction.id) },
     etat: { done: false, label: "Visible par l'État une fois la situation ouverte" }
   };
 }

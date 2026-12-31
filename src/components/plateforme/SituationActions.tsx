@@ -121,7 +121,7 @@ export function SituationActions({ situationId, nextAction, status, escalated, s
 
       {!closed && (
         <section className={s.card}>
-          <h2 className={s.cardTitle}>Enregistrer une décision de la Coordination</h2>
+          <h2 className={s.cardTitle}>Enregistrer une décision du Guichet</h2>
           <form className={t.form} onSubmit={(e) => { e.preventDefault(); act("decision", { kind: "decision", decisionType, rationale }, () => setRationale("")); }}>
             <div className={t.field}>
               <label htmlFor="dec-type" className={t.label}>Décision</label>

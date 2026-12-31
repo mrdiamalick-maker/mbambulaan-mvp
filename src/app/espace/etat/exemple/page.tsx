@@ -12,12 +12,14 @@ export default async function ExemplePage() {
   await requireSpace("etat", "/espace/etat/exemple");
   const state = await getState();
   const joal = state.territories.find((t) => t.name.startsWith("Joal"));
-  const ice = state.situations.filter((s) => s.territoryId === joal?.id && /glace/i.test(s.title));
+  // sit-glace est l'étape « L'État décide » de la visite : l'exemple réglé
+  // en est un autre, pour que les deux étapes ne se confondent jamais.
+  const ice = state.situations.filter((s) => s.id !== "sit-glace" && s.territoryId === joal?.id && /glace/i.test(s.title));
   const done = (s: (typeof ice)[number]) => s.status === "reglee" || s.status === "resultat";
   const best =
     ice.find((s) => done(s) && s.history.some((h) => h.label === "inform_actor")) ??
     ice.find(done) ??
     ice[0] ??
-    state.situations.find(done);
+    state.situations.find((s) => s.id !== "sit-glace" && done(s));
   redirect(best ? `/espace/etat/chaine/${best.id}` : "/espace/etat/decisions");
 }

@@ -74,7 +74,7 @@ export const QUESTIONS: Array<{ q: string; a: string[] }> = [
   {
     q: "Est-ce que cela fonctionne déjà ?",
     a: [
-      "Les trois espaces (Terrain, Coordination, État) et les services à impact fonctionnent de bout en bout, sur des données de démonstration.",
+      "Le Guichet, l'espace État et les services à impact fonctionnent de bout en bout, sur des données de démonstration.",
       "Le premier quai pilote se prépare avec le CLPA ; l'État et ses partenaires y sont les bienvenus.",
       "Aucun résultat n'est annoncé avant d'être réel."
     ]

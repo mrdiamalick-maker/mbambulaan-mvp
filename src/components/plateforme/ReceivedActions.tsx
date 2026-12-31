@@ -78,7 +78,7 @@ export function ReceivedActions({ open, need, territories }: { open: { kind: "si
           {busy ? <Loader2 size={16} className="animate-spin" /> : null} Ouvrir la situation
         </button>
         {error && <p className={s.note} role="alert" style={{ color: "#C0362C" }}>{error}</p>}
-        <p className={s.note} style={{ margin: 0 }}>Ensuite : la Coordination organise la prise en charge, transmet à l&apos;État si une décision publique est nécessaire, enregistre le résultat et prévient la personne.</p>
+        <p className={s.note} style={{ margin: 0 }}>Ensuite : le Guichet organise la prise en charge, transmet à l&apos;État si une décision publique est nécessaire, enregistre le résultat et prévient la personne.</p>
       </section>
     </div>
   );

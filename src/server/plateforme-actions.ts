@@ -121,7 +121,12 @@ export async function openSituationFromInteraction(session: Session, interaction
   if (!territoryId) throw new ActionError("Choisissez le quai concerné.");
   const subject = interaction.interpretation?.subject ?? "";
   const category = SUBJECT_CATEGORY.find(([key]) => subject.includes(key))?.[1] ?? "autre";
-  const summary = interaction.interpretation?.summary ?? interaction.rawContent;
+  // Quand le message n'a pas été compris, on garde les mots de la personne
+  // plutôt qu'un libellé technique : c'est ce titre qu'elle recevra.
+  const understood = interaction.interpretation?.summary;
+  const technical = !understood || /conversationnel|ambigu|aucune intention|non class/i.test(understood);
+  const raw = interaction.rawContent.trim();
+  const summary = technical ? (raw.length > 90 ? `${raw.slice(0, 87).trimEnd()}…` : raw) : understood;
   const actor = state.actors.find((a) => a.id === interaction.actorId);
   await captureSignal(session, {
     channel: "whatsapp_structure",
@@ -278,4 +283,94 @@ export async function launchProgrammeFromProject(session: Session, projectId: st
     },
     `pf-action:launch_programme:${projectId}`
   );
+}
+
+// ---------- Le Guichet : trois gestes simples ----------
+// Chaque geste s'appuie sur les commandes du domaine déjà en place : rien
+// n'est écrit directement, et chaque étape reste tracée dans l'historique.
+
+type GuichetTarget = { kind: "message" | "signal" | "situation"; id: string };
+
+export function parseGuichetKey(key: string): GuichetTarget {
+  const [kind, ...rest] = key.split(":");
+  const id = rest.join(":");
+  if ((kind !== "message" && kind !== "signal" && kind !== "situation") || !id) throw new ActionError("Élément inconnu.");
+  return { kind, id };
+}
+
+// Une remontée sans situation en reçoit une, pour être suivie.
+async function ensureSituation(session: Session, target: GuichetTarget, territoryId?: string): Promise<string> {
+  if (target.kind === "situation") return target.id;
+  const before = await getState();
+  const existing = target.kind === "message"
+    ? before.signals.find((s) => s.sourceRef?.objectType === "terrain_interaction" && s.sourceRef.objectId === target.id)
+    : before.signals.find((s) => s.id === target.id);
+  const already = existing ? before.situations.find((sit) => sit.signalIds.includes(existing.id)) : undefined;
+  if (already) return already.id;
+  if (target.kind === "message") await openSituationFromInteraction(session, target.id, "moyenne", territoryId);
+  else await openSituationFromSignal(session, target.id, "moyenne");
+  const after = await getState();
+  const signal = target.kind === "message"
+    ? after.signals.find((s) => s.sourceRef?.objectType === "terrain_interaction" && s.sourceRef.objectId === target.id)
+    : after.signals.find((s) => s.id === target.id);
+  const situation = signal ? after.situations.find((sit) => sit.signalIds.includes(signal.id)) : undefined;
+  if (!situation) throw new ActionError("La situation n'a pas pu être ouverte.");
+  return situation.id;
+}
+
+// Répondre : un message à la personne, sur le canal par lequel elle a écrit.
+export async function guichetReply(session: Session, key: string, message: string) {
+  if (!HUB_ROLES.has(session.role)) throw new ActionError("Votre rôle ne permet pas cette action.");
+  const text = message.trim();
+  if (!text) throw new ActionError("Écrivez la réponse.");
+  if (text.length > 1000) throw new ActionError("La réponse est trop longue (1 000 caractères au plus).");
+  const target = parseGuichetKey(key);
+  const body = `Mbàmbulaan : ${text}`;
+  if (target.kind === "situation") {
+    const sent = await notifyMessageAuthors(target.id, body, `reply:${crypto.randomUUID()}`);
+    if (!sent) throw new ActionError("Cette personne n'a pas écrit par WhatsApp : répondez-lui par appel.");
+    return sent;
+  }
+  if (target.kind !== "message") throw new ActionError("Cette remontée n'a pas de numéro WhatsApp : répondez par appel.");
+  const state = await getState();
+  const interaction = state.terrainInteractions.find((i) => i.id === target.id);
+  const conversation = interaction ? state.conversations.find((c) => c.id === interaction.conversationId) : undefined;
+  if (!conversation) throw new ActionError("Conversation introuvable.");
+  await dispatch({ type: "send_channel_message", channel: "whatsapp", channelAddress: conversation.channelAddress, body, sentAt: new Date().toISOString() }, `pf-action:reply:${target.id}:${crypto.randomUUID()}`);
+  return 1;
+}
+
+// Transmettre : à l'État, qui la voit en tête de ses décisions.
+export async function guichetTransmit(session: Session, key: string, rationale: string, territoryId?: string) {
+  if (!rationale.trim()) throw new ActionError("Dites en une phrase pourquoi l'État doit décider.");
+  const situationId = await ensureSituation(session, parseGuichetKey(key), territoryId);
+  await recordDecision(session, situationId, "escalader", rationale);
+  return situationId;
+}
+
+// Régler : on note le résultat. Les étapes intermédiaires sont franchies
+// d'un coup (et tracées) ; la personne est prévenue sur WhatsApp si elle a
+// écrit ainsi, sinon on note comment elle l'a été.
+const SETTLE_PATH: Record<string, string> = { recue: "qualify", qualification: "prioritize", priorisee: "coordinate", coordination: "start_intervention", attente: "resume" };
+
+export async function guichetSettle(session: Session, key: string, result: string, informedBy: string, territoryId?: string) {
+  if (!HUB_ROLES.has(session.role)) throw new ActionError("Votre rôle ne permet pas cette action.");
+  if (!result.trim()) throw new ActionError("Décrivez le résultat en une phrase.");
+  const situationId = await ensureSituation(session, parseGuichetKey(key), territoryId);
+  for (let i = 0; i < 6; i += 1) {
+    const situation = (await getState()).situations.find((s) => s.id === situationId);
+    if (!situation) throw new ActionError("Situation introuvable.");
+    if (situation.status === "intervention") break;
+    if (situation.status === "resultat" || situation.status === "reglee") throw new ActionError("Cette situation est déjà réglée.");
+    const step = SETTLE_PATH[situation.status];
+    if (!step) throw new ActionError("Cette situation ne peut pas être réglée ici : ouvrez sa fiche.");
+    await situationStep(session, situationId, step);
+  }
+  await situationResult(session, situationId, result, "");
+  const after = (await getState()).situations.find((s) => s.id === situationId);
+  const informed = after?.history.some((h) => h.label === "inform_actor") ?? false;
+  if (!informed && (informedBy === "appel" || informedBy === "visite" || informedBy === "relais")) {
+    await markActorInformed(session, situationId, informedBy);
+  }
+  return situationId;
 }

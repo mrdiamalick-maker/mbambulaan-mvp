@@ -16,9 +16,9 @@ export default async function HubFormationPage() {
     <Shell space="hub" active="formation" ctx={ctx}>
       <div className={pf.page}>
         <PageHead
-          over="Mbàmbulaan Coordination · Besoins en formation"
+          over="Mbàmbulaan · Le Guichet · Besoins en formation"
           title="Ce que les acteurs du quai veulent apprendre"
-          lead="La Coordination regroupe les besoins par thème et les relie aux formations qui existent déjà."
+          lead="Le Guichet regroupe les besoins par thème et les relie aux formations qui existent déjà."
         />
         <TrainingThemeCards themes={themes} />
         <Card title="Les demandes, quai par quai">

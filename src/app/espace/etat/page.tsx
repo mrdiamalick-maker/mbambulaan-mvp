@@ -44,7 +44,7 @@ export default async function EtatVueNationale() {
         {queue.length > 0 && (
           <section className={pf.cardBlue} style={{ borderRadius: 16, padding: "16px 22px", display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center", justifyContent: "space-between" }}>
             <span style={{ font: "600 18px/1.35 var(--font-display, Poppins)" }}>
-              {queue.length} décision{queue.length > 1 ? "s vous attendent" : " vous attend"}{escalated ? `, dont ${escalated} transmise${escalated > 1 ? "s" : ""} par la Coordination` : ""}.
+              {queue.length} décision{queue.length > 1 ? "s vous attendent" : " vous attend"}{escalated ? `, dont ${escalated} transmise${escalated > 1 ? "s" : ""} par le Guichet` : ""}.
             </span>
             <Link href="/espace/etat/decisions" className={`${pf.btn} ${pf.btnSky}`}>Décider <ArrowRight size={16} /></Link>
           </section>

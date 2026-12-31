@@ -6,20 +6,20 @@ import type { Actu } from "./actus";
 
 export const SPACES_EN: PhotoTab[] = [
   {
-    key: "terrain", label: "Field", over: "Field space · the field reports",
+    key: "terrain", label: "The landing site reports", over: "On the landing site · by WhatsApp, call or relay",
     title: "A call, a relay, a voice message",
     text: "Fishers, fish traders and women processors report what they face on the landing site, in their own language. No app to install: what matters is the signal.",
     photo: "/images/photos/terrain-signal.jpg", alt: "A woman processor reports a problem by phone from her smoking site"
   },
   {
-    key: "hub", label: "Coordination", over: "Coordination space · the Coordination checks and follows up",
-    title: "Every signal checked and followed through to the result",
-    text: "Relays on each landing site and trained operators check, qualify and follow up every signal, then get back to the person who raised it.",
+    key: "hub", label: "The Desk", over: "The Desk · read, reply, settle",
+    title: "A desk for each landing site, and for the whole coast",
+    text: "The relay, the CLPA and the coordination team handle what comes in at the same desk: reply, pass on to the State or settle, then tell the person who reported.",
     tag: "Jobs for coastal youth",
     photo: "/images/photos/hub-coordination.jpg", alt: "A coordination unit follows signals on a map of the coast"
   },
   {
-    key: "etat", label: "State", over: "State space · the State decides",
+    key: "etat", label: "The State", over: "The State · it sees and decides",
     title: "A national view, landing site by landing site",
     text: "What is reported, what is urgent, what is solved: the State sees what matters, decides, and has well-documented projects to present to its partners.",
     photo: "/images/photos/etat-decision.jpg", alt: "Officials study a map of the coast in a meeting"
@@ -65,7 +65,7 @@ export const PEOPLE_EN: Array<{ title: string; text: string; photo: string; alt:
 
 export const CYCLE_EN = [
   { title: "The field reports", text: "needs, including training" },
-  { title: "Coordination qualifies", text: "reliable data" },
+  { title: "The Desk qualifies", text: "reliable data" },
   { title: "The State prioritises", text: "and informs the field" },
   { title: "Projects are prepared", text: "ready-to-fund files" },
   { title: "Partners fund", text: "donors, investors, companies" },

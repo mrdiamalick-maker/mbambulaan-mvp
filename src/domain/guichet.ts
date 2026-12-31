@@ -1,0 +1,183 @@
+// Le Guichet : là où arrive tout ce que le terrain fait remonter, et où on
+// le traite. Le même écran sert au relais d'un quai, au CLPA et à la
+// Coordination ; seul le périmètre change (un quai ou tout le littoral).
+// Trois étapes : Nouveau → En cours → Réglé. Trois gestes : Répondre,
+// Transmettre (à l'État), Régler. Fonction pure : tout vient de l'état réel.
+
+import { liveFeed, relationViews } from "./plateforme-live";
+import { historyLabel, situationStatusLabels, territoryName } from "./plateforme";
+import type { ProductState } from "./types";
+
+export type GuichetStage = "nouveau" | "cours" | "regle";
+export type GuichetKind = "message" | "signal" | "situation" | "relation";
+
+export const GUICHET_STAGES: Array<{ key: GuichetStage; label: string; help: string }> = [
+  { key: "nouveau", label: "Nouveau", help: "Ce qui vient d'arriver. Ouvrez, lisez, puis répondez, transmettez ou réglez." },
+  { key: "cours", label: "En cours", help: "Ce qui est suivi jusqu'au résultat, y compris ce qui attend l'État." },
+  { key: "regle", label: "Réglé", help: "Le résultat est noté et la personne est prévenue." }
+];
+
+export interface GuichetItem {
+  key: string; // "situation:<id>", "message:<id>", "signal:<id>", "relation:<id>"
+  kind: GuichetKind;
+  id: string;
+  stage: GuichetStage;
+  type: string;
+  title: string;
+  territory: string;
+  territoryId?: string;
+  channel: string;
+  actor: string;
+  at: string;
+  urgent: boolean;
+  said?: string; // ce que la personne a dit, tel quel
+  status?: string; // en mots
+  history: Array<{ label: string; at: string; note?: string }>;
+  // Ce qu'on peut faire
+  replyTo?: string; // adresse WhatsApp connue : on peut répondre
+  canTransmit: boolean;
+  canSettle: boolean;
+  transmitted: boolean; // déjà envoyé à l'État
+  decided?: string; // décision de l'État, si elle est prise
+  informed: boolean; // la personne a été prévenue de l'issue
+  result?: string;
+  situationId?: string;
+}
+
+const CHANNEL_WORD: Record<string, string> = {
+  whatsapp: "WhatsApp", whatsapp_structure: "WhatsApp", telephone: "appel", terrain: "relais", poste_quai: "poste de quai", espace_public: "site", sms: "SMS"
+};
+const OLD_DAYS = 7;
+const TECHNICAL = /conversationnel|ambigu|aucune intention|non class/i;
+// Un message que Mbàmbulaan n'a pas compris garde les mots de la personne.
+function readable(title: string, said?: string) {
+  if (!TECHNICAL.test(title) || !said) return title;
+  const raw = said.trim();
+  return raw.length > 90 ? `${raw.slice(0, 87).trimEnd()}…` : raw;
+}
+
+function conversationAddress(state: ProductState, interactionId: string) {
+  const interaction = state.terrainInteractions.find((i) => i.id === interactionId);
+  if (!interaction) return undefined;
+  const conversation = state.conversations.find((c) => c.id === interaction.conversationId) ?? (interaction.actorId ? state.conversations.find((c) => c.actorId === interaction.actorId) : undefined);
+  return conversation?.channelAddress;
+}
+
+export function guichetBoard(state: ProductState, now = Date.now()) {
+  const items: GuichetItem[] = [];
+  const old: GuichetItem[] = [];
+  const feed = liveFeed(state, 400);
+
+  // 1. Messages et remontées qui n'ont pas encore de situation. Les besoins
+  // et les offres déjà enregistrés passent par les mises en relation.
+  for (const f of feed) {
+    if (f.situationId || !f.openable) continue;
+    if (f.live && (f.kind === "Besoin" || f.kind === "Offre") && f.status === "traitee") continue;
+    if (!f.live && f.status && f.status !== "nouveau") continue;
+    const isMessage = f.openable.kind === "interaction";
+    const interaction = isMessage ? state.terrainInteractions.find((i) => i.id === f.openable!.id) : undefined;
+    const signal = !isMessage ? state.signals.find((s) => s.id === f.openable!.id) : undefined;
+    const item: GuichetItem = {
+      key: `${isMessage ? "message" : "signal"}:${f.openable.id}`,
+      kind: isMessage ? "message" : "signal",
+      id: f.openable.id,
+      stage: "nouveau",
+      type: isMessage ? (TECHNICAL.test(f.title) ? "Message · à préciser" : `Message · ${f.kind}`) : "Remontée",
+      title: readable(f.title, interaction?.rawContent ?? signal?.description),
+      territory: f.territory,
+      territoryId: f.territoryId ?? interaction?.territoryId ?? signal?.territoryId,
+      channel: f.channel,
+      actor: f.actor,
+      at: f.at,
+      urgent: signal?.category === "securite" || /pirogue|sans nouvelles|disparu|chavir/i.test(`${f.title} ${f.detail}`),
+      said: interaction?.rawContent ?? signal?.description ?? f.detail,
+      status: "Nouveau",
+      history: [{ label: "Reçu", at: f.at }],
+      replyTo: isMessage ? conversationAddress(state, f.openable.id) : undefined,
+      canTransmit: true,
+      canSettle: true,
+      transmitted: false,
+      informed: false
+    };
+    if (now - new Date(f.at).getTime() > OLD_DAYS * 86_400_000) old.push(item);
+    else items.push(item);
+  }
+
+  // 2. Les situations suivies, chacune à son étape.
+  for (const s of state.situations) {
+    const decisions = state.decisions.filter((d) => d.situationId === s.id);
+    const transmitted = decisions.some((d) => d.type === "escalader");
+    const stateDecision = decisions.find((d) => d.rationale.startsWith("Décision de l'État : "));
+    const informed = s.history.some((h) => h.label === "inform_actor");
+    const signal = state.signals.find((sg) => s.signalIds.includes(sg.id));
+    const ref = signal?.sourceRef?.objectType === "terrain_interaction" ? signal.sourceRef.objectId : undefined;
+    const interaction = ref ? state.terrainInteractions.find((i) => i.id === ref) : undefined;
+    const actor = state.actors.find((a) => a.id === (interaction?.actorId ?? signal?.actorId));
+    const regle = s.status === "resultat" || s.status === "reglee";
+    const last = s.history[s.history.length - 1]?.at ?? s.history[0]?.at ?? "";
+    items.push({
+      key: `situation:${s.id}`,
+      kind: "situation",
+      id: s.id,
+      stage: regle ? "regle" : s.status === "recue" ? "nouveau" : "cours",
+      type: transmitted && !stateDecision && !regle ? "Situation · attend l'État" : "Situation",
+      title: readable(s.title, interaction?.rawContent),
+      territory: territoryName(state, s.territoryId),
+      territoryId: s.territoryId,
+      channel: CHANNEL_WORD[signal?.channel ?? ""] ?? (interaction ? "WhatsApp" : "relais"),
+      actor: actor?.name ?? "",
+      at: last,
+      urgent: !regle && (s.priority === "critique" || s.priority === "haute"),
+      said: interaction?.rawContent ?? signal?.description,
+      status: regle ? (informed ? "Réglé · personne prévenue" : "Réglé · personne à prévenir") : situationStatusLabels[s.status],
+      history: s.history.map((h) => ({ label: historyLabel(h.label), at: h.at })),
+      replyTo: ref ? conversationAddress(state, ref) : undefined,
+      canTransmit: !regle && !transmitted,
+      canSettle: !regle,
+      transmitted,
+      decided: stateDecision?.rationale.replace("Décision de l'État : ", ""),
+      informed,
+      result: s.result,
+      situationId: s.id
+    });
+  }
+
+  // 3. Les mises en relation proposées par le moteur, à valider.
+  const seen = new Set<string>();
+  for (const r of relationViews(state)) {
+    if (r.status !== "propose" || r.coordination) continue;
+    const pair = `${r.need.actor}|${r.need.subject}|${r.offer.actor}|${r.offer.subject}`;
+    if (seen.has(pair)) continue;
+    seen.add(pair);
+    items.push({
+      key: `relation:${r.id}`,
+      kind: "relation",
+      id: r.id,
+      stage: "nouveau",
+      type: "Mise en relation",
+      title: `${r.need.actor} cherche ${r.need.subject} ; ${r.offer.actor} propose ${r.offer.subject}`,
+      territory: r.territory,
+      channel: "moteur Mbàmbulaan",
+      actor: `${r.need.actor} et ${r.offer.actor}`,
+      at: r.createdAt,
+      urgent: r.priority === "critique" || r.priority === "haute",
+      said: r.reasons.join(" · "),
+      status: "À valider",
+      history: [{ label: "Proposée par Mbàmbulaan", at: r.createdAt }],
+      canTransmit: false,
+      canSettle: false,
+      transmitted: false,
+      informed: false
+    });
+  }
+
+  const order = (list: GuichetItem[], stage: GuichetStage) =>
+    list.sort((a, b) => (stage === "regle" ? 0 : Number(b.urgent) - Number(a.urgent)) || b.at.localeCompare(a.at));
+  const stages = Object.fromEntries(GUICHET_STAGES.map((st) => [st.key, order(items.filter((i) => i.stage === st.key), st.key)])) as Record<GuichetStage, GuichetItem[]>;
+  return { stages, old: order(old, "nouveau"), all: [...items, ...old] };
+}
+
+// Les quais qui ont quelque chose au Guichet, pour choisir son périmètre.
+export function guichetQuais(state: ProductState) {
+  return state.territories.map((t) => ({ id: t.id, name: t.name })).sort((a, b) => a.name.localeCompare(b.name, "fr"));
+}

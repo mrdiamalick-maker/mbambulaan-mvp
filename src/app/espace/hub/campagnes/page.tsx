@@ -17,9 +17,9 @@ export default async function CampagnesPage() {
     <Shell space="hub" active="campagnes" ctx={ctx} counts={{ relations: hubCounts(state).toProcess }}>
       <div className={pf.page}>
         <PageHead
-          over="Mbàmbulaan Coordination · Campagnes à relayer"
+          over="Mbàmbulaan · Le Guichet · Campagnes à relayer"
           title="Ce que les relais font connaître sur les quais"
-          lead="Validées par le service de l'État qui porte le dispositif, les campagnes sont relayées de vive voix par les relais, en comité de quai et par message vocal. Les questions reçues reviennent à la Coordination comme des signaux."
+          lead="Validées par le service de l'État qui porte le dispositif, les campagnes sont relayées de vive voix par les relais, en comité de quai et par message vocal. Les questions reçues reviennent au Guichet comme des signaux."
           takeaway="Les relais ne font pas que remonter les signaux : ils font aussi descendre l'information utile."
         />
         <SpaceVideo src="/video/prevention-clpa.mp4" poster="/video/prevention-clpa.jpg" title="Prévenir les départs en mer avec les CLPA" text="la vidéo, une minute" />

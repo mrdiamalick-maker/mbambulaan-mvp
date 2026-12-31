@@ -4,20 +4,20 @@ import type { PhotoTab } from "./PhotoTabs";
 
 export const SPACES: PhotoTab[] = [
   {
-    key: "terrain", label: "Terrain", over: "Espace Terrain · le terrain signale",
+    key: "terrain", label: "Le quai signale", over: "Sur le quai · par WhatsApp, appel ou relais",
     title: "Un appel, un relais, un message vocal",
     text: "Pêcheurs, mareyeurs et transformatrices signalent ce qu'ils vivent sur le quai, dans leur langue. Aucune application à installer : ce qui compte, c'est le signal.",
     photo: "/images/photos/terrain-signal.jpg", alt: "Une transformatrice signale un problème par téléphone depuis son site de fumage"
   },
   {
-    key: "hub", label: "Coordination", over: "Espace Coordination · la Coordination vérifie et suit",
-    title: "Chaque signal vérifié, suivi jusqu'au résultat",
-    text: "Des relais sur chaque quai et des opérateurs formés vérifient, qualifient et suivent chaque signal, puis préviennent celui qui l'a donné.",
+    key: "hub", label: "Le Guichet", over: "Le Guichet · on lit, on répond, on règle",
+    title: "Un guichet pour chaque quai, et pour tout le littoral",
+    text: "Le relais, le CLPA et la Coordination traitent au même guichet ce qui remonte : répondre, transmettre à l'État ou régler, puis prévenir celui qui a signalé.",
     tag: "Des emplois pour les jeunes du littoral",
     photo: "/images/photos/hub-coordination.jpg", alt: "Une cellule de coordination suit les signaux sur une carte du littoral"
   },
   {
-    key: "etat", label: "État", over: "Espace État · l'État décide",
+    key: "etat", label: "L'État", over: "L'État · il voit et décide",
     title: "Une vue nationale, quai par quai",
     text: "Ce qui remonte, ce qui est urgent, ce qui est réglé : l'État voit l'essentiel, décide, et dispose de projets étayés pour ses partenaires.",
     photo: "/images/photos/etat-decision.jpg", alt: "Des responsables étudient une carte du littoral en réunion"

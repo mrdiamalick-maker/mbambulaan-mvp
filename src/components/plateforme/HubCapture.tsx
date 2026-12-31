@@ -54,7 +54,7 @@ export function HubCapture({ territories }: { territories: Territory[] }) {
     try {
       if (mode === "whatsapp") {
         await post({ kind: "capture_whatsapp", phone, name, role, territoryId, message });
-        setDone("Message enregistré et qualifié. Il apparaît dans le flux de la Coordination.");
+        setDone("Message enregistré et qualifié. Il apparaît au Guichet.");
         setMessage("");
       } else {
         const created = await post({ kind: "capture_signal", channel, territoryId, category, title, description, openSituation, priority });
@@ -182,7 +182,7 @@ export function HubCapture({ territories }: { territories: Territory[] }) {
           {[
             ["Un acteur vous écrit sur WhatsApp", "Recopiez son message avec son numéro. Mbàmbulaan le comprend comme s'il était arrivé sur la ligne : besoin, offre ou problème, avec le lieu et le moment."],
             ["Un acteur vous appelle, un relais vous rapporte une information", "Décrivez la situation en une phrase et choisissez sa catégorie. Ouvrez une situation si elle demande une suite."],
-            ["Ensuite", "Tout apparaît dans le flux de la Coordination, sur la fiche du territoire et dans la vue nationale de l'État."]
+            ["Ensuite", "Tout apparaît au Guichet, sur la fiche du territoire et dans la vue nationale de l'État."]
           ].map(([title, text]) => (
             <div key={title} className={`${s.item} ${s.itemDark}`}>
               <div className={s.itemBody}>

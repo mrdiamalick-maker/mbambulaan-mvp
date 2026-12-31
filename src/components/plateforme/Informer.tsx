@@ -45,7 +45,7 @@ export function CampaignCards({ list, forRelay = false }: { list: ReturnType<typ
               </div>
             ))}
           </div>
-          {c.questions > 0 && <span className={pf.small}>{c.questions} questions remontées du terrain, traitées par la Coordination.</span>}
+          {c.questions > 0 && <span className={pf.small}>{c.questions} questions remontées du terrain, traitées au Guichet.</span>}
         </Card>
       ))}
     </div>
