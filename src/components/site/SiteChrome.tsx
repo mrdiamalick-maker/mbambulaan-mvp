@@ -75,7 +75,7 @@ export function SiteFooter() {
               <Link href="/suivi" className={s.footerLink}>Suivre ma demande</Link>
               <Link href="/videos" className={s.footerLink}>Vidéos</Link>
               <Link href="/questions" className={s.footerLink}>Questions fréquentes</Link>
-              <Link href="/#impacts" className={s.footerLink}>Impacts</Link>
+              <Link href="/#partenaires" className={s.footerLink}>Pour qui</Link>
             </div>
             <div className={s.footerCol}>
               <span className={s.footerTitle}>Contact</span>

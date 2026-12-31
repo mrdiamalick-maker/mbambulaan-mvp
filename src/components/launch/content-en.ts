@@ -110,3 +110,10 @@ export const LEVEL_VIDEOS_EN = [
   { key: "coordination", over: "Level 2 · in French", title: "Coordination", text: "Check, follow up, reveal needs.", src: "/video/niveau-coordination.mp4", poster: "/video/niveau-coordination.jpg" },
   { key: "etat", over: "Level 3 · in French", title: "State", text: "See, decide, develop.", src: "/video/niveau-etat.mp4", poster: "/video/niveau-etat.jpg" }
 ];
+
+export const PARTNERS_EN: Array<{ who: string; gain: string; proof: string; href: string; cta: string }> = [
+  { who: "The State and its services", gain: "See every landing site on the map, decide on facts, inform the field and announce results, with no debt.", proof: "The case: a broken ice machine in Joal, from the fish trader's message to the decision, then the landing site informed.", href: "/visite", cta: "See the case in the tour" },
+  { who: "Donors, agencies and NGOs", gain: "Target donations and investments, track how equipment is used, prove impact site by site.", proof: "The case: repeated breakdowns become a shared cold-chain project, with evidence from the field.", href: "/visite", cta: "See the case in the tour" },
+  { who: "Companies", gain: "Sponsor a landing site as part of a CSR approach, with proof; meet real needs: cold chain, equipment, buying products.", proof: "The case: a company sponsors insulated boxes in Kayar and receives the report.", href: "/filiere/demande?service=parrainage", cta: "Sponsor a landing site (FR)" },
+  { who: "CLPAs, local authorities and communities", gain: "Be heard in your own language, followed up and informed; prevent risks at sea; part of the services revenue goes to the landing site.", proof: "The case: a fisher reports a missing pirogue in Saint-Louis; the alert goes out at once.", href: "/en#quai", cta: "What Mbàmbulaan brings the landing site" }
+];

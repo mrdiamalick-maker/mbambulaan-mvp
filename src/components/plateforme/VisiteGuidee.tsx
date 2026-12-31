@@ -1,6 +1,6 @@
 "use client";
 
-// Visite guidée : une seule histoire, du quai à la décision, en sept étapes
+// Visite guidée : une seule histoire, du quai à la décision, en huit étapes
 // courtes. Fil rouge : la machine à glace de Joal-Fadiouth. Chaque étape dit
 // ce qu'on regarde. Hors du parcours, la visite se réduit à un bouton.
 import { useEffect, useState } from "react";
@@ -19,7 +19,8 @@ export const VISITE: Step[] = [
   { href: "/espace/etat/chaine/sit-glace", title: "4. L'État décide", text: "Sa décision redescend aussitôt à la Coordination et au quai.", look: "Regardez : le cadre « Décider ».", focus: "#decider" },
   { href: "/espace/etat/exemple", match: "/espace/etat/chaine/", title: "5. Réglé, et le quai est prévenu", text: "Le résultat est enregistré. La personne reçoit un message : c'est réglé.", look: "Regardez : la chaîne, étape par étape.", focus: "La chaîne complète" },
   { href: "/espace/etat", title: "6. Tout le littoral, d'un regard", text: "Chaque quai à sa place, ce qui remonte, ce qui attend une décision.", look: "Touchez un quai sur la carte." },
-  { href: "/espace/etat/portefeuille", title: "7. Des problèmes aux projets", text: "Les pannes répétées deviennent un projet à financer, sans endettement.", look: "Regardez : la chaîne du froid mutualisée.", focus: "Chaîne du froid mutualisée" }
+  { href: "/espace/etat/portefeuille", title: "7. Des problèmes aux projets", text: "Les pannes répétées deviennent un projet à financer, sans endettement.", look: "Regardez : la chaîne du froid mutualisée.", focus: "Chaîne du froid mutualisée" },
+  { href: "/espace/hub/services", title: "8. Les services font vivre les quais", text: "Visites, produits, parrainages : chaque demande est suivie, et une part revient au quai.", look: "Regardez : ce qui revient à chaque quai.", focus: "Ce qui revient à chaque quai" }
 ];
 
 const COOKIE = "mbambulaan_visite";

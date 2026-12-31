@@ -5,19 +5,18 @@ import { ImpactCounter } from "@/components/site/ImpactCounter";
 import { ArrowRight, ArrowUpRight, PlayCircle } from "lucide-react";
 import s from "./launch.module.css";
 import { PhotoTabs } from "./PhotoTabs";
-import { IMPACTS, PILLARS, SPACES, TEMOIGNAGES } from "./home-content";
-import { Cercle, Gains } from "./Modele";
+import { PARTNERS, PILLARS, SPACES, TEMOIGNAGES } from "./home-content";
 import { VideoCards } from "./VideoCards";
 import { Actus } from "./Actus";
 import h from "./home.module.css";
 import { inter, poppins } from "./fonts";
-import { IMPACTS_EN, PILLARS_EN, SPACES_EN } from "./content-en";
+import { PARTNERS_EN, PILLARS_EN, SPACES_EN } from "./content-en";
 import { Quai } from "./Quai";
 
 const UI = {
   fr: {
     home: "/", homeAria: "Mbàmbulaan, accueil", navAria: "Navigation principale",
-    navVideo: "Pour les gens du quai", navNews: "Actualités", navHow: "Comment ça marche", navImpacts: "Impacts", navProgramme: "Le programme", navQuestions: "Questions",
+    navVideo: "Pour les gens du quai", navNews: "Actualités", navHow: "Comment ça marche", navImpacts: "Pour qui", navProgramme: "Le programme", navQuestions: "Questions",
     login: "Connexion", discover: "Découvrir",
     otherHref: "/en", otherLang: "en", otherLabel: "EN", otherAria: "English version",
     pill: "Programme de développement · Services à impact · Sénégal", h1: "Du quai à la décision.",
@@ -32,6 +31,7 @@ const UI = {
     peopleNote: "Le numérique est l\u2019outil. Le programme, ce sont eux.", quotes: "Paroles du terrain",
     pillarsOver: "Nos missions", pillarsH2: "Quatre missions, au service du quai et du pays.",
     pillarsP: "Mbàmbulaan identifie les opportunités ; la priorisation se fait avec l\u2019État.",
+    partnersOver: "Pour qui", partnersH2: "Ce que Mbàmbulaan apporte à chaque partenaire.", partnersSub: "Chaque carte renvoie à un cas que vous pouvez voir de vos yeux, de bout en bout.",
     impactsOver: "Pour l\u2019État et ses partenaires", impactsH2: "Un programme qui se finance par ses impacts.",
     impactsSub: "Emploi, prévention, climat, économie bleue, inclusion : ce que financent les partenaires du Sénégal, mesuré en continu sur les quais.",
     modelOver: "Le modèle", modelH2: "Une fabrique de projets finançables, au service du pays.",
@@ -46,7 +46,7 @@ const UI = {
   },
   en: {
     home: "/en", homeAria: "Mbàmbulaan, home", navAria: "Main navigation",
-    navVideo: "For landing-site people", navNews: "News", navHow: "How it works", navImpacts: "Impact", navProgramme: "The programme (FR)", navQuestions: "FAQ (FR)",
+    navVideo: "For landing-site people", navNews: "News", navHow: "How it works", navImpacts: "Who it is for", navProgramme: "The programme (FR)", navQuestions: "FAQ (FR)",
     login: "Sign in", discover: "Explore",
     otherHref: "/", otherLang: "fr", otherLabel: "FR", otherAria: "Version française",
     pill: "Development programme · Impact services · Senegal", h1: "From the landing site to the decision.",
@@ -61,6 +61,7 @@ const UI = {
     peopleNote: "Digital is the tool. The programme is the people.", quotes: "Voices from the field",
     pillarsOver: "Our missions", pillarsH2: "Four missions, serving the landing site and the country.",
     pillarsP: "Mbàmbulaan identifies opportunities; priorities are set with the State.",
+    partnersOver: "Who it is for", partnersH2: "What Mbàmbulaan brings each partner.", partnersSub: "Each card leads to a case you can see for yourself, end to end.",
     impactsOver: "For the State and its partners", impactsH2: "A programme funded by its impact.",
     impactsSub: "Jobs, prevention, climate, blue economy, inclusion: what Senegal\u2019s partners fund, measured continuously on the landing sites.",
     modelOver: "The model", modelH2: "A pipeline of fundable projects, serving the country.",
@@ -218,27 +219,22 @@ export function LaunchPage({ lang = "fr" }: { lang?: "fr" | "en" }) {
           </section>
         )}
 
-        <section id="impacts" className={`${h.section} ${h.dark}`} style={{ scrollMarginTop: 72 }}>
+        <section id="partenaires" className={`${h.section} ${h.dark}`} style={{ scrollMarginTop: 72 }}>
           <div className={s.wrap}>
             <div className={h.head}>
-              <span className={`${s.over} ${s.overDark}`}>{T.impactsOver}</span>
-              <h2 className={`${h.h2} ${h.h2Dark}`}>{T.impactsH2}</h2>
-              <p className={h.sub}>{T.impactsSub}</p>
+              <span className={`${s.over} ${s.overDark}`}>{T.partnersOver}</span>
+              <h2 className={`${h.h2} ${h.h2Dark}`}>{T.partnersH2}</h2>
+              <p className={h.sub}>{T.partnersSub}</p>
             </div>
-            <PhotoTabs items={en ? IMPACTS_EN : IMPACTS} dark lang={lang} />
-          </div>
-        </section>
-
-        <section id="modele" className={h.section} style={{ scrollMarginTop: 72 }}>
-          <div className={s.wrap}>
-            <div className={h.head}>
-              <span className={s.over}>{T.modelOver}</span>
-              <h2 className={h.h2}>{T.modelH2}</h2>
-              <p className={h.p}>{T.modelP}</p>
-            </div>
-            <Cercle lang={lang} />
-            <div style={{ marginTop: "clamp(28px, 4vw, 44px)" }}>
-              <Gains lang={lang} />
+            <div className={h.partners}>
+              {(en ? PARTNERS_EN : PARTNERS).map((p) => (
+                <article key={p.who} className={h.partner}>
+                  <h3 className={h.partnerWho}>{p.who}</h3>
+                  <p className={h.partnerGain}>{p.gain}</p>
+                  <p className={h.partnerProof}>{p.proof}</p>
+                  <a href={p.href} className={h.partnerCta}>{p.cta} <ArrowRight size={16} /></a>
+                </article>
+              ))}
             </div>
           </div>
         </section>
@@ -287,7 +283,7 @@ export function LaunchPage({ lang = "fr" }: { lang?: "fr" | "en" }) {
                 <span className={s.footerTitle}>{T.fProgramme}</span>
                 <Link href="/mbambulaan" className={s.footerLink}>{T.navProgramme}</Link>
                 <Link href="/filiere" className={s.footerLink}>{T.navServices}</Link>
-                <a href="#impacts" className={s.footerLink}>{T.navImpacts}</a>
+                <a href="#partenaires" className={s.footerLink}>{T.navImpacts}</a>
                 <Link href="/videos" className={s.footerLink}>{T.navVideos}</Link>
                 <Link href="/questions" className={s.footerLink}>{T.navQuestions}</Link>
               </div>

@@ -65,3 +65,13 @@ export const PEOPLE: Array<{ title: string; text: string; photo: string; alt: st
 // Paroles du terrain : uniquement des citations réelles, recueillies avec
 // l'accord des personnes. La section reste masquée tant que la liste est vide.
 export const TEMOIGNAGES: Array<{ quote: string; who: string; place: string }> = [];
+
+// Pour qui : ce que Mbàmbulaan apporte à chaque type de partenaire, avec le
+// cas à voir de ses yeux. Des catégories, jamais un partenaire nommé : aucun
+// n'est engagé à ce jour.
+export const PARTNERS: Array<{ who: string; gain: string; proof: string; href: string; cta: string }> = [
+  { who: "L'État et ses services", gain: "Voir chaque quai sur la carte, décider sur des faits, informer le terrain et annoncer les résultats, sans endettement.", proof: "Le cas : une machine à glace en panne à Joal, du message du mareyeur à la décision, puis au quai prévenu.", href: "/visite", cta: "Voir le cas dans la visite" },
+  { who: "Bailleurs, agences et ONG", gain: "Cibler les dons et les investissements, suivre l'usage du matériel remis, prouver l'impact quai par quai.", proof: "Le cas : des pannes répétées deviennent un projet de froid mutualisé, avec ses preuves venues du terrain.", href: "/visite", cta: "Voir le cas dans la visite" },
+  { who: "Entreprises", gain: "Parrainer un quai dans une démarche RSE, avec une preuve à l'appui ; répondre aux besoins : froid, équipements, achat de produits.", proof: "Le cas : une entreprise parraine des caisses isothermes à Kayar et reçoit le compte rendu.", href: "/filiere/demande?service=parrainage", cta: "Parrainer un quai" },
+  { who: "CLPA, collectivités et communautés", gain: "Être entendu dans sa langue, suivi, prévenu ; prévenir les risques en mer ; une part des services revient au quai.", proof: "Le cas : un pêcheur signale une pirogue sans nouvelles à Saint-Louis ; l'alerte part tout de suite.", href: "/pour-vous", cta: "Ce que Mbàmbulaan apporte au quai" }
+];

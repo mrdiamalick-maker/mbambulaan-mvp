@@ -135,3 +135,12 @@
 
 /* Petit écran : la connexion reste dans le pied de page, le bouton Découvrir garde sa place. */
 @media (max-width: 480px) { .hideSm { display: none; } }
+
+/* Pour qui : une carte par type de partenaire, avec le cas à voir. */
+.partners { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.partner { display: flex; flex-direction: column; gap: 10px; padding: 22px; border-radius: 16px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); color: #ffffff; }
+.partnerWho { margin: 0; font: 700 19px/1.3 var(--font-launch-display, var(--display, Poppins)), sans-serif; }
+.partnerGain { margin: 0; font: 400 15px/1.55 var(--font-launch-ui, Inter), sans-serif; color: #e3edf5; }
+.partnerProof { margin: 0; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.14); font: 500 14px/1.5 var(--font-launch-ui, Inter), sans-serif; color: #9fd6f2; }
+.partnerCta { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; color: #ffffff; font: 600 14.5px var(--font-launch-ui, Inter), sans-serif; text-decoration: none; }
+.partnerCta:hover { text-decoration: underline; }

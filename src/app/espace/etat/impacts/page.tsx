@@ -9,6 +9,8 @@ import { decisionQueue } from "@/domain/plateforme";
 import { impactViews } from "@/domain/plateforme-analytics";
 import { isBeta } from "@/server/platform-mode";
 import { Cercle, Gains, Sources } from "@/components/launch/Modele";
+import { listServiceOrders } from "@/server/services-repository";
+import { impactSummary } from "@/domain/services";
 import i from "./impacts.module.css";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +43,12 @@ export default async function ImpactsPage() {
   const ctx = await requireSpace("etat", "/espace/etat/impacts");
   const state = await getState();
   const views = impactViews(state);
+  let svc = impactSummary([]);
+  try {
+    svc = impactSummary(await listServiceOrders());
+  } catch {
+    svc = impactSummary([]);
+  }
 
   return (
     <Shell space="etat" active="impacts" ctx={ctx} counts={{ decisions: decisionQueue(state).length }}>
@@ -60,6 +68,16 @@ export default async function ImpactsPage() {
               <small>{w.source}</small>
             </div>
           ))}
+        </section>
+
+        <section className={pf.card} style={{ borderRadius: 16, padding: "18px 22px", display: "flex", flexWrap: "wrap", gap: 18, alignItems: "center", justifyContent: "space-between" }} aria-labelledby="services-titre">
+          <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            <span className={pf.over}>Services à impact · ce qui revient aux quais</span>
+            <span id="services-titre" style={{ font: "600 18px/1.4 var(--font-display, Poppins)", color: "#042442" }}>{svc.asked} demande{svc.asked > 1 ? "s" : ""} · {svc.done} réalisée{svc.done > 1 ? "s" : ""} · {svc.toQuai.toLocaleString("fr-FR")} FCFA revenus aux quais</span>
+            {svc.quais.length > 0 && <span style={{ font: "500 14px/1.5 var(--font-ui)", color: "#042442" }}>{svc.quais.map((q) => `${q.quai} : ${q.toQuai.toLocaleString("fr-FR")} FCFA`).join(" · ")}</span>}
+            {svc.simulated && <span className={pf.small}>Données simulées : une projection réaliste, pas des résultats réels.</span>}
+          </span>
+          <Link href="/filiere" className={`${pf.btn} ${pf.btnLine}`}>Voir les services <ArrowRight size={16} /></Link>
         </section>
 
         <More label="Le modèle de financement">
