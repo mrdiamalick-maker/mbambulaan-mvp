@@ -12,10 +12,19 @@ export type GuichetStage = "nouveau" | "cours" | "regle";
 export type GuichetKind = "message" | "signal" | "situation" | "relation";
 
 export const GUICHET_STAGES: Array<{ key: GuichetStage; label: string; help: string }> = [
-  { key: "nouveau", label: "Nouveau", help: "Ce qui vient d'arriver. Ouvrez, lisez, puis répondez, transmettez ou réglez." },
-  { key: "cours", label: "En cours", help: "Ce qui est suivi jusqu'au résultat, y compris ce qui attend l'État." },
-  { key: "regle", label: "Réglé", help: "Le résultat est noté et la personne est prévenue." }
+  { key: "nouveau", label: "Nouveau", help: "Vient d'arriver." },
+  { key: "cours", label: "En cours", help: "Suivi jusqu'au résultat." },
+  { key: "regle", label: "Réglé", help: "Le résultat est noté." }
 ];
+
+// Pour la personne au guichet, deux listes seulement : ce qui reste à faire,
+// et ce qui est fini. L'étape précise reste affichée sur chaque carte.
+export type GuichetList = "afaire" | "fini";
+export const GUICHET_LISTS: Array<{ key: GuichetList; label: string }> = [
+  { key: "afaire", label: "À faire" },
+  { key: "fini", label: "Fini" }
+];
+export const listOf = (item: Pick<GuichetItem, "stage" | "toInform">): GuichetList => (item.stage === "regle" && !item.toInform ? "fini" : "afaire");
 
 export interface GuichetItem {
   key: string; // "situation:<id>", "message:<id>", "signal:<id>", "relation:<id>"
@@ -40,6 +49,7 @@ export interface GuichetItem {
   transmitted: boolean; // déjà envoyé à l'État
   decided?: string; // décision de l'État, si elle est prise
   informed: boolean; // la personne a été prévenue de l'issue
+  toInform?: boolean; // réglé récemment, personne pas encore prévenue : reste « À faire »
   result?: string;
   situationId?: string;
 }
@@ -82,14 +92,14 @@ export function guichetBoard(state: ProductState, now = Date.now()) {
       kind: isMessage ? "message" : "signal",
       id: f.openable.id,
       stage: "nouveau",
-      type: isMessage ? (TECHNICAL.test(f.title) ? "Message · à préciser" : `Message · ${f.kind}`) : "Remontée",
+      type: isMessage ? (TECHNICAL.test(f.title) ? "Message · à préciser" : `Message · ${f.kind}`) : /^Demande d'aide/.test(f.title) ? "Demande d'aide" : "Remontée",
       title: readable(f.title, interaction?.rawContent ?? signal?.description),
       territory: f.territory,
       territoryId: f.territoryId ?? interaction?.territoryId ?? signal?.territoryId,
       channel: f.channel,
       actor: f.actor,
       at: f.at,
-      urgent: signal?.category === "securite" || /pirogue|sans nouvelles|disparu|chavir/i.test(`${f.title} ${f.detail}`),
+      urgent: signal?.category === "securite" || /^Demande d'aide/.test(f.title) || /pirogue|sans nouvelles|disparu|chavir/i.test(`${f.title} ${f.detail}`),
       said: interaction?.rawContent ?? signal?.description ?? f.detail,
       status: "Nouveau",
       history: [{ label: "Reçu", at: f.at }],
@@ -127,7 +137,7 @@ export function guichetBoard(state: ProductState, now = Date.now()) {
       channel: CHANNEL_WORD[signal?.channel ?? ""] ?? (interaction ? "WhatsApp" : "relais"),
       actor: actor?.name ?? "",
       at: last,
-      urgent: !regle && (s.priority === "critique" || s.priority === "haute"),
+      urgent: !regle && (s.priority === "critique"),
       said: interaction?.rawContent ?? signal?.description,
       status: regle ? (informed ? "Réglé · personne prévenue" : "Réglé · personne à prévenir") : situationStatusLabels[s.status],
       history: s.history.map((h) => ({ label: historyLabel(h.label), at: h.at })),
@@ -137,6 +147,7 @@ export function guichetBoard(state: ProductState, now = Date.now()) {
       transmitted,
       decided: stateDecision?.rationale.replace("Décision de l'État : ", ""),
       informed,
+      toInform: regle && !informed && now - new Date(s.history.find((h) => h.label === "record_result")?.at ?? last).getTime() < 21 * 86_400_000,
       result: s.result,
       situationId: s.id
     });
@@ -160,7 +171,7 @@ export function guichetBoard(state: ProductState, now = Date.now()) {
       channel: "moteur Mbàmbulaan",
       actor: `${r.need.actor} et ${r.offer.actor}`,
       at: r.createdAt,
-      urgent: r.priority === "critique" || r.priority === "haute",
+      urgent: r.priority === "critique",
       said: r.reasons.join(" · "),
       status: "À valider",
       history: [{ label: "Proposée par Mbàmbulaan", at: r.createdAt }],
@@ -174,7 +185,13 @@ export function guichetBoard(state: ProductState, now = Date.now()) {
   const order = (list: GuichetItem[], stage: GuichetStage) =>
     list.sort((a, b) => (stage === "regle" ? 0 : Number(b.urgent) - Number(a.urgent)) || b.at.localeCompare(a.at));
   const stages = Object.fromEntries(GUICHET_STAGES.map((st) => [st.key, order(items.filter((i) => i.stage === st.key), st.key)])) as Record<GuichetStage, GuichetItem[]>;
-  return { stages, old: order(old, "nouveau"), all: [...items, ...old] };
+  // À faire : l'urgent d'abord, puis le nouveau avant ce qui est en cours.
+  // Une personne à prévenir est encore une chose à faire.
+  const afaire = items
+    .filter((i) => i.stage !== "regle" || i.toInform)
+    .sort((a, b) => Number(b.urgent) - Number(a.urgent) || Number(b.stage === "nouveau") - Number(a.stage === "nouveau") || b.at.localeCompare(a.at));
+  const fini = stages.regle.filter((i) => !i.toInform);
+  return { stages, lists: { afaire, fini } as Record<GuichetList, GuichetItem[]>, old: order(old, "nouveau"), all: [...items, ...old] };
 }
 
 // Les quais qui ont quelque chose au Guichet, pour choisir son périmètre.

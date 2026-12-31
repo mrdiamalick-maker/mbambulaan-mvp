@@ -41,7 +41,7 @@ test("chaque accueil d'espace rappelle la frontière Terrain → Coordination �
   }
   // Le Guichet : un seul écran de travail, rangé par étape.
   const hub = read("../src/app/espace/hub/page.tsx");
-  assert.ok(hub.includes("GUICHET_STAGES") && hub.includes("guichetBoard"), "la Coordination est devenue le Guichet");
+  assert.ok(hub.includes("GUICHET_LISTS") && hub.includes("guichetBoard") && hub.includes("HelpButton") && hub.includes("Listen"), "la Coordination est devenue le Guichet");
 });
 
 test("Mbàmbulaan se présente par ses quatre missions, dont l'accélérateur qui transforme les signaux en opportunités", () => {

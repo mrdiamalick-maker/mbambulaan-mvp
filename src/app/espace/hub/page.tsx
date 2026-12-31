@@ -1,28 +1,46 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, PhoneCall } from "lucide-react";
+import { cookies } from "next/headers";
+import { AlertTriangle, ArrowLeft, ChevronRight, ClipboardList, Globe, HelpCircle, MapPin, MessageCircle, Plus, Radio, Users } from "lucide-react";
 import { Shell } from "@/components/plateforme/Shell";
 import { pf } from "@/components/plateforme/ui";
 import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
 import { PublicTakenButton } from "@/components/plateforme/HubCapture";
 import { AutoRefresh, ConnectButton } from "@/components/plateforme/SuiviActions";
-import { GuichetActions } from "@/components/plateforme/GuichetActions";
+import { GuichetGestures, HelpButton, Listen } from "@/components/plateforme/GuichetSimple";
+import { RememberQuai } from "@/components/plateforme/RememberQuai";
 import { getPendingPublicRequests } from "@/server/public-repository";
-import { listServiceOrders } from "@/server/services-repository";
-import { GUICHET_STAGES, guichetBoard, guichetQuais, type GuichetItem, type GuichetStage } from "@/domain/guichet";
+import { GUICHET_LISTS, guichetBoard, guichetQuais, type GuichetItem, type GuichetList } from "@/domain/guichet";
 import g from "@/components/plateforme/guichet.module.css";
 
 export const dynamic = "force-dynamic";
 
-// Le Guichet : là où arrive tout ce que le terrain fait remonter, et où on
-// le traite. Liste à gauche, élément choisi à droite, trois gestes. Le même
-// écran sert au relais d'un quai, au CLPA et à la Coordination : seul le
-// périmètre change.
+// Le Guichet, pour tous : relais, CLPA, équipe Mbàmbulaan. Instruit ou non,
+// chacun doit s'en servir sans aide : deux listes, de grosses cartes, une
+// icône par sorte de demande, « Écouter », des réponses toutes prêtes, et
+// un bouton « Aide » qui fait rappeler la personne par l'équipe.
 
-const fmt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-const date = (at: string) => (at ? fmt.format(new Date(at)) : "");
+const fmt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+const when = (at: string) => (at ? fmt.format(new Date(at)) : "");
 
-type Params = { etape?: string; quai?: string; ouvrir?: string; tout?: string; anciens?: string };
+type Params = { liste?: string; quai?: string; ouvrir?: string; tout?: string; anciens?: string; choisir?: string };
+
+function Icon({ item }: { item: GuichetItem }) {
+  if (item.urgent) return <span className={`${g.icon} ${g.iconRed}`}><AlertTriangle size={24} /></span>;
+  if (item.type === "Demande d'aide") return <span className={`${g.icon} ${g.iconRed}`}><HelpCircle size={24} /></span>;
+  if (item.kind === "relation") return <span className={`${g.icon} ${g.iconGreen}`}><Users size={24} /></span>;
+  if (item.kind === "message") return <span className={`${g.icon} ${g.iconBlue}`}><MessageCircle size={24} /></span>;
+  if (item.kind === "signal") return <span className={`${g.icon} ${g.iconBlue}`}><Radio size={24} /></span>;
+  return <span className={`${g.icon} ${g.iconGray}`}><ClipboardList size={24} /></span>;
+}
+
+function badge(item: GuichetItem) {
+  if (item.toInform) return { text: "Prévenir la personne", cls: g.badgeOrange };
+  if (item.stage === "regle") return { text: "Fini", cls: g.badgeGreen };
+  if (item.transmitted && !item.decided) return { text: "Chez l'État", cls: g.badgeBlue };
+  if (item.stage === "cours") return { text: "En cours", cls: g.badgeGray };
+  return { text: "Nouveau", cls: g.badgeNew };
+}
 
 export default async function Guichet({ searchParams }: { searchParams: Promise<Params> }) {
   const ctx = await requireSpace("hub", "/espace/hub");
@@ -30,175 +48,172 @@ export default async function Guichet({ searchParams }: { searchParams: Promise<
   const p = await searchParams;
   const board = guichetBoard(state);
   const quais = guichetQuais(state);
-  const quai = quais.some((q) => q.id === p.quai) ? p.quai : undefined;
+  const remembered = (await cookies()).get("mbambulaan_quai")?.value;
+  const wanted = p.quai === "tout" ? undefined : (p.quai ?? remembered);
+  const quai = quais.some((q) => q.id === wanted) ? wanted : undefined;
   const quaiName = quais.find((q) => q.id === quai)?.name;
 
-  // Ce que le public a envoyé depuis le site : nouveau aussi.
   let fromPublic: Awaited<ReturnType<typeof getPendingPublicRequests>> = [];
   try {
     fromPublic = await getPendingPublicRequests();
   } catch {
     fromPublic = [];
   }
-  let servicesToConfirm = 0;
-  try {
-    servicesToConfirm = (await listServiceOrders()).filter((o) => o.status === "recue").length;
-  } catch {
-    servicesToConfirm = 0;
-  }
   const publicItems: GuichetItem[] = fromPublic.map((r) => ({
-    key: `site:${r.id}`, kind: "message", id: r.id, stage: "nouveau", type: "Reçu par le site", title: r.description.length > 120 ? `${r.description.slice(0, 120)}…` : r.description,
+    key: `site:${r.id}`, kind: "message", id: r.id, stage: "nouveau", type: "Reçu par le site", title: r.description.length > 110 ? `${r.description.slice(0, 110)}…` : r.description,
     territory: r.territory || "Quai non précisé", channel: "site", actor: [r.contactName && r.contactName !== "Anonyme" ? r.contactName : "", r.phone || r.email || ""].filter(Boolean).join(" · "),
-    at: r.createdAt, urgent: false, said: r.description, status: `Référence ${r.reference}`, history: [{ label: "Reçu par le site", at: r.createdAt }],
-    canTransmit: false, canSettle: false, transmitted: false, informed: false
+    at: r.createdAt, urgent: false, said: r.description, history: [{ label: "Reçu par le site", at: r.createdAt }], canTransmit: false, canSettle: false, transmitted: false, informed: false
   }));
 
   const inScope = (i: GuichetItem) => !quai || i.territoryId === quai || (!i.territoryId && i.territory === quaiName);
-  const stages = {
-    nouveau: [...publicItems, ...board.stages.nouveau].filter(inScope),
-    cours: board.stages.cours.filter(inScope),
-    regle: board.stages.regle.filter(inScope)
-  } as Record<GuichetStage, GuichetItem[]>;
+  const lists = {
+    afaire: [...publicItems, ...board.lists.afaire].filter(inScope),
+    fini: board.lists.fini.filter(inScope)
+  } as Record<GuichetList, GuichetItem[]>;
   const older = board.old.filter(inScope);
-  const stage: GuichetStage = GUICHET_STAGES.some((s) => s.key === p.etape) ? (p.etape as GuichetStage) : "nouveau";
-  const pool = stage === "nouveau" && p.anciens === "1" ? older : stages[stage];
-  const PAGE = 20;
-  const list = p.tout === "1" || p.anciens === "1" ? pool : pool.slice(0, PAGE);
-  const hidden = pool.length - list.length;
+  const liste: GuichetList = p.liste === "fini" ? "fini" : "afaire";
+  const pool = p.anciens === "1" ? older : lists[liste];
+  const PAGE = 12;
+  const shown = p.tout === "1" || p.anciens === "1" ? pool : pool.slice(0, PAGE);
+  const hidden = pool.length - shown.length;
   const selected = p.ouvrir ? [...publicItems, ...board.all].find((i) => i.key === p.ouvrir) : undefined;
 
   const link = (over: Partial<Params>) => {
     const q = new URLSearchParams();
-    const next = { etape: stage === "nouveau" ? undefined : stage, quai, ...over };
+    const next: Partial<Params> = { liste: liste === "fini" ? "fini" : undefined, ...over };
     for (const [k, v] of Object.entries(next)) if (v) q.set(k, v);
     const s = q.toString();
     return s ? `/espace/hub?${s}` : "/espace/hub";
   };
-  const counts = { nouveau: stages.nouveau.length, cours: stages.cours.length, regle: stages.regle.length };
-  const toInform = stages.regle.filter((i) => i.kind === "situation" && !i.informed).length;
+
+  // Choisir son quai : une fois, de gros boutons.
+  if (p.choisir === "1") {
+    return (
+      <Shell space="hub" active="guichet" ctx={ctx}>
+        <div className={pf.page}>
+          <header className={g.top}>
+            <h1 className={g.title}>Quel est votre quai ?</h1>
+            <HelpButton />
+          </header>
+          <div className={g.quaiGrid}>
+            {quais.map((q) => (
+              <Link key={q.id} href={`/espace/hub?quai=${q.id}`} className={`${g.quaiBtn} ${q.id === quai ? g.quaiOn : ""}`}><MapPin size={22} /> {q.name}</Link>
+            ))}
+            <Link href="/espace/hub?quai=tout" className={`${g.quaiBtn} ${!quai ? g.quaiOn : ""}`}><Globe size={22} /> Tout le littoral (équipe Mbàmbulaan)</Link>
+          </div>
+        </div>
+      </Shell>
+    );
+  }
+
+  const listenText = selected
+    ? [selected.type, selected.title, selected.said ? `Ce qui a été dit : ${selected.said}` : "", selected.territory ? `Quai : ${selected.territory}.` : "", selected.actor ? `Personne : ${selected.actor}.` : ""].filter(Boolean).join(". ")
+    : "";
 
   return (
-    <Shell space="hub" active="guichet" ctx={ctx} counts={{ guichet: counts.nouveau, services: servicesToConfirm }}>
-      {stage === "nouveau" && !selected && <AutoRefresh />}
+    <Shell space="hub" active="guichet" ctx={ctx} counts={{ guichet: lists.afaire.length }}>
+      <RememberQuai quai={p.quai === "tout" ? "tout" : quai} />
+      {liste === "afaire" && !selected && <AutoRefresh />}
       <div className={pf.page}>
-        <header className={g.head}>
-          <div>
-            <span className={pf.over}>Mbàmbulaan · {quaiName ? `Guichet de ${quaiName}` : "Guichet de tout le littoral"}</span>
-            <h1 className={g.title}>Le Guichet</h1>
-            <p className={g.lead}>Tout ce que le terrain fait remonter arrive ici. On ouvre, on lit, puis on répond, on transmet ou on règle.</p>
+        <header className={g.top}>
+          <div className={g.topText}>
+            <h1 className={g.title}>{quaiName ? `Guichet de ${quaiName}` : "Le Guichet"}</h1>
+            <Link href="/espace/hub?choisir=1" className={g.change}><MapPin size={18} /> {quaiName ? "Changer de quai" : "Tout le littoral · choisir mon quai"}</Link>
           </div>
-          <div className={g.headActions}>
-            <form action="/espace/hub" className={g.scope}>
-              {stage !== "nouveau" && <input type="hidden" name="etape" value={stage} />}
-              <label className={g.scopeLabel}>
-                Vue
-                <select name="quai" defaultValue={quai ?? ""} className={g.select}>
-                  <option value="">Tout le littoral (Coordination)</option>
-                  {quais.map((q) => <option key={q.id} value={q.id}>Guichet de {q.name}</option>)}
-                </select>
-              </label>
-              <button type="submit" className={`${pf.btn} ${pf.btnLine}`}>Afficher</button>
-            </form>
-            <Link href="/espace/hub/capter" className={`${pf.btn} ${pf.btnLine}`}><PhoneCall size={18} /> Enregistrer un appel</Link>
+          <div className={g.topActions}>
+            <HelpButton territoryId={quai} quaiName={quaiName} />
+            <Link href="/espace/terrain/quai" className={g.addBtn}><Plus size={22} /> Nouvelle remontée</Link>
           </div>
         </header>
 
-        <nav className={g.stages} aria-label="Étapes du Guichet" data-visite="guichet">
-          {GUICHET_STAGES.map((st, i) => (
-            <Link key={st.key} href={link({ etape: st.key === "nouveau" ? undefined : st.key, ouvrir: undefined })} className={`${g.stage} ${st.key === stage ? g.stageOn : ""}`} aria-current={st.key === stage ? "page" : undefined}>
-              <span className={g.stageNum}>{i + 1}</span>
-              <span className={g.stageLabel}>{st.label}</span>
-              <span className={g.stageCount}>{counts[st.key]}</span>
+        <nav className={g.tabs} aria-label="Listes du Guichet" data-visite="guichet">
+          {GUICHET_LISTS.map((l) => (
+            <Link key={l.key} href={l.key === "fini" ? "/espace/hub?liste=fini" : "/espace/hub"} className={`${g.tab} ${l.key === liste && p.anciens !== "1" ? g.tabOn : ""}`} aria-current={l.key === liste ? "page" : undefined}>
+              {l.label} <span className={g.tabCount}>{lists[l.key].length}</span>
             </Link>
           ))}
         </nav>
-        {(servicesToConfirm > 0 || toInform > 0) && (
-          <p className={g.notice}>
-            {toInform > 0 && <Link href={link({ etape: "regle", ouvrir: undefined })}>{toInform} personne{toInform > 1 ? "s" : ""} à prévenir</Link>}
-            {toInform > 0 && servicesToConfirm > 0 && " · "}
-            {servicesToConfirm > 0 && <Link href="/espace/hub/services">{servicesToConfirm} demande{servicesToConfirm > 1 ? "s" : ""} de service à confirmer</Link>}
-          </p>
-        )}
 
         <div className={`${g.split} ${selected ? g.splitOpen : ""}`}>
-          <section className={g.list} aria-label={`${GUICHET_STAGES.find((s) => s.key === stage)!.label} · ${pool.length}`}>
-            <p className={g.help}>{p.anciens === "1" ? "Messages de plus de 7 jours, jamais ouverts." : GUICHET_STAGES.find((s) => s.key === stage)!.help}</p>
-            {list.length === 0 ? (
-              <p className={g.empty}>Rien ici pour le moment.</p>
+          <section className={g.list} aria-label={liste === "fini" ? "Fini" : "À faire"}>
+            {p.anciens === "1" && <p className={g.small}>Messages de plus de 7 jours, jamais ouverts.</p>}
+            {shown.length === 0 ? (
+              <p className={g.empty}>Rien à faire pour le moment. Bravo !</p>
             ) : (
-              <ul className={g.items}>
-                {list.map((item) => (
-                  <li key={item.key}>
-                    <Link href={link({ ouvrir: item.key, tout: p.tout, anciens: p.anciens })} className={`${g.item} ${item.urgent ? g.urgent : ""} ${selected?.key === item.key ? g.itemOn : ""}`} aria-current={selected?.key === item.key ? "true" : undefined}>
-                      <span className={g.itemType}>{item.type}{item.urgent ? " · urgent" : ""}</span>
-                      <span className={g.itemTitle}>{item.title}</span>
-                      <span className={g.itemMeta}>{[item.territory, item.channel, date(item.at)].filter(Boolean).join(" · ")}</span>
-                    </Link>
-                  </li>
-                ))}
+              <ul className={g.cards}>
+                {shown.map((item) => {
+                  const b = badge(item);
+                  return (
+                    <li key={item.key}>
+                      <Link href={link({ ouvrir: item.key, tout: p.tout, anciens: p.anciens })} className={`${g.card} ${item.urgent ? g.cardUrgent : ""} ${selected?.key === item.key ? g.cardOn : ""}`}>
+                        <Icon item={item} />
+                        <span className={g.cardBody}>
+                          <span className={g.cardTitle}>{item.title}</span>
+                          <span className={g.cardMeta}><MapPin size={14} /> {item.territory} · {when(item.at)}</span>
+                          <span className={`${g.badge} ${item.urgent && item.stage !== "regle" ? g.badgeRed : b.cls}`}>{item.urgent && item.stage !== "regle" ? "Urgent" : b.text}</span>
+                        </span>
+                        <ChevronRight size={22} className={g.chev} />
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             )}
-            {stage === "nouveau" && p.anciens !== "1" && older.length > 0 && (
-              <Link href={link({ anciens: "1", ouvrir: undefined })} className={pf.link}>{older.length} message{older.length > 1 ? "s" : ""} de plus de 7 jours à revoir <ArrowRight size={16} /></Link>
-            )}
-            {p.anciens === "1" && <Link href={link({ anciens: undefined, ouvrir: undefined })} className={pf.link}>Revenir aux nouveaux <ArrowRight size={16} /></Link>}
-            {hidden > 0 && <Link href={link({ tout: "1", ouvrir: undefined })} className={`${pf.btn} ${pf.btnLine}`}>Afficher les {hidden} autres</Link>}
+            {hidden > 0 && <Link href={link({ tout: "1", ouvrir: undefined })} className={g.more}>Voir les {hidden} autres</Link>}
+            {liste === "afaire" && p.anciens !== "1" && older.length > 0 && <Link href={link({ anciens: "1", ouvrir: undefined })} className={g.moreSmall}>{older.length} messages plus anciens</Link>}
+            {p.anciens === "1" && <Link href="/espace/hub" className={g.moreSmall}>Revenir à « À faire »</Link>}
           </section>
 
-          <section className={g.detail} aria-label="Élément ouvert">
+          <section className={g.detail} aria-label="Carte ouverte">
             {selected ? (
-              <article className={g.card}>
-                <Link href={link({ ouvrir: undefined, tout: p.tout, anciens: p.anciens })} className={`${pf.link} ${g.back}`}><ArrowLeft size={16} /> Retour à la liste</Link>
-                <span className={g.itemType}>{selected.type}{selected.urgent ? " · urgent" : ""}</span>
-                <h2 className={g.cardTitle}>{selected.title}</h2>
-                <dl className={g.facts}>
-                  <div><dt>Quai</dt><dd>{selected.territory || "Non précisé"}</dd></div>
-                  <div><dt>Canal</dt><dd>{selected.channel}</dd></div>
-                  {selected.actor && <div><dt>Qui</dt><dd>{selected.actor}</dd></div>}
-                  {selected.status && <div><dt>Où on en est</dt><dd>{selected.status}</dd></div>}
-                </dl>
-                {selected.said && (
-                  <blockquote className={g.said}>
-                    <span>Ce qui a été dit</span>
-                    {selected.said}
-                  </blockquote>
-                )}
-                {selected.transmitted && <p className={g.badge}>Transmis à l&apos;État{selected.decided ? ` · décision : ${selected.decided}` : " · en attente de sa décision"}</p>}
-                {selected.result && <p className={g.badgeOk}>Résultat : {selected.result}</p>}
+              <article className={g.open}>
+                <Link href={link({ ouvrir: undefined, tout: p.tout, anciens: p.anciens })} className={g.back}><ArrowLeft size={20} /> Retour</Link>
+                <div className={g.openHead}>
+                  <Icon item={selected} />
+                  <span className={`${g.badge} ${selected.urgent && selected.stage !== "regle" ? g.badgeRed : badge(selected).cls}`}>{selected.urgent && selected.stage !== "regle" ? "Urgent" : badge(selected).text}</span>
+                </div>
+                <h2 className={g.openTitle}>{selected.title}</h2>
+                <Listen text={listenText} />
+                {selected.said && selected.said !== selected.title && <blockquote className={g.said}>« {selected.said} »</blockquote>}
+                <p className={g.facts}>
+                  <span><MapPin size={16} /> {selected.territory || "Quai non précisé"}</span>
+                  {selected.actor && <span><Users size={16} /> {selected.actor}</span>}
+                  <span><MessageCircle size={16} /> {selected.channel}</span>
+                </p>
+                {selected.transmitted && <p className={g.state}>Envoyé à l&apos;État{selected.decided ? ` · décision : ${selected.decided}` : " · on attend sa décision"}</p>}
+                {selected.result && <p className={g.result}>Fait : {selected.result}</p>}
 
                 {selected.kind === "relation" ? (
-                  <div className={g.actions}><ConnectButton matchId={selected.id} label="Mettre en relation" /></div>
+                  <div className={g.gestures}><ConnectButton matchId={selected.id} label="Mettre en relation" /></div>
                 ) : selected.key.startsWith("site:") ? (
-                  <div className={g.actions}><PublicTakenButton id={selected.id} big /></div>
+                  <div className={g.gestures}><PublicTakenButton id={selected.id} big /></div>
                 ) : (
-                  <GuichetActions
+                  <GuichetGestures
                     itemKey={selected.key}
                     canReply={Boolean(selected.replyTo)}
                     canTransmit={selected.canTransmit}
                     canSettle={selected.canSettle}
-                    needsInform={selected.stage === "regle" && selected.kind === "situation" && !selected.informed}
+                    needsInform={Boolean(selected.toInform)}
                     situationId={selected.situationId}
                     territoryId={selected.territoryId}
                     channel={selected.channel}
                   />
                 )}
 
-                {selected.history.length > 0 && (
-                  <div className={g.history}>
-                    <span className={g.historyTitle}>Historique</span>
+                {selected.history.length > 1 && (
+                  <details className={g.historyBox}>
+                    <summary>Ce qui s&apos;est passé ({selected.history.length})</summary>
                     <ol>
-                      {selected.history.slice().reverse().map((h, i) => (
-                        <li key={`${h.label}-${h.at}-${i}`}><b>{h.label}</b> · {date(h.at)}</li>
-                      ))}
+                      {selected.history.slice().reverse().map((h, i) => <li key={`${h.label}-${i}`}><b>{h.label}</b> · {when(h.at)}</li>)}
                     </ol>
-                  </div>
+                  </details>
                 )}
-                {selected.situationId && <Link href={`/espace/hub/situations/${selected.situationId}`} className={pf.link}>Voir le dossier complet <ArrowRight size={16} /></Link>}
+                {selected.situationId && <Link href={`/espace/hub/situations/${selected.situationId}`} className={g.moreSmall}>Dossier complet (pour l&apos;équipe)</Link>}
               </article>
             ) : (
               <div className={g.placeholder}>
-                <strong>Choisissez un élément dans la liste.</strong>
-                <span>Il s&apos;ouvre ici, avec ce qui a été dit et les trois gestes possibles : répondre, transmettre à l&apos;État, régler.</span>
+                <MessageCircle size={36} />
+                <strong>Touchez une carte pour l&apos;ouvrir.</strong>
               </div>
             )}
           </section>

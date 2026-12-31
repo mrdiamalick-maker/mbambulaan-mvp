@@ -40,7 +40,7 @@ const ICON = { size: 18, strokeWidth: 1.9 } as const;
 // de son rôle.
 const GUICHET: NavItem[] = [
   { key: "guichet", label: "Le Guichet", href: "/espace/hub", icon: <Inbox {...ICON} />, also: ["tour", "capter", "situations"], space: "hub" },
-  { key: "quai", label: "Saisir une remontée", href: "/espace/terrain/quai", icon: <Radio {...ICON} />, space: "terrain" },
+  { key: "quai", label: "Nouvelle remontée", href: "/espace/terrain/quai", icon: <Radio {...ICON} />, space: "terrain" },
   { key: "services", label: "Services à impact", href: "/espace/hub/services", icon: <HandHeart {...ICON} />, space: "hub" },
   {
     key: "reseau-groupe", label: "Réseau", href: "/espace/hub/reseau", icon: <Network {...ICON} />, space: "hub",

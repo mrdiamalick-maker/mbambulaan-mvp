@@ -374,3 +374,22 @@ export async function guichetSettle(session: Session, key: string, result: strin
   }
   return situationId;
 }
+
+// Le bouton « Aide » du Guichet : la personne qui n'y arrive pas prévient
+// l'équipe Mbàmbulaan, qui la rappelle. La demande arrive en tête du Guichet.
+export async function guichetHelp(session: Session, territoryId: string, message: string) {
+  const state = await getState();
+  const territory = state.territories.find((t) => t.id === territoryId);
+  if (!territory) throw new ActionError("Choisissez d'abord votre quai.");
+  const actor = state.actors.find((a) => a.id === session.actorId);
+  await captureSignal(session, {
+    channel: "terrain",
+    territoryId,
+    category: "autre",
+    title: `Demande d'aide au Guichet de ${territory.name}`,
+    description: `${actor?.name ?? "Une personne du Guichet"} demande de l'aide à l'équipe Mbàmbulaan.${message.trim() ? ` Message : « ${message.trim().slice(0, 300)} »` : ""} À rappeler.`,
+    source: "Bouton Aide du Guichet",
+    openSituation: false,
+    priority: "haute"
+  });
+}

@@ -7,6 +7,7 @@ import {
   openSituationFromInteraction,
   openSituationFromSignal,
   markActorInformed,
+  guichetHelp,
   guichetReply,
   guichetSettle,
   guichetTransmit,
@@ -105,6 +106,9 @@ export async function POST(request: NextRequest) {
         break;
       case "inform_actor":
         await markActorInformed(session, str("situationId"), str("channel"));
+        break;
+      case "guichet_help":
+        await guichetHelp(session, str("territoryId"), str("message"));
         break;
       case "guichet_reply":
         await guichetReply(session, str("key"), str("message"));
