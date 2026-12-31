@@ -24,6 +24,16 @@ export const GUICHET_LISTS: Array<{ key: GuichetList; label: string }> = [
   { key: "afaire", label: "À faire" },
   { key: "fini", label: "Fini" }
 ];
+// Phrases toutes prêtes : on touche, on n'écrit pas. Les mêmes sur le site et sur WhatsApp.
+export const GUICHET_REPLIES = [
+  "Bien reçu. On s'en occupe.",
+  "Merci. On vous rappelle aujourd'hui.",
+  "Pouvez-vous nous envoyer une photo ?",
+  "Nous avons prévenu les services de l'État."
+];
+export const GUICHET_RESULTS = ["C'est réparé.", "C'est livré.", "Une personne a été trouvée pour aider.", "Le problème est résolu."];
+export const GUICHET_STATE_REASONS = ["Il faut une décision ou un financement de l'État.", "C'est une urgence pour la sécurité en mer.", "Le problème revient souvent sur ce quai."];
+
 export const listOf = (item: Pick<GuichetItem, "stage" | "toInform">): GuichetList => (item.stage === "regle" && !item.toInform ? "fini" : "afaire");
 
 export interface GuichetItem {

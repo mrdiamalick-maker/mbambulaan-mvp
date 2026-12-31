@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUp, Check, Loader2 } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Check } from "lucide-react";
 import s from "./pf.module.css";
 import t from "./terrain.module.css";
 import { recordSuivi } from "./suivi-journal";
+import { WaPhone } from "./WaPhone";
 
 interface Snapshot {
   conversation: { onboardingStage: string; messages: Array<{ id: string; direction: "inbound" | "outbound"; body: string; occurredAt: string }> } | null;
@@ -38,10 +39,8 @@ function suggestions(stage: string | undefined, hint: string[]) {
 export function TerrainPhone() {
   const [profile, setProfile] = useState(PROFILES[0]);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
-  const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const bodyRef = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async (address: string) => {
     try {
@@ -59,16 +58,11 @@ export function TerrainPhone() {
     return () => window.clearInterval(timer);
   }, [profile, load]);
 
-  useEffect(() => {
-    bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight, behavior: "smooth" });
-  }, [snapshot?.conversation?.messages.length]);
-
   async function send(message: string) {
     const value = message.trim();
     if (!value || sending) return;
     setSending(true);
     setError(null);
-    setText("");
     try {
       const response = await fetch("/api/plateforme/terrain", {
         method: "POST",
@@ -105,40 +99,18 @@ export function TerrainPhone() {
           ))}
         </div>
 
-        <div className={t.phone}>
-          <div className={t.phoneHead}>
-            <span className={t.phoneAvatar}>M</span>
-            <span style={{ display: "flex", flexDirection: "column" }}>
-              <span style={{ fontWeight: 600, fontSize: 16 }}>Mbàmbulaan</span>
-              <span style={{ fontSize: 12.5, color: "#9FD6F2", fontFamily: "var(--font-ui)" }}>WhatsApp · +{profile.address} · simulation, aucun envoi réel</span>
-            </span>
-          </div>
-          <div className={t.phoneBody} ref={bodyRef} aria-live="polite">
-            {messages.length === 0 && <div className={t.phoneEmpty}>Écrivez « Bonjour » pour commencer, comme un acteur qui découvre Mbàmbulaan. Une fois inscrit, « Menu » montre tout ce qu&apos;il peut faire.</div>}
-            {messages.map((m) => (
-              <div key={m.id} className={m.direction === "inbound" ? t.out : t.in}>{m.body}</div>
-            ))}
-            {sending && <div className={t.in} aria-label="Mbàmbulaan écrit">…</div>}
-          </div>
-          <div className={t.chipRow}>
-            {chips.map((c) => (
-              <button key={c} type="button" className={t.chip} onClick={() => send(c)} disabled={sending}>{c}</button>
-            ))}
-          </div>
-          <form
-            className={t.inputRow}
-            onSubmit={(e) => {
-              e.preventDefault();
-              send(text);
-            }}
-          >
-            <label htmlFor="terrain-msg" className={t.srOnly}>Votre message</label>
-            <input id="terrain-msg" className={t.input} value={text} onChange={(e) => setText(e.target.value)} placeholder="Écrire un message" autoComplete="off" maxLength={1000} />
-            <button type="submit" className={t.send} aria-label="Envoyer" disabled={sending || !text.trim()}>
-              {sending ? <Loader2 size={20} className="animate-spin" /> : <ArrowUp size={20} strokeWidth={2.4} />}
-            </button>
-          </form>
-        </div>
+        <WaPhone
+          title="Mbàmbulaan"
+          subtitle={`Compte professionnel · ${profile.label}, ${profile.detail.toLowerCase()}`}
+          avatar="M"
+          messages={messages.map((m) => ({ id: m.id, from: m.direction === "inbound" ? "me" : "them", text: m.body, at: m.occurredAt }))}
+          onSend={(value) => send(value)}
+          busy={sending}
+          quick={chips}
+          listen
+          voiceSample={chips[0]}
+          empty={<span style={{ alignSelf: "center", textAlign: "center", color: "#54656f", fontSize: 14, padding: "24px 18px" }}>Écrivez « Bonjour » pour commencer, comme un acteur qui découvre Mbàmbulaan. Une fois inscrit, « Menu » montre tout ce qu&apos;il peut faire.</span>}
+        />
         {error && <p className={s.note} style={{ color: "#C0362C" }}>{error}</p>}
       </div>
 

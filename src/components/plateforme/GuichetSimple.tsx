@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, HelpCircle, Loader2, MessageCircle, Phone, Send, Volume2, X, Square } from "lucide-react";
 import g from "./guichet.module.css";
+import { GUICHET_REPLIES, GUICHET_RESULTS, GUICHET_STATE_REASONS } from "@/domain/guichet";
 
 // Le Guichet, pour tous : de grosses cartes, des icônes, des réponses
 // toutes prêtes, et un bouton « Écouter » qui lit à voix haute. Personne ne
@@ -108,14 +109,9 @@ export function HelpButton({ territoryId, quaiName }: { territoryId?: string; qu
 }
 
 // ---------- Les trois gestes ----------
-const REPLIES = [
-  "Bien reçu. On s'en occupe.",
-  "Merci. On vous rappelle aujourd'hui.",
-  "Pouvez-vous nous envoyer une photo ?",
-  "Nous avons prévenu les services de l'État."
-];
-const RESULTS = ["C'est réparé.", "C'est livré.", "Une personne a été trouvée pour aider.", "Le problème est résolu."];
-const STATE_REASONS = ["Il faut une décision ou un financement de l'État.", "C'est une urgence pour la sécurité en mer.", "Le problème revient souvent sur ce quai."];
+const REPLIES = GUICHET_REPLIES;
+const RESULTS = GUICHET_RESULTS;
+const STATE_REASONS = GUICHET_STATE_REASONS;
 
 type Mode = "repondre" | "etat" | "regle" | null;
 

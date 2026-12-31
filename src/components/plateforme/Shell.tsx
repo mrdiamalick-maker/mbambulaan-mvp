@@ -53,7 +53,7 @@ const GUICHET: NavItem[] = [
       { key: "equipe", label: "Équipe et accès", href: "/espace/hub/equipe" }
     ]
   },
-  { key: "whatsapp", label: "Simuler un message", href: "/espace/terrain", icon: <MessageCircle {...ICON} />, also: ["dispositifs"], space: "terrain" }
+  { key: "whatsapp", label: "Démo WhatsApp", href: "/espace/terrain", icon: <MessageCircle {...ICON} />, also: ["dispositifs"], space: "terrain" }
 ];
 
 // Deux espaces, un menu court chacun, sans « Autres vues » : chaque menu

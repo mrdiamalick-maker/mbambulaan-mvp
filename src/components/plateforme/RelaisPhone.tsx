@@ -1,0 +1,149 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { ArrowRight, Check } from "lucide-react";
+import s from "./pf.module.css";
+import t from "./terrain.module.css";
+import { WaPhone, type WaMessage } from "./WaPhone";
+import type { RelaisContext, WaOut } from "@/domain/guichet-whatsapp";
+
+// Le relais d'un quai traite le Guichet depuis WhatsApp, sans ouvrir de site.
+
+const ACTION_DONE: Record<string, string> = {
+  reply: "La personne a reçu la réponse sur son WhatsApp.",
+  transmit: "La situation est arrivée chez l'État, dans ses décisions.",
+  settle: "C'est réglé : la carte passe dans « Fini » au Guichet.",
+  inform: "La personne est notée comme prévenue.",
+  signal: "Le problème est arrivé dans « À faire » au Guichet.",
+  help: "Une demande d'aide urgente est arrivée chez l'équipe."
+};
+
+const VOICE: Record<string, string> = {
+  signaler: "La pompe à eau du quai est en panne depuis ce matin",
+  repondre: "Bien reçu, on passe vous voir cet après-midi",
+  regle: "Le technicien est venu, la machine marche",
+  etat: "Il faut une nouvelle machine, la réparation ne suffit plus"
+};
+
+let seq = 0;
+const id = () => `wa-${Date.now()}-${seq++}`;
+const fromOut = (out: WaOut): WaMessage => ({ id: id(), from: "them", text: out.text, buttons: out.buttons, at: new Date().toISOString() });
+
+export function RelaisPhone({ quais, initialQuai }: { quais: Array<{ id: string; name: string }>; initialQuai: string }) {
+  const [quai, setQuai] = useState(initialQuai);
+  const [messages, setMessages] = useState<WaMessage[]>([]);
+  const [ctx, setCtx] = useState<RelaisContext>({ step: "menu", seen: [] });
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState<string[]>([]);
+  const [count, setCount] = useState<number | null>(null);
+
+  const open = useCallback(async (q: string) => {
+    setMessages([]);
+    setDone([]);
+    setBusy(true);
+    try {
+      const response = await fetch(`/api/plateforme/guichet-whatsapp?quai=${encodeURIComponent(q)}`, { cache: "no-store" });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error ?? "Indisponible.");
+      setCtx(payload.ctx);
+      setCount(payload.count ?? null);
+      setMessages([{ id: id(), from: "them", text: "🔔 Nouveau au Guichet.", at: new Date().toISOString() }, ...(payload.replies as WaOut[]).map(fromOut)]);
+    } catch (error) {
+      setMessages([{ id: id(), from: "them", text: `⚠️ ${error instanceof Error ? error.message : "Indisponible."}` }]);
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  useEffect(() => { open(quai); }, [quai, open]);
+
+  async function send(text: string, voice?: boolean) {
+    if (busy) return;
+    setMessages((m) => [...m, { id: id(), from: "me", text, voice, at: new Date().toISOString() }]);
+    setBusy(true);
+    try {
+      const response = await fetch("/api/plateforme/guichet-whatsapp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ quai, text, ctx })
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error ?? "Envoi impossible.");
+      await new Promise((r) => window.setTimeout(r, 450));
+      setCtx(payload.ctx);
+      if (typeof payload.count === "number") setCount(payload.count);
+      if (payload.action && ACTION_DONE[payload.action]) setDone((d) => [ACTION_DONE[payload.action], ...d].slice(0, 4));
+      setMessages((m) => [...m, ...(payload.replies as WaOut[]).map(fromOut)]);
+    } catch (error) {
+      setMessages((m) => [...m, { id: id(), from: "them", text: `⚠️ ${error instanceof Error ? error.message : "Envoi impossible."}` }]);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const name = quais.find((q) => q.id === quai)?.name ?? "";
+
+  return (
+    <div className={t.terrainGrid} data-visite="telephone-relais">
+      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        <label className={s.note} htmlFor="relais-quai" style={{ display: "flex", flexDirection: "column", gap: 6, margin: 0 }}>
+          <span style={{ fontWeight: 600, color: "#042442" }}>Le relais de quel quai ?</span>
+          <select id="relais-quai" value={quai} onChange={(e) => setQuai(e.target.value)} style={{ minHeight: 48, borderRadius: 12, border: "1px solid #DCE3EA", padding: "0 12px", font: "500 16px var(--font-ui)", background: "#fff", color: "#042442" }}>
+            {quais.map((q) => <option key={q.id} value={q.id}>{q.name}</option>)}
+          </select>
+        </label>
+        <WaPhone
+          title="Mbàmbulaan · Guichet"
+          subtitle={`Relais de ${name}`}
+          avatar="M"
+          messages={messages}
+          onSend={send}
+          busy={busy}
+          listen
+          voiceSample={VOICE[ctx.step] ?? "Voir la suivante"}
+        />
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <section className={s.card}>
+          <h2 className={s.cardTitle}>Le Guichet, sans ouvrir de site</h2>
+          <p className={s.cardSub}>Le relais reçoit ce qui arrive sur son quai, directement sur WhatsApp. Il touche un bouton, un chiffre, ou envoie un message vocal. Rien à installer, rien à apprendre.</p>
+          <div className={s.list}>
+            <Point text="Les mêmes trois gestes que sur l'écran : Répondre, Envoyer à l'État, C'est réglé." />
+            <Point text="Des phrases toutes prêtes : on touche un chiffre, on n'écrit pas." />
+            <Point text="« Écouter » lit chaque message à voix haute." />
+            <Point text="Bloqué ? « Appeler l'équipe » : Mbàmbulaan rappelle." />
+          </div>
+        </section>
+        <section className={`${s.card} ${s.cardNight}`}>
+          <h2 className={s.cardTitle}>Ce qui vient de se passer</h2>
+          {done.length === 0 ? (
+            <p className={`${s.cardSub} ${s.cardSubDark}`}>Touchez « Voir la suivante », puis un des trois boutons. Chaque geste arrive au même endroit que sur l&apos;écran du Guichet.</p>
+          ) : (
+            <div className={s.list}>
+              {done.map((d, i) => (
+                <div key={`${d}-${i}`} className={`${s.item} ${s.itemDark}`} style={{ padding: "10px 0", alignItems: "center" }}>
+                  <Check size={18} color="#5CCB8F" style={{ flex: "none" }} />
+                  <span className={s.itemTitle} style={{ color: "#fff" }}>{d}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          <Link href={`/espace/hub?quai=${quai}`} className={s.note} style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#9FD6F2", fontWeight: 600, marginTop: 12 }}>
+            Voir le Guichet de {name}{count !== null ? ` (${count} à faire)` : ""} <ArrowRight size={16} />
+          </Link>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function Point({ text }: { text: string }) {
+  return (
+    <div className={s.item} style={{ padding: "8px 0", alignItems: "flex-start" }}>
+      <Check size={18} color="#1A7346" style={{ flex: "none", marginTop: 2 }} />
+      <span className={s.itemTitle} style={{ fontWeight: 500 }}>{text}</span>
+    </div>
+  );
+}

@@ -1,0 +1,87 @@
+import { NextRequest, NextResponse } from "next/server";
+import { SpaceAccessError, sessionForSpace } from "@/server/plateforme-access";
+import { ActionError, captureSignal, guichetHelp, guichetReply, guichetSettle, guichetTransmit, markActorInformed } from "@/server/plateforme-actions";
+import { getState } from "@/server/repository";
+import { guichetBoard } from "@/domain/guichet";
+import { START, relaisItems, relaisMenu, relaisTurn, type RelaisContext, type RelaisStep, type WaOut } from "@/domain/guichet-whatsapp";
+
+// Le Guichet par WhatsApp, côté relais d'un quai. Dans la démonstration, les
+// messages du relais arrivent ici au lieu de la ligne WhatsApp ; les actions
+// sont les mêmes que sur l'écran du Guichet (mêmes contrôles, même historique).
+
+export const dynamic = "force-dynamic";
+
+const STEPS = new Set<RelaisStep>(["menu", "item", "repondre", "etat", "regle", "regle_comment", "signaler"]);
+
+function readContext(raw: unknown): RelaisContext {
+  if (!raw || typeof raw !== "object") return { ...START };
+  const value = raw as Record<string, unknown>;
+  const step = STEPS.has(value.step as RelaisStep) ? (value.step as RelaisStep) : "menu";
+  const seen = Array.isArray(value.seen) ? value.seen.filter((k): k is string => typeof k === "string").slice(-200) : [];
+  return {
+    step,
+    seen,
+    key: typeof value.key === "string" ? value.key : undefined,
+    result: typeof value.result === "string" ? value.result.slice(0, 300) : undefined
+  };
+}
+
+async function quaiItems(quai: string) {
+  const state = await getState();
+  const territory = state.territories.find((t) => t.id === quai);
+  if (!territory) throw new ActionError("Quai inconnu.");
+  return { territory, items: relaisItems(guichetBoard(state).lists.afaire, quai) };
+}
+
+export async function GET(request: NextRequest) {
+  try {
+    await sessionForSpace("hub");
+    const { territory, items } = await quaiItems(request.nextUrl.searchParams.get("quai") ?? "");
+    return NextResponse.json({ replies: [relaisMenu(items, territory.name)], ctx: START, count: items.length });
+  } catch (error) {
+    if (error instanceof SpaceAccessError) return NextResponse.json({ error: "Accès refusé." }, { status: 403 });
+    if (error instanceof ActionError) return NextResponse.json({ error: error.message }, { status: 400 });
+    throw error;
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const session = await sessionForSpace("hub");
+    const body = (await request.json()) as { quai?: string; text?: string; ctx?: unknown };
+    const text = typeof body.text === "string" ? body.text.slice(0, 1000) : "";
+    const { territory, items } = await quaiItems(typeof body.quai === "string" ? body.quai : "");
+    const turn = relaisTurn(items, territory.name, text, readContext(body.ctx));
+    let replies: WaOut[] = turn.replies;
+    const action = turn.action;
+    try {
+      if (action?.kind === "reply") await guichetReply(session, action.key, action.text);
+      if (action?.kind === "transmit") await guichetTransmit(session, action.key, action.text, action.territoryId);
+      if (action?.kind === "settle") await guichetSettle(session, action.key, action.text, action.informedBy, action.territoryId);
+      if (action?.kind === "inform") await markActorInformed(session, action.situationId, action.informedBy);
+      if (action?.kind === "help") await guichetHelp(session, territory.id, "Demande envoyée par WhatsApp.");
+      if (action?.kind === "signal") {
+        await captureSignal(session, {
+          channel: "terrain",
+          territoryId: territory.id,
+          category: "autre",
+          title: action.text.length > 90 ? `${action.text.slice(0, 87).trimEnd()}…` : action.text,
+          description: `Signalé par le relais du quai, sur WhatsApp : « ${action.text} »`,
+          source: "Relais du quai (WhatsApp)",
+          openSituation: false,
+          priority: "moyenne"
+        });
+      }
+    } catch (error) {
+      if (!(error instanceof ActionError)) throw error;
+      replies = [{ text: `⚠️ ${error.message}`, buttons: ["Voir la suivante", "Appeler l'équipe", "Menu"] }];
+      return NextResponse.json({ replies, ctx: { ...turn.ctx, step: "menu" }, action: null });
+    }
+    const after = await quaiItems(territory.id);
+    return NextResponse.json({ replies, ctx: turn.ctx, action: action?.kind ?? null, count: after.items.length });
+  } catch (error) {
+    if (error instanceof SpaceAccessError) return NextResponse.json({ error: "Accès refusé." }, { status: 403 });
+    if (error instanceof ActionError) return NextResponse.json({ error: error.message }, { status: 400 });
+    throw error;
+  }
+}
