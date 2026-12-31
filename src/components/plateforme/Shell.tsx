@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { FileText, HandCoins, HandHeart, Inbox, ListChecks, Map as MapIcon, Megaphone, MessageCircle, Network, Radio } from "lucide-react";
+import { FileText, HandCoins, Inbox, ListChecks, Map as MapIcon, Megaphone, Users } from "lucide-react";
 import s from "./pf.module.css";
 import { inter, poppins } from "@/components/launch/fonts";
 import { LogoutButton } from "./LogoutButton";
@@ -31,6 +31,8 @@ interface NavItem {
   also?: string[];
   // Espace d'accès de la page (le Guichet réunit Terrain et Coordination).
   space?: Space;
+  // Réservé à l'équipe Mbàmbulaan.
+  team?: boolean;
 }
 
 const ICON = { size: 18, strokeWidth: 1.9 } as const;
@@ -39,21 +41,20 @@ const ICON = { size: 18, strokeWidth: 1.9 } as const;
 // terrain fait remonter, et où on le traite. Chacun n'en voit que les pages
 // de son rôle.
 const GUICHET: NavItem[] = [
-  { key: "guichet", label: "Le Guichet", href: "/espace/hub", icon: <Inbox {...ICON} />, also: ["tour", "capter", "situations"], space: "hub" },
-  { key: "quai", label: "Nouvelle remontée", href: "/espace/terrain/quai", icon: <Radio {...ICON} />, space: "terrain" },
-  { key: "services", label: "Services à impact", href: "/espace/hub/services", icon: <HandHeart {...ICON} />, space: "hub" },
+  { key: "guichet", label: "Le Guichet", href: "/espace/hub", icon: <Inbox {...ICON} />, also: ["tour", "capter", "situations", "quai", "whatsapp", "dispositifs"], space: "hub" },
+  // Les coulisses, pour l'équipe Mbàmbulaan seulement : un relais ne voit que le Guichet.
   {
-    key: "reseau-groupe", label: "Réseau", href: "/espace/hub/reseau", icon: <Network {...ICON} />, space: "hub",
+    key: "equipe-groupe", label: "Équipe", href: "/espace/hub/services", icon: <Users {...ICON} />, space: "hub", team: true,
     tabs: [
+      { key: "services", label: "Services à impact", href: "/espace/hub/services" },
       { key: "reseau", label: "Relais et partenaires", href: "/espace/hub/reseau" },
       { key: "relations", label: "Besoins et offres", href: "/espace/hub/relations" },
       { key: "equipements", label: "Équipements", href: "/espace/hub/equipements" },
-      { key: "campagnes", label: "Campagnes à relayer", href: "/espace/hub/campagnes" },
+      { key: "campagnes", label: "Campagnes", href: "/espace/hub/campagnes" },
       { key: "formation", label: "Formation", href: "/espace/hub/formation" },
-      { key: "equipe", label: "Équipe et accès", href: "/espace/hub/equipe" }
+      { key: "equipe", label: "Accès", href: "/espace/hub/equipe" }
     ]
-  },
-  { key: "whatsapp", label: "Démo WhatsApp", href: "/espace/terrain", icon: <MessageCircle {...ICON} />, also: ["dispositifs"], space: "terrain" }
+  }
 ];
 
 // Deux espaces, un menu court chacun, sans « Autres vues » : chaque menu
@@ -110,6 +111,7 @@ export function Shell({
   const admin = ctx.session.role === "administrateur" && !ctx.session.demo;
   const visible = NAV[space]
     .filter((item) => !item.space || ctx.spaces.includes(item.space))
+    .filter((item) => !item.team || ctx.session.role === "administrateur" || ctx.session.role === "coordinateur")
     .map((item) => ({ ...item, tabs: item.tabs?.filter((t) => t.key !== "equipe" || admin) }));
   // Le sélecteur montre deux espaces : le Guichet (Terrain et Coordination) et l'État.
   const switches: Array<{ key: string; label: string; href: string; on: boolean }> = [];
