@@ -165,4 +165,4 @@
   .pledges { grid-template-columns: minmax(0, 1fr); }
   .ghostCta { min-height: 52px; }
 }
-.heroGrid { padding-top: clamp(72px, 9vw, 128px); }
+.heroGrid.heroGrid { padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 88px); }
