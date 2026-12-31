@@ -241,3 +241,12 @@
 .more[open] > .moreSummary::after { content: "−"; }
 .moreBody { display: flex; flex-direction: column; gap: 20px; padding: 4px 20px 20px; }
 @media print { .more { border: 0; } .moreSummary { display: none; } }
+
+/* Onglets d'un menu : pages complémentaires, toujours visibles. */
+.tabsWrap { max-width: 1320px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 40px) 0; }
+.tabsWrap + * { padding-top: 20px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 4px; border-radius: 12px; background: #e7edf3; width: fit-content; max-width: 100%; }
+.tab { padding: 9px 16px; border-radius: 9px; color: #042442; text-decoration: none; font: 600 14px var(--font-ui, Inter), sans-serif; }
+.tab:hover { background: #ffffff; }
+.tabOn { background: #004c93; color: #ffffff; }
+.tabOn:hover { background: #004c93; }

@@ -18,7 +18,7 @@ export default async function HubSituationPage({ params }: { params: Promise<{ i
   const ctx = await requireSpace("hub", `/espace/hub/situations/${id}`);
   const state = await getState();
   const trace = situationTrace(state, id);
-  if (!trace) redirect("/espace/hub/situations?introuvable=1");
+  if (!trace) redirect("/espace/hub?etape=cours");
   const { situation, steps } = trace;
   const decisions = state.decisions.filter((d) => d.situationId === id);
   const escalated = decisions.some((d) => d.type === "escalader");
@@ -31,7 +31,7 @@ export default async function HubSituationPage({ params }: { params: Promise<{ i
   return (
     <Shell space="hub" active="situations" ctx={ctx} counts={{ relations: hubCounts(state).toProcess }}>
       <div className={pf.page}>
-        <Link href="/espace/hub/situations" className={pf.link}><ArrowLeft size={16} /> Toutes les situations</Link>
+        <Link href="/espace/hub?etape=cours" className={pf.link}><ArrowLeft size={16} /> Retour au suivi</Link>
         <PageHead
           over={`${situation.reference} · ${territoryName(state, situation.territoryId)}`}
           title={situation.title}

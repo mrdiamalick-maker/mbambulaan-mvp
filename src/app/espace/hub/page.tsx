@@ -1,153 +1,130 @@
 import Link from "next/link";
-import { ArrowRight, TriangleAlert } from "lucide-react";
-import { SpaceVideo } from "@/components/launch/VideoCards";
+import { ArrowRight, PhoneCall } from "lucide-react";
 import { Shell } from "@/components/plateforme/Shell";
-import { Card, PageHead, PriorityPill, pf } from "@/components/plateforme/ui";
-import { HubCounters, HubFeed, HubRelations } from "@/components/plateforme/HubLive";
+import { pf } from "@/components/plateforme/ui";
 import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
-import { SpaceChain } from "@/components/plateforme/SpaceChain";
-import { hubLive } from "@/domain/plateforme-live";
-import { alertsWithNames, ecosystemOverview, situationStatusLabels, territoryName } from "@/domain/plateforme";
-import { voices } from "@/domain/plateforme-analytics";
 import { InformButton, PublicTakenButton } from "@/components/plateforme/HubCapture";
+import { AutoRefresh, ConnectButton } from "@/components/plateforme/SuiviActions";
 import { getPendingPublicRequests } from "@/server/public-repository";
 import { listServiceOrders } from "@/server/services-repository";
+import { SUIVI_STAGES, suiviBoard, type SuiviItem, type SuiviStage } from "@/domain/suivi-coordination";
+import u from "./suivi.module.css";
 
 export const dynamic = "force-dynamic";
 
-export default async function HubPage() {
+// Le Suivi : l'unique écran de travail de la Coordination. Quatre étapes,
+// une liste, un bouton par carte. Pensé pour un agent peu à l'aise avec le
+// numérique : on commence toujours par « À traiter ».
+
+const fmt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+export default async function HubSuivi({ searchParams }: { searchParams: Promise<{ etape?: string; tout?: string; anciens?: string }> }) {
   const ctx = await requireSpace("hub", "/espace/hub");
   const state = await getState();
-  const live = hubLive(state);
-  const alerts = alertsWithNames(state).slice(0, 5);
-  const eco = ecosystemOverview(state);
-  const covered = new Set(voices(state).map((v) => v.territoryId).filter(Boolean)).size;
-  // Ce que le public a envoyé depuis le site (Contact, Partager une
-  // information) : rien ne doit rester sans lecteur.
+  const params = await searchParams;
+  const asked = params.etape as SuiviStage | undefined;
+  const showAll = params.tout === "1";
+  const showOld = params.anciens === "1";
+  const board = suiviBoard(state);
+
+  // Ce que le public a envoyé depuis le site : à lire aussi.
   let fromPublic: Awaited<ReturnType<typeof getPendingPublicRequests>> = [];
   try {
-    fromPublic = (await getPendingPublicRequests()).slice(0, 8);
+    fromPublic = await getPendingPublicRequests();
   } catch {
     fromPublic = [];
   }
-  let servicesToHandle = 0;
+  let servicesToConfirm = 0;
   try {
-    servicesToHandle = (await listServiceOrders()).filter((o) => o.status === "recue").length;
+    servicesToConfirm = (await listServiceOrders()).filter((o) => o.status === "recue").length;
   } catch {
-    servicesToHandle = 0;
+    servicesToConfirm = 0;
   }
-  // Boucle fermée : les situations réglées dont l'acteur n'a pas encore été
-  // prévenu (signal venu par appel, relais, poste de quai ou site).
-  const CHANNEL_WORD: Record<string, string> = { telephone: "appel", terrain: "relais", poste_quai: "poste de quai", espace_public: "site public", whatsapp_structure: "message" };
-  const since = Date.now() - 21 * 86_400_000;
-  const toInform = state.situations
-    .filter((sit) => (sit.status === "resultat" || sit.status === "reglee") && !sit.history.some((h) => h.label === "inform_actor"))
-    .map((sit) => {
-      const resultAt = sit.history.find((h) => h.label === "record_result")?.at ?? sit.history[0]?.at ?? "";
-      const signal = state.signals.find((sg) => sit.signalIds.includes(sg.id));
-      return { sit, resultAt, channel: CHANNEL_WORD[signal?.channel ?? ""] ?? "appel" };
-    })
-    .filter((x) => new Date(x.resultAt).getTime() >= since)
-    .sort((a, b) => b.resultAt.localeCompare(a.resultAt));
-  const fmtDay = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-  const toQualify = state.situations
-    .filter((s) => s.status === "recue" || s.status === "qualification")
-    .sort((a, b) => ["critique", "haute", "moyenne", "faible"].indexOf(a.priority) - ["critique", "haute", "moyenne", "faible"].indexOf(b.priority))
-    .slice(0, 6);
+  const publicItems: SuiviItem[] = fromPublic.map((r) => ({
+    id: `pub-${r.id}`,
+    stage: "traiter",
+    type: "Reçu par le site",
+    title: r.description.length > 140 ? `${r.description.slice(0, 140)}…` : r.description,
+    meta: [r.territory, r.contactName && r.contactName !== "Anonyme" ? r.contactName : "", r.phone || r.email || "", r.reference].filter(Boolean).join(" · "),
+    at: r.createdAt,
+    urgent: false
+  }));
+  const stages = { ...board.stages, traiter: [...publicItems, ...board.stages.traiter] };
+  const counts = { ...board.counts, traiter: board.counts.traiter + publicItems.length };
+  const stage: SuiviStage = asked && SUIVI_STAGES.some((s) => s.key === asked) ? asked : "traiter";
+  const current = SUIVI_STAGES.find((s) => s.key === stage)!;
+  const PAGE = 15;
+  const pool = stage === "traiter" && showOld ? board.older : stages[stage];
+  const list = showAll || showOld ? pool : pool.slice(0, PAGE);
+  const hidden = pool.length - list.length;
+  const base = stage === "traiter" ? "/espace/hub" : `/espace/hub?etape=${stage}`;
 
   return (
-    <Shell space="hub" active="tour" ctx={ctx} counts={{ relations: live.counts.toProcess, situations: toQualify.length }}>
+    <Shell space="hub" active="tour" ctx={ctx} counts={{ tour: counts.traiter, services: servicesToConfirm }}>
+      {stage === "traiter" && <AutoRefresh />}
       <div className={pf.page}>
-        <SpaceChain current="hub" spaces={ctx.spaces} />
-        <PageHead
-          over="Mbàmbulaan Coordination · Tour de contrôle"
-          title="Tout ce qui arrive du terrain, en direct"
-          lead="La Coordination est le cœur du programme : des relais sur chaque quai et des opérateurs formés vérifient chaque signal, ouvrent les situations, mobilisent les bons acteurs et préviennent celui qui a signalé. Ce qui est traité ici remonte à l'État."
-        />
-        <section className={pf.cardNight} style={{ background: "linear-gradient(100deg, rgba(4,36,66,0.96) 30%, rgba(4,36,66,0.75)), url('/images/photos/jeunes-formation.jpg') center / cover no-repeat", borderRadius: 16, padding: "22px 24px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 18, alignItems: "center" }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            <span style={{ font: "600 12px var(--font-ui)", textTransform: "uppercase", color: "#9FD6F2" }}>Des emplois pour les jeunes du littoral</span>
-            <span style={{ font: "600 18px/1.35 var(--font-display, Poppins)" }}>Un relais de confiance par quai, des opérateurs formés à la Coordination : de nouveaux métiers sur place.</span>
+        <header className={u.head}>
+          <div>
+            <span className={pf.over}>Mbàmbulaan Coordination</span>
+            <h1 className={u.title}>Suivi</h1>
+            <p className={u.lead}>Tout ce qui arrive du terrain, étape par étape. Commencez toujours par « À traiter ».</p>
           </div>
-          <div style={{ display: "flex", flexDirection: "column" }}><b style={{ font: "700 30px/1.1 var(--font-display, Poppins)" }}>{eco.relays}</b><span style={{ fontSize: 13.5, color: "#C8D6E3" }}>relais et opérateurs dans le réseau</span></div>
-          <div style={{ display: "flex", flexDirection: "column" }}><b style={{ font: "700 30px/1.1 var(--font-display, Poppins)" }}>{covered}</b><span style={{ fontSize: 13.5, color: "#C8D6E3" }}>quais couverts, un poste de relais chacun</span></div>
-          <Link href="/espace/hub/reseau" className={`${pf.link} ${pf.linkDark}`}>Voir l&apos;équipe terrain <ArrowRight size={16} /></Link>
+          <Link href="/espace/hub/capter" className={`${pf.btn} ${pf.btnLine}`}><PhoneCall size={18} /> Enregistrer un appel</Link>
+        </header>
+
+        <nav className={u.stages} aria-label="Étapes du suivi" data-visite="a-traiter">
+          {SUIVI_STAGES.map((st, i) => (
+            <Link key={st.key} href={st.key === "traiter" ? "/espace/hub" : `/espace/hub?etape=${st.key}`} className={`${u.stage} ${st.key === stage ? u.stageOn : ""}`} aria-current={st.key === stage ? "page" : undefined}>
+              <span className={u.stageNum}>{i + 1}</span>
+              <span className={u.stageText}>
+                <span className={u.stageLabel}>{st.label}</span>
+                <span className={u.stageChain}>{st.chain}</span>
+              </span>
+              <span className={u.stageCount}>{counts[st.key]}</span>
+            </Link>
+          ))}
+        </nav>
+
+        <section className={u.panel} aria-labelledby="etape-titre">
+          <div className={u.panelHead}>
+            <h2 id="etape-titre" className={u.panelTitle}>{showOld ? "Messages plus anciens à revoir" : current.label} <span>· {showOld ? board.older.length : counts[stage]}</span></h2>
+            <p className={u.panelHelp}>{current.help}</p>
+          </div>
+          {list.length === 0 ? (
+            <p className={u.empty}>Rien ici pour le moment.</p>
+          ) : (
+            <ul className={u.list}>
+              {list.map((item) => (
+                <li key={item.id} className={`${u.item} ${item.urgent ? u.urgent : ""}`}>
+                  <div className={u.itemBody}>
+                    <span className={u.itemType}>{item.type}{item.urgent ? " · urgent" : ""}</span>
+                    <span className={u.itemTitle}>{item.title}</span>
+                    <span className={u.itemMeta}>{item.meta}{item.at ? ` · ${fmt.format(new Date(item.at))}` : ""}</span>
+                  </div>
+                  <div className={u.itemAction}>
+                    {item.id.startsWith("pub-") ? (
+                      <PublicTakenButton id={item.id.slice(4)} big />
+                    ) : item.action?.kind === "connect" ? (
+                      <ConnectButton matchId={item.action.matchId} label={item.action.label} />
+                    ) : item.action?.kind === "inform" ? (
+                      <InformButton situationId={item.action.situationId} channel={item.action.channel} big label="J'ai prévenu" />
+                    ) : item.action ? (
+                      <Link href={item.action.href} className={`${pf.btn} ${stage === "traiter" ? pf.btnBlue : pf.btnLine}`}>{item.action.label} <ArrowRight size={16} /></Link>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          {stage === "traiter" && !showOld && board.older.length > 0 && (
+            <Link href="/espace/hub?anciens=1" className={pf.link} style={{ alignSelf: "flex-start" }}>{board.older.length} message{board.older.length > 1 ? "s" : ""} de plus de 7 jours, jamais ouvert{board.older.length > 1 ? "s" : ""} : à revoir <ArrowRight size={16} /></Link>
+          )}
+          {showOld && <Link href="/espace/hub" className={pf.link} style={{ alignSelf: "flex-start" }}>Revenir aux éléments du jour <ArrowRight size={16} /></Link>}
+          {hidden > 0 && (
+            <Link href={`${base}${base.includes("?") ? "&" : "?"}tout=1`} className={`${pf.btn} ${pf.btnLine}`} style={{ alignSelf: "flex-start" }}>Afficher les {hidden} autres</Link>
+          )}
         </section>
-        <SpaceVideo src="/video/niveau-coordination.mp4" poster="/video/niveau-coordination.jpg" title="L'espace Coordination en vidéo" text="environ une minute" />
-        <HubCounters initial={live} />
-        <div className={pf.split}>
-          <HubFeed initial={live} />
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            {toInform.length > 0 && (
-              <Card title="À prévenir de l'issue" sub="Situations réglées dont l'acteur attend encore une réponse. Prévenez-le par le canal par lequel il a signalé.">
-                <div className={pf.list}>
-                  {toInform.slice(0, 5).map(({ sit, channel }) => (
-                    <div key={sit.id} className={pf.item}>
-                      <div className={pf.itemBody}>
-                        <span className={pf.itemTitle}>{sit.title}</span>
-                        <span className={pf.itemMeta}>{territoryName(state, sit.territoryId)} · signalé par {channel}{sit.result ? ` · ${sit.result}` : ""}</span>
-                      </div>
-                      <InformButton situationId={sit.id} channel={channel} />
-                    </div>
-                  ))}
-                </div>
-                {toInform.length > 5 && <p className={pf.note}>Et {toInform.length - 5} autre{toInform.length - 5 > 1 ? "s" : ""}.</p>}
-              </Card>
-            )}
-            {servicesToHandle > 0 && (
-              <Card title="Demandes de services à confirmer" sub={`${servicesToHandle} demande${servicesToHandle > 1 ? "s" : ""} reçue${servicesToHandle > 1 ? "s" : ""} depuis la page Services à impact.`} action={<Link href="/espace/hub/services" className={pf.link}>Traiter <ArrowRight size={16} /></Link>} />
-            )}
-            {fromPublic.length > 0 && (
-              <Card title="Reçu par le site public" sub="Messages envoyés depuis Contact et Partager une information. Lisez-les, puis marquez-les pris en charge.">
-                <div className={pf.list}>
-                  {fromPublic.map((r) => (
-                    <div key={r.id} className={pf.item}>
-                      <div className={pf.itemBody}>
-                        <span className={pf.itemTitle}>{r.description.length > 140 ? `${r.description.slice(0, 140)}…` : r.description}</span>
-                        <span className={pf.itemMeta}>
-                          {r.reference} · {fmtDay.format(new Date(r.createdAt))}
-                          {r.territory ? ` · ${r.territory}` : ""}
-                          {r.contactName && r.contactName !== "Anonyme" ? ` · ${r.contactName}` : ""}
-                          {r.phone ? ` · ${r.phone}` : r.email ? ` · ${r.email}` : ""}
-                          {r.coreSignalStatus === "synced" ? " · signal créé" : ""}
-                        </span>
-                      </div>
-                      <PublicTakenButton id={r.id} />
-                    </div>
-                  ))}
-                </div>
-              </Card>
-            )}
-            <HubRelations initial={live} compact />
-            <Card title="Situations à qualifier" action={<Link href="/espace/hub/situations" className={pf.link}>Toutes <ArrowRight size={16} /></Link>}>
-              <div className={pf.list}>
-                {toQualify.map((s) => (
-                  <div key={s.id} className={pf.item}>
-                    <div className={pf.itemBody}>
-                      <span className={pf.itemTitle}>{s.title}</span>
-                      <span className={pf.itemMeta}>{territoryName(state, s.territoryId)} · {situationStatusLabels[s.status]} · {s.nextStep}</span>
-                    </div>
-                    <PriorityPill priority={s.priority} />
-                  </div>
-                ))}
-              </div>
-            </Card>
-            <Card title="Alertes" sub="Moteur de croisement, règles fixes.">
-              <div className={pf.list}>
-                {alerts.map((a) => (
-                  <div key={a.id} className={pf.item}>
-                    <TriangleAlert size={18} color={a.attentionLevel === "critique" ? "#C0362C" : "#985A00"} style={{ flex: "none", marginTop: 2 }} />
-                    <div className={pf.itemBody}>
-                      <span className={pf.itemTitle}>{a.title}</span>
-                      <span className={pf.itemMeta}>{a.territory}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          </div>
-        </div>
       </div>
     </Shell>
   );

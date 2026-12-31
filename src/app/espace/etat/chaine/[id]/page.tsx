@@ -29,7 +29,7 @@ export default async function TracePage({ params }: { params: Promise<{ id: stri
   const ctx = await requireSpace("etat", `/espace/etat/chaine/${id}`);
   const state = await getState();
   const trace = situationTrace(state, id);
-  if (!trace) redirect("/espace/etat/chaine?introuvable=1");
+  if (!trace) redirect("/espace/etat/decisions");
   const { situation, steps } = trace;
   const decisions = state.decisions.filter((d) => d.situationId === situation.id);
   const escalation = decisions.find((d) => d.type === "escalader");
@@ -39,7 +39,7 @@ export default async function TracePage({ params }: { params: Promise<{ id: stri
   return (
     <Shell space="etat" active="tableaux" ctx={ctx} counts={{ decisions: decisionQueue(state).length }}>
       <div className={pf.page}>
-        <Link href="/espace/etat/chaine" className={pf.link}><ArrowLeft size={16} /> Toutes les situations</Link>
+        <Link href="/espace/etat/decisions" className={pf.link}><ArrowLeft size={16} /> Retour aux décisions</Link>
         <PageHead
           over={`${situation.reference} · ${territoryName(state, situation.territoryId)}`}
           title={situation.title}

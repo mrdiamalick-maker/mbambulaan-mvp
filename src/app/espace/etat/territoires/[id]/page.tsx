@@ -54,7 +54,7 @@ export default async function TerritoirePage({ params }: { params: Promise<{ id:
   return (
     <Shell space="etat" active="territoires" ctx={ctx} counts={{ decisions: decisionQueue(state).length }}>
       <div className={pf.page}>
-        <Link href="/espace/etat/territoires" className={pf.link}><ArrowLeft size={16} /> Tous les territoires</Link>
+        <Link href="/espace/etat" className={pf.link}><ArrowLeft size={16} /> Retour à la carte</Link>
         <PageHead
           over={`Fiche territoire · ${profile?.zone ?? summary.region} · région de ${summary.region}`}
           title={summary.name}

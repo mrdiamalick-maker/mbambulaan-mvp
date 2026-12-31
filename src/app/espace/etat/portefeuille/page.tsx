@@ -32,7 +32,6 @@ export default async function PortefeuillePage() {
           aside={<PrintButton label="Exporter le portefeuille" />}
           takeaway={`${projects.length} projets nés du terrain, dont ${ready} prêts à présenter aux partenaires, appuyés par ${proofs} preuves venues des quais.`}
         />
-        <Link href="/espace/etat/opportunites" className={pf.link} style={{ alignSelf: "flex-start" }}>Voir le détail des besoins remontés <ArrowRight size={16} /></Link>
         <div className={`${pf.grid} ${pf.g4}`}>
           <Stat label="Projets identifiés" value={projects.length} detail="Pistes économiques de la note d'octobre 2026" />
           <Stat tone="blue" label="Prêts à instruire avec l'État" value={ready} detail="Preuves suffisantes sur au moins 3 territoires" />

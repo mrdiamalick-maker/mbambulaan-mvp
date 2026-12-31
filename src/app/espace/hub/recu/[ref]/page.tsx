@@ -76,7 +76,7 @@ export default async function ReceivedPage({ params }: { params: Promise<{ ref: 
   return (
     <Shell space="hub" active="tour" ctx={ctx} counts={{ relations: hubCounts(state).toProcess }}>
       <div className={pf.page}>
-        <Link href="/espace/hub" className={pf.link}><ArrowLeft size={16} /> Tour de contrôle</Link>
+        <Link href="/espace/hub" className={pf.link}><ArrowLeft size={16} /> Retour au suivi</Link>
         <PageHead
           over={`À traiter · ${item.channel} · ${item.territory}`}
           title={item.title}

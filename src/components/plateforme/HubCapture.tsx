@@ -228,14 +228,14 @@ export function OpenSituationButton({ kind, id, compact }: { kind: "signal" | "i
   );
 }
 
-export function PublicTakenButton({ id }: { id: string }) {
+export function PublicTakenButton({ id, big }: { id: string; big?: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   return (
     <button
       type="button"
-      className={`${s.btn} ${s.btnSky}`}
-      style={{ minHeight: 36, padding: "0 12px", fontSize: 13, flex: "none" }}
+      className={`${s.btn} ${big ? s.btnBlue : s.btnSky}`}
+      style={big ? { flex: "none" } : { minHeight: 36, padding: "0 12px", fontSize: 13, flex: "none" }}
       disabled={busy}
       onClick={async () => {
         setBusy(true);
@@ -252,14 +252,14 @@ export function PublicTakenButton({ id }: { id: string }) {
   );
 }
 
-export function InformButton({ situationId, channel }: { situationId: string; channel: string }) {
+export function InformButton({ situationId, channel, big, label = "Prévenu" }: { situationId: string; channel: string; big?: boolean; label?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   return (
     <button
       type="button"
-      className={`${s.btn} ${s.btnLine}`}
-      style={{ minHeight: 36, padding: "0 12px", fontSize: 13, flex: "none" }}
+      className={`${s.btn} ${big ? s.btnBlue : s.btnLine}`}
+      style={big ? { flex: "none" } : { minHeight: 36, padding: "0 12px", fontSize: 13, flex: "none" }}
       disabled={busy}
       onClick={async () => {
         setBusy(true);
@@ -271,7 +271,7 @@ export function InformButton({ situationId, channel }: { situationId: string; ch
         }
       }}
     >
-      {busy ? <Loader2 size={14} className="animate-spin" /> : null} Prévenu
+      {busy ? <Loader2 size={14} className="animate-spin" /> : null} {label}
     </button>
   );
 }

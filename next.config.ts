@@ -26,7 +26,18 @@ const nextConfig: NextConfig = {
       { source: "/decouvrir/:path*", destination: "/mbambulaan", permanent: false },
       { source: "/espace/guide", destination: "/espace", permanent: false },
       { source: "/opportunites", destination: "/mbambulaan", permanent: false },
-      { source: "/opportunites/:path*", destination: "/mbambulaan", permanent: false }
+      { source: "/opportunites/:path*", destination: "/mbambulaan", permanent: false },
+      // Simplification des espaces (décembre 2026) : un menu court par espace,
+      // sans doublon. Les pages fusionnées renvoient vers celle qui reste.
+      { source: "/espace/etat/atlas", destination: "/espace/etat", permanent: false },
+      { source: "/espace/etat/territoires", destination: "/espace/etat", permanent: false },
+      { source: "/espace/etat/infrastructures", destination: "/espace/etat", permanent: false },
+      { source: "/espace/etat/priorites", destination: "/espace/etat/note", permanent: false },
+      { source: "/espace/etat/tableaux", destination: "/espace/etat/note", permanent: false },
+      { source: "/espace/etat/chaine", destination: "/espace/etat/decisions", permanent: false },
+      { source: "/espace/etat/opportunites", destination: "/espace/etat/portefeuille", permanent: false },
+      { source: "/espace/hub/situations", destination: "/espace/hub?etape=cours", permanent: false },
+      { source: "/espace/terrain/dispositifs", destination: "/espace/terrain", permanent: false }
     ];
   },
   // La livraison publique est une recette démontrable. Un déploiement relié à

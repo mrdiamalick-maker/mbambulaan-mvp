@@ -35,10 +35,13 @@ test("les impacts couvrent six domaines finançables, chacun avec une source et 
 });
 
 test("chaque accueil d'espace rappelle la frontière Terrain → Coordination → État, et la Coordination montre les emplois créés", () => {
-  for (const [path, space] of [["../src/app/espace/etat/page.tsx", "etat"], ["../src/app/espace/hub/page.tsx", "hub"], ["../src/app/espace/terrain/page.tsx", "terrain"]]) {
+  // Le Suivi de la Coordination porte la chaîne dans ses quatre étapes.
+  for (const [path, space] of [["../src/app/espace/etat/page.tsx", "etat"], ["../src/app/espace/terrain/page.tsx", "terrain"]]) {
     assert.ok(read(path).includes(`<SpaceChain current="${space}"`), path);
   }
-  assert.ok(read("../src/app/espace/hub/page.tsx").includes("Des emplois pour les jeunes du littoral"));
+  // La Coordination : un seul écran de travail, rangé par étape.
+  const hub = read("../src/app/espace/hub/page.tsx");
+  assert.ok(hub.includes("SUIVI_STAGES") && hub.includes("suiviBoard"));
 });
 
 test("Mbàmbulaan se présente par ses quatre missions, dont l'accélérateur qui transforme les signaux en opportunités", () => {
@@ -48,7 +51,7 @@ test("Mbàmbulaan se présente par ses quatre missions, dont l'accélérateur qu
   const acc = read("../src/app/espace/etat/accelerateur/page.tsx");
   assert.ok(acc.includes("la priorisation se fait avec l'État"));
   assert.ok(acc.includes("Proposition : un Forum national"), "le forum reste une proposition");
-  assert.ok(read("../src/components/plateforme/VisiteGuidee.tsx").includes('"/espace/etat/accelerateur"'));
+  assert.ok(read("../src/components/plateforme/Shell.tsx").includes('href: "/espace/etat/accelerateur"'), "l'accélérateur reste visible, en onglet des projets");
 });
 
 test("les pages publiques retirées redirigent, et la connexion n'offre que deux entrées", () => {
@@ -65,10 +68,21 @@ test("les pages publiques retirées redirigent, et la connexion n'offre que deux
 test("la visite suit l'ordre du réel : Terrain, puis Coordination, puis État, puis ce que ça rapporte", () => {
   const tour = read("../src/components/plateforme/VisiteGuidee.tsx");
   const pos = (href: string) => tour.indexOf(`href: "${href}`);
-  for (const href of ["/espace/terrain", "/espace/hub", "/espace/etat", "/espace/etat/impacts"]) assert.ok(pos(href) >= 0, href);
+  for (const href of ["/espace/terrain", "/espace/hub", "/espace/etat", "/espace/etat/portefeuille"]) assert.ok(pos(href) >= 0, href);
   assert.ok(pos("/espace/terrain") < pos("/espace/hub"));
   assert.ok(pos("/espace/hub") < pos("/espace/etat"));
-  assert.ok(pos("/espace/etat") < pos("/espace/etat/impacts"));
+  assert.ok(pos("/espace/etat") < pos("/espace/etat/portefeuille"));
+  assert.ok(!tour.includes("PARCOURS"), "une seule histoire, pas plusieurs parcours");
   assert.ok(tour.includes("Joal-Fadiouth"), "un fil rouge concret");
   assert.ok(read("../src/app/visite/route.ts").includes("/espace/terrain"), "la visite commence sur le terrain");
+});
+
+test("espaces simplifiés : menus courts, sans « Autres vues », chaque page fusionnée redirige", () => {
+  const shell = read("../src/components/plateforme/Shell.tsx");
+  assert.ok(!shell.includes("moreNav") && !shell.includes("more: true"), "plus de menu caché");
+  const config = read("../next.config.ts");
+  for (const route of ["/espace/etat/atlas", "/espace/etat/territoires", "/espace/etat/priorites", "/espace/etat/tableaux", "/espace/hub/situations", "/espace/terrain/dispositifs"]) {
+    assert.ok(config.includes(`source: "${route}"`), route);
+  }
+  assert.ok(read("../src/app/espace/etat/page.tsx").includes("<AtlasPro"), "la vue nationale, c'est l'Atlas");
 });

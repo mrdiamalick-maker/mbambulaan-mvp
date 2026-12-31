@@ -1,7 +1,7 @@
 .dock { position: relative; }
 .spacer { height: 260px; }
 .card {
-  position: fixed; z-index: 60; right: 24px; bottom: 24px; width: 420px; max-width: calc(100vw - 32px);
+  position: fixed; z-index: 60; right: 24px; bottom: 24px; width: 380px; max-width: calc(100vw - 32px);
   display: flex; flex-direction: column; gap: 10px; padding: 18px 20px;
   border-radius: 16px; background: #042442; color: #ffffff;
   box-shadow: 0 18px 50px rgba(4, 36, 66, 0.28);
@@ -46,3 +46,9 @@
   .then { font-size: 13px; }
 }
 @media print { .card, .pill, .spacer { display: none; } }
+
+.pillGroup { position: fixed; z-index: 60; right: 20px; bottom: 20px; display: inline-flex; align-items: center; gap: 6px; }
+.pillClose {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 999px;
+  background: #042442; color: #ffffff; cursor: pointer; box-shadow: 0 10px 30px rgba(4, 36, 66, 0.25);
+}
