@@ -122,7 +122,7 @@ export default async function Tableau({ searchParams }: { searchParams: Promise<
 
         <section className={`${d.card} ${d.cardWa}`}>
           <h2 className={d.h2}>Le bilan de la semaine, sur WhatsApp</h2>
-          <p className={d.muted}>Chaque lundi, le relais et le CLPA reçoivent ce message. Ils peuvent aussi l&apos;obtenir à tout moment en écrivant « bilan ».</p>
+          <p className={d.muted}>Chaque lundi, le relais et le CLPA recevront ce message sur WhatsApp. Ici, un aperçu.</p>
           <div className={d.bubble}><Rich text={weeklySummary(week, quaiName ?? "tout le littoral")} /></div>
         </section>
       </div>
