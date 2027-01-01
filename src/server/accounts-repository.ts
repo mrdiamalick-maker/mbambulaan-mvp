@@ -3,7 +3,7 @@ import "server-only";
 import postgres from "postgres";
 import type { Role } from "@/domain/types";
 import { hashPassword, verifyPassword } from "@/server/password";
-import { databaseUrl } from "@/server/database-url";
+import { connectedDatabaseUrl } from "@/server/database-url";
 
 // Comptes d'accès Produit — isolé du store métier (src/server/repository.ts)
 // et du store Public (src/server/public-repository.ts), pour les mêmes
@@ -41,7 +41,7 @@ let sql: ReturnType<typeof postgres> | undefined;
 // programme : c'est ce qui permet des comptes nominatifs (invités de l'espace
 // État) pendant que le site reste sur les données de démonstration.
 export function accountsDatabaseUrl() {
-  return process.env.MBAMBULAAN_COMPTES_URL || process.env.COMPTES_DATABASE_URL || process.env.COMPTES_POSTGRES_URL || databaseUrl();
+  return process.env.MBAMBULAAN_COMPTES_URL || process.env.COMPTES_DATABASE_URL || process.env.COMPTES_POSTGRES_URL || connectedDatabaseUrl();
 }
 
 function database() {
@@ -49,7 +49,7 @@ function database() {
   if (!url) return undefined;
   sql ??= postgres(url, {
     max: 2,
-    ssl: process.env.NODE_ENV === "production" ? "require" : false
+    ssl: process.env.NODE_ENV === "production" && !url.includes("sslmode=disable") ? "require" : false
   });
   return sql;
 }

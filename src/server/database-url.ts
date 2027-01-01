@@ -15,3 +15,9 @@ export function databaseUrl(): string | undefined {
   if (simulationRequested()) return undefined;
   return process.env.DATABASE_URL || process.env.POSTGRES_URL_NON_POOLING || process.env.POSTGRES_URL || undefined;
 }
+
+// La base branchée, même en simulation. Réservé aux comptes d'accès
+// (table à part) : les données du programme restent simulées.
+export function connectedDatabaseUrl(): string | undefined {
+  return process.env.DATABASE_URL || process.env.POSTGRES_URL_NON_POOLING || process.env.POSTGRES_URL || undefined;
+}
