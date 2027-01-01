@@ -23,6 +23,7 @@ const UI = {
     servicesOver: "Services à impact", servicesH2: "Agir pour un quai, dès aujourd\u2019hui.",
     servicesP: "Chaque service fait vivre le quai : une part revient aux gens du quai, le reste finance le programme, sans aucun endettement.",
     servicesAll: "Tous les services",
+    supportLink: "Cagnottes de matériel et ateliers",
     services: [
       { key: "visite", icon: "🚶🏾", title: "Visiter un quai", text: "L\u2019arrivée des pirogues, la transformation, la dégustation, guidées par des jeunes du quai.", cta: "Réserver" },
       { key: "commande", icon: "🐟", title: "Du quai à l\u2019assiette", text: "Les produits des femmes transformatrices, achetés au juste prix.", cta: "Commander" },
@@ -77,6 +78,7 @@ const UI = {
     servicesOver: "Impact services", servicesH2: "Act for a landing site, starting today.",
     servicesP: "Every service keeps the landing site alive: a share goes to the people of the landing site, the rest funds the programme, with no debt at all.",
     servicesAll: "All services (in French)",
+    supportLink: "Equipment funds and workshops (in French)",
     services: [
       { key: "visite", icon: "🚶🏾", title: "Visit a landing site", text: "The pirogues coming in, processing, tasting, guided by young people from the site.", cta: "Book" },
       { key: "commande", icon: "🐟", title: "From the quay to the plate", text: "Products from women processors, bought at a fair price.", cta: "Order" },
@@ -211,7 +213,10 @@ export function LaunchPage({ lang = "fr" }: { lang?: "fr" | "en" }) {
                 </a>
               ))}
             </div>
-            <Link href="/filiere" className={h.secondary} style={{ marginTop: 24, display: "inline-flex" }}>{T.servicesAll}</Link>
+            <div style={{ marginTop: 24, display: "flex", flexWrap: "wrap", gap: 12 }}>
+              <Link href="/filiere" className={h.secondary} style={{ display: "inline-flex" }}>{T.servicesAll}</Link>
+              <Link href="/soutenir" className={h.secondary} style={{ display: "inline-flex" }}>{T.supportLink}</Link>
+            </div>
           </div>
         </section>
 

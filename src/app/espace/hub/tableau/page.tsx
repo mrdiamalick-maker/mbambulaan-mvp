@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { CheckCircle2, Clock, Inbox, Landmark, ListTodo, MapPin } from "lucide-react";
 import { Shell } from "@/components/plateforme/Shell";
+import { pf } from "@/components/plateforme/ui";
 import { getState } from "@/server/repository";
 import { requireSpace } from "@/server/plateforme-access";
 import { RememberQuai } from "@/components/plateforme/RememberQuai";
@@ -40,10 +41,12 @@ export default async function Tableau({ searchParams }: { searchParams: Promise<
   if (p.choisir) {
     return (
       <Shell space="hub" active="tableau" ctx={ctx}>
+        <div className={pf.page}>
         <div className={g.top}><div><h1 className={g.title}>Quel quai ?</h1></div></div>
         <div className={g.quaiGrid}>
           <Link href={link({ quai: "tout" })} className={`${g.quaiBtn} ${!quai ? g.quaiOn : ""}`}>Tout le littoral</Link>
           {quais.map((q) => <Link key={q.id} href={link({ quai: q.id })} className={`${g.quaiBtn} ${q.id === quai ? g.quaiOn : ""}`}>{q.name}</Link>)}
+        </div>
         </div>
       </Shell>
     );
@@ -59,6 +62,7 @@ export default async function Tableau({ searchParams }: { searchParams: Promise<
 
   return (
     <Shell space="hub" active="tableau" ctx={ctx}>
+      <div className={pf.page}>
       {quai && <RememberQuai quai={quai} />}
       <div className={g.top} data-visite="tableau">
         <div>
@@ -146,6 +150,7 @@ export default async function Tableau({ searchParams }: { searchParams: Promise<
         </section>
       )}
       <p className={d.note}>Données de démonstration. Tout est calculé à partir du Guichet : rien n&apos;est saisi à la main.</p>
+      </div>
     </Shell>
   );
 }

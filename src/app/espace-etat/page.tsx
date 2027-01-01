@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Lock } from "lucide-react";
+import { ArrowRight, Lock, UserRound } from "lucide-react";
 import { SitePage, SiteHero, site as s } from "@/components/site/SitePage";
 
 export const metadata = { title: "Espace État · sur invitation · Mbàmbulaan" };
@@ -17,8 +17,13 @@ export default async function EspaceEtatPage({ searchParams }: { searchParams: P
       />
       <section className={s.section} style={{ paddingTop: 0 }}>
         <div className={s.wrap} style={{ display: "grid", gap: 24, gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", alignItems: "start" }}>
+          <div className={s.card}>
+            <h2 className={s.h3} style={{ display: "flex", alignItems: "center", gap: 10, margin: 0 }}><UserRound size={20} /> Vous avez un compte ?</h2>
+            <p className={s.text}>Chaque invité reçoit un accès à son nom, avec son adresse e-mail et son mot de passe.</p>
+            <Link href="/connexion?next=/espace/etat" className={`${s.btn} ${s.btnBlue}`} style={{ alignSelf: "flex-start" }}>Se connecter <ArrowRight size={16} /></Link>
+          </div>
           <form className={s.card} method="post" action="/api/acces-etat">
-            <h2 className={s.h3} style={{ display: "flex", alignItems: "center", gap: 10, margin: 0 }}><Lock size={20} /> Vous avez reçu un code ?</h2>
+            <h2 className={s.h3} style={{ display: "flex", alignItems: "center", gap: 10, margin: 0 }}><Lock size={20} /> Vous avez reçu un code de présentation ?</h2>
             <label className={s.field}>
               Code d&apos;invitation
               <input className={s.input} name="code" type="password" autoComplete="off" required minLength={6} maxLength={80} />

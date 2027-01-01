@@ -37,9 +37,17 @@ globalThis.mbambulaanAccounts = memoryAccounts;
 
 let sql: ReturnType<typeof postgres> | undefined;
 
+// Les comptes peuvent avoir leur propre base, sans toucher aux données du
+// programme : c'est ce qui permet des comptes nominatifs (invités de l'espace
+// État) pendant que le site reste sur les données de démonstration.
+export function accountsDatabaseUrl() {
+  return process.env.MBAMBULAAN_COMPTES_URL || process.env.COMPTES_DATABASE_URL || process.env.COMPTES_POSTGRES_URL || databaseUrl();
+}
+
 function database() {
-  if (!databaseUrl()) return undefined;
-  sql ??= postgres(databaseUrl()!, {
+  const url = accountsDatabaseUrl();
+  if (!url) return undefined;
+  sql ??= postgres(url, {
     max: 2,
     ssl: process.env.NODE_ENV === "production" ? "require" : false
   });
@@ -254,6 +262,13 @@ async function persist(account: StoredAccount) {
   `;
 }
 
+// Les comptes de démonstration ont un mot de passe connu : leur session reste
+// une session de démonstration (pas d'espace État sans invitation, pas de
+// gestion des accès).
+export function isDemoAccount(account: Pick<Account, "id">) {
+  return account.id.startsWith("acc-demo-");
+}
+
 export type LoginFailure = "identifiants_invalides" | "compte_suspendu" | "compte_verrouille";
 
 export async function verifyLogin(email: string, password: string): Promise<{ account: Account } | { error: LoginFailure }> {
@@ -318,5 +333,5 @@ export async function setAccountStatus(id: string, status: Account["status"]): P
 }
 
 export function accountsPersistenceMode() {
-  return databaseUrl() ? "postgresql" : "memoire_locale_demo";
+  return accountsDatabaseUrl() ? "postgresql" : "memoire_locale_demo";
 }

@@ -43,6 +43,7 @@ const ICON = { size: 18, strokeWidth: 1.9 } as const;
 const GUICHET: NavItem[] = [
   { key: "guichet", label: "Le Guichet", href: "/espace/hub", icon: <Inbox {...ICON} />, also: ["tour", "capter", "situations", "quai", "whatsapp", "dispositifs"], space: "hub" },
   { key: "tableau", label: "Tableau de bord", href: "/espace/hub/tableau", icon: <BarChart3 {...ICON} />, space: "hub" },
+  { key: "appuis", label: "Appuis", href: "/espace/hub/appuis", icon: <HandCoins {...ICON} />, space: "hub" },
   // Les coulisses, pour l'équipe Mbàmbulaan seulement : un relais ne voit que le Guichet.
   {
     key: "equipe-groupe", label: "Équipe", href: "/espace/hub/services", icon: <Users {...ICON} />, space: "hub", team: true,

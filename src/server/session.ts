@@ -12,6 +12,7 @@ export interface Session {
   role: Role;
   expiresAt: number;
   demo: boolean;
+  name?: string; // nom affiché d'un compte nominatif (ex. un invité de l'espace État)
 }
 
 function secret() {

@@ -10,6 +10,7 @@ import s from "./site.module.css";
 const LINKS: Array<{ href: string; label: string }> = [
   { href: "/mbambulaan", label: "Le programme" },
   { href: "/pour-vous", label: "Pour les gens du quai" },
+  { href: "/soutenir", label: "Soutenir un quai" },
   { href: "/questions", label: "Questions" },
   { href: "/contact", label: "Contact" }
 ];
@@ -70,6 +71,7 @@ export function SiteFooter() {
               <Link href="/mbambulaan" className={s.footerLink}>Le programme</Link>
               <Link href="/pour-vous" className={s.footerLink}>Pour les gens du quai</Link>
               <Link href="/filiere" className={s.footerLink}>Services à impact</Link>
+              <Link href="/soutenir" className={s.footerLink}>Soutenir un quai</Link>
               <Link href="/suivi" className={s.footerLink}>Suivre ma demande</Link>
               <Link href="/videos" className={s.footerLink}>Vidéos</Link>
               <Link href="/questions" className={s.footerLink}>Questions fréquentes</Link>

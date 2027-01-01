@@ -3,7 +3,7 @@
 .periodBtn { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid #dce3ea; background: #fff; color: #042442; font: 600 15px var(--font-ui, Inter), sans-serif; display: inline-flex; align-items: center; text-decoration: none; }
 .periodOn { background: #042442; border-color: #042442; color: #fff; }
 
-.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 20px 0 16px; }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 0; }
 .tile { border-radius: 18px; padding: 18px; background: #fff; border: 1px solid #dce3ea; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .tileIcon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; }
 .tileValue { font: 700 clamp(26px, 3vw, 36px)/1.1 var(--font-display, Poppins), sans-serif; color: #042442; }
@@ -54,5 +54,6 @@
 .table td { padding: 10px; border-bottom: 1px solid #eef2f6; color: #042442; }
 .table a { color: #004c93; font-weight: 600; text-decoration: none; }
 
+.grid { margin-top: -12px; }
 @media (max-width: 1100px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .chart { height: 150px; } }

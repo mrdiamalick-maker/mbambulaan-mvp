@@ -69,7 +69,7 @@ export async function requireSpace(space: Space, path: string): Promise<SpaceCon
   const spaces = await spacesForSession(session);
   if (!spaces.includes(space)) redirect(space === "etat" ? "/espace-etat" : "/espace/hub");
   const state = await getState();
-  const actorName = session.demo ? "Visite de découverte" : state.actors.find((a) => a.id === session.actorId)?.name ?? "Compte de démonstration";
+  const actorName = session.demo ? "Visite de découverte" : session.name ?? state.actors.find((a) => a.id === session.actorId)?.name ?? "Compte";
   return { session, actorName, spaces };
 }
 

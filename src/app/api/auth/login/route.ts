@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyLogin } from "@/server/accounts-repository";
+import { isDemoAccount, verifyLogin } from "@/server/accounts-repository";
 import { setSession } from "@/server/session";
 
 const failureMessages: Record<string, string> = {
@@ -23,7 +23,8 @@ export async function POST(request: NextRequest) {
     actorId: result.account.actorId,
     role: result.account.role,
     expiresAt: Date.now() + 8 * 60 * 60 * 1000,
-    demo: false
+    demo: isDemoAccount(result.account),
+    name: result.account.fullName
   });
   return NextResponse.json({ ok: true });
 }

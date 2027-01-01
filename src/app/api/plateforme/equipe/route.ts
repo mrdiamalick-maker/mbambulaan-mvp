@@ -40,6 +40,13 @@ export async function POST(request: NextRequest) {
   if (password.length < 10) return NextResponse.json({ error: "Le mot de passe provisoire doit faire au moins 10 caractères." }, { status: 400 });
   if ((await listAccounts()).some((a) => a.email === email)) return NextResponse.json({ error: "Un compte existe déjà avec cette adresse." }, { status: 400 });
 
+  // Un invité de l'espace État (institution, partenaire) regarde sans agir au
+  // nom d'un acteur du terrain : il prend l'acteur institutionnel existant.
+  // Son nom à lui s'affiche grâce à son compte.
+  if (role === "institution" || role === "partenaire") {
+    await createAccount({ email, password, role, actorId: "act-institution", fullName });
+    return NextResponse.json({ accounts: await listAccounts() });
+  }
   const actorId = `act-${crypto.randomUUID().slice(0, 12)}`;
   await dispatch(
     { type: "register_actor", actorId: session!.actorId, newActorId: actorId, name: fullName, role, territoryIds: Array.isArray(body.territoryIds) ? body.territoryIds : [] },

@@ -18,7 +18,7 @@ export const VISITE: Step[] = [
   { href: "/espace/hub", title: "2. Tout arrive au Guichet", text: "Le même guichet sert au relais d'un quai, au CLPA et à l'équipe. Deux listes : À faire, et Fini. L'urgent est en rouge, en haut.", look: "Regardez : les grosses cartes, et le bouton Aide.", focus: "#guichet" },
   { href: "/espace/hub?ouvrir=situation:sit-glace", title: "3. On ouvre, on écoute, on agit", text: "La machine à glace de Joal est en panne. « Écouter » lit la carte à voix haute, puis trois gros boutons : Répondre, Envoyer à l'État, C'est réglé.", look: "Regardez : des phrases toutes prêtes, rien à écrire.", focus: "#guichet-actions" },
   { href: "/espace/hub/tableau", title: "4. Le tableau de bord du quai", text: "Ce qui est reçu, ce qui est réglé, le temps de réponse, et les chiffres déclarés par le relais. Le bilan de la semaine part aussi sur WhatsApp.", look: "Regardez : cinq chiffres, et le bilan prêt à partir.", focus: "#tableau" },
-  { href: "/espace/hub/services", title: "5. Les services font vivre les quais", text: "Visites, produits, parrainages : chaque demande est suivie au Guichet, et une part revient au quai.", look: "Regardez : ce qui revient à chaque quai.", focus: "Ce qui revient à chaque quai" }
+  { href: "/espace/hub/services", title: "5. Les services font vivre les quais", text: "Visites, produits, parrainages, cagnottes de matériel, ateliers : chaque demande est suivie au Guichet, et une part revient au quai.", look: "Regardez : ce qui revient à chaque quai.", focus: "Ce qui revient à chaque quai" }
 ];
 
 const COOKIE = "mbambulaan_visite";
