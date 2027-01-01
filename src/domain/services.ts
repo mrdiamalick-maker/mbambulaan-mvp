@@ -299,7 +299,7 @@ export function simulatedServiceOrders(now = new Date()): ServiceOrder[] {
   const order: ServiceStatus[] = ["recue", "confirmee", "planifiee", "realisee"];
   return rows.map(([service, who, details, status, age, money, note], i) => {
     const created = day(age + 2);
-    const steps = order.slice(0, order.indexOf(status) + 1).map((st, k) => ({ at: day(age + 2 - k * 0.5 > age ? age + 2 - k * 0.5 : age), status: st, note: st === "planifiee" ? note ?? "Date et lieu confirmés avec le demandeur" : undefined, by: "Coordination (simulation)" }));
+    const steps = order.slice(0, order.indexOf(status) + 1).map((st, k) => ({ at: day(age + 2 - k * 0.5 > age ? age + 2 - k * 0.5 : age), status: st, note: st === "planifiee" ? note ?? "Date et lieu confirmés avec le demandeur" : undefined, by: "Guichet (simulation)" }));
     return {
       id: `sim-${i + 1}`,
       reference: `MBA-SRV-SIMU-${String(i + 1).padStart(2, "0")}`,

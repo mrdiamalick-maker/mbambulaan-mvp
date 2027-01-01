@@ -716,7 +716,7 @@ export function situationTrace(state: ProductState, situationId: string): { situ
     steps.push({ kind: "decision", label: "Décision", title: decisionLabel(decision.type), detail: decision.rationale, at: decision.decidedAt });
   }
   const coordination = situation.coordinationId ? state.coordinationSpaces.find((c) => c.id === situation.coordinationId) : undefined;
-  if (coordination) steps.push({ kind: "coordination", label: "Coordination", title: (coordination as { title?: string }).title ?? "Espace de coordination ouvert", detail: "Acteurs mobilisés autour de la situation." });
+  if (coordination) steps.push({ kind: "coordination", label: "Guichet", title: (coordination as { title?: string }).title ?? "Espace de coordination ouvert", detail: "Acteurs mobilisés autour de la situation." });
   const initiative = situation.initiativeId ? state.initiatives.find((i) => i.id === situation.initiativeId) : state.initiatives.find((i) => i.situationIds.includes(situation.id));
   if (initiative) steps.push({ kind: "programme", label: "Programme", title: initiative.title, detail: initiative.objective });
   if (situation.result) steps.push({ kind: "resultat", label: "Résultat", title: situation.result, detail: situation.confirmation ?? "Résultat à confirmer.", at: situation.history.find((h) => h.label === "record_result")?.at });
