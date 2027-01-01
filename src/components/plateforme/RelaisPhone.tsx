@@ -103,6 +103,15 @@ export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, on
       await new Promise((r) => window.setTimeout(r, 450));
       setCtx(payload.ctx);
       if (typeof payload.count === "number") setCount(payload.count);
+      // Ce que le relais vient de créer lui-même ne doit pas lui revenir comme « nouveau ».
+      if (payload.action === "signal" || payload.action === "help") {
+        try {
+          const own = await (await fetch(`/api/plateforme/guichet-whatsapp?quai=${encodeURIComponent(quai)}`, { cache: "no-store" })).json();
+          if (own.newest?.key) seenRef.current.add(own.newest.key);
+        } catch {
+          // sans gravité
+        }
+      }
       if (payload.action && ACTION_DONE[payload.action]) { setDone((d) => [ACTION_DONE[payload.action], ...d].slice(0, 4)); onEvent?.(ACTION_DONE[payload.action]); }
       setMessages((m) => [...m, ...(payload.replies as WaOut[]).map(fromOut)]);
     } catch (error) {
