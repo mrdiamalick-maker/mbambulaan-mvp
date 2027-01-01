@@ -15,17 +15,15 @@ interface Account {
 }
 
 const ROLES = [
-  ["partenaire", "Invité espace État : partenaire, facilitateur"],
-  ["institution", "Invité espace État : institution"],
+  ["partenaire", "Invité espace État"],
   ["operateur", "Relais ou CLPA : le Guichet de son quai"],
   ["coordinateur", "Équipe Mbàmbulaan : Guichet et espace État"],
   ["administrateur", "Administration : tout, y compris les accès"]
 ] as const;
 
-const ROLE_LABEL: Record<string, string> = Object.fromEntries(ROLES);
+const ROLE_LABEL: Record<string, string> = { ...Object.fromEntries(ROLES), institution: "Invité espace État" };
 const ROLE_HELP: Record<string, string> = {
-  partenaire: "Voit uniquement l'espace État. Pour présenter le programme.",
-  institution: "Voit uniquement l'espace État. Pour une administration.",
+  partenaire: "Voit uniquement l'espace État : facilitateur, partenaire ou institution.",
   operateur: "Voit le Guichet de son quai : messages, déclarations, tableau de bord.",
   coordinateur: "Voit le Guichet de tous les quais et l'espace État.",
   administrateur: "Voit tout et peut créer ou suspendre des comptes."
