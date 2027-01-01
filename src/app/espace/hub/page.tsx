@@ -119,7 +119,7 @@ export default async function Guichet({ searchParams }: { searchParams: Promise<
           <div className={g.topText}>
             <h1 className={g.title}>{quaiName ? `Guichet de ${quaiName}` : "Le Guichet"}</h1>
             <Link href="/espace/hub?choisir=1" className={g.change}><MapPin size={18} /> {quaiName ? "Changer de quai" : "Tout le littoral · choisir mon quai"}</Link>
-            <Link href="/espace/terrain?cote=relais" className={g.change}><MessageCircle size={18} /> Le même Guichet sur WhatsApp</Link>
+            <Link href="/espace/terrain" className={g.change}><MessageCircle size={18} /> Démo en direct : le pêcheur et le relais sur WhatsApp</Link>
           </div>
           <div className={g.topActions}>
             <HelpButton territoryId={quai} quaiName={quaiName} />

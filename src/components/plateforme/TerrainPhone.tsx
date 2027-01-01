@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import s from "./pf.module.css";
 import t from "./terrain.module.css";
@@ -36,9 +36,15 @@ function suggestions(stage: string | undefined, hint: string[]) {
   return [hint[3], "Menu", "Suivi", "Services", "Oui", "Non"];
 }
 
-export function TerrainPhone() {
-  const [profile, setProfile] = useState(PROFILES[0]);
+export function TerrainPhone({ compact = false, onProfile, onSent, initial = 0 }: { compact?: boolean; onProfile?: (p: (typeof PROFILES)[number]) => void; onSent?: (text: string) => void; initial?: number } = {}) {
+  const [profile, setProfileState] = useState(PROFILES[initial] ?? PROFILES[0]);
+  const setProfile = (p: (typeof PROFILES)[number]) => { setProfileState(p); onProfile?.(p); };
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = tabsRef.current?.querySelector<HTMLElement>("[aria-selected=true]");
+    if (el && tabsRef.current) tabsRef.current.scrollLeft = el.offsetLeft - tabsRef.current.offsetLeft - 8;
+  }, [profile]);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -76,6 +82,7 @@ export function TerrainPhone() {
         if (!known.has(interaction.id) && interaction.rawContent === value && interaction.intent !== "non_classifie") recordSuivi({ type: "interaction", id: interaction.id, label: interaction.rawContent });
       }
       setSnapshot(payload);
+      onSent?.(value);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Envoi impossible.");
     } finally {
@@ -87,10 +94,39 @@ export function TerrainPhone() {
   const stage = snapshot?.conversation?.onboardingStage;
   const chips = suggestions(stage, profile.hint);
 
+  if (compact) {
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }} data-visite="telephone">
+        <div className={t.profiles} role="tablist" aria-label="Téléphone de démonstration" ref={tabsRef}>
+          {PROFILES.map((p) => (
+            <button key={p.address} type="button" role="tab" aria-selected={p.address === profile.address} className={`${t.profile} ${p.address === profile.address ? t.profileOn : ""}`} onClick={() => setProfile(p)}>
+              <span className={t.profileName}>{p.label}</span>
+              <span className={t.profileDetail}>{p.detail}</span>
+            </button>
+          ))}
+        </div>
+
+        <WaPhone
+          title="Mbàmbulaan"
+          subtitle={`Compte professionnel · ${profile.label}, ${profile.detail.toLowerCase()}`}
+          avatar="M"
+          messages={messages.map((m) => ({ id: m.id, from: m.direction === "inbound" ? "me" : "them", text: m.body, at: m.occurredAt }))}
+          onSend={(value) => send(value)}
+          busy={sending}
+          quick={chips}
+          listen
+          voiceSample={chips[0]}
+          empty={<span style={{ alignSelf: "center", textAlign: "center", color: "#54656f", fontSize: 14, padding: "24px 18px" }}>Écrivez « Bonjour » pour commencer, comme un acteur qui découvre Mbàmbulaan. Une fois inscrit, « Menu » montre tout ce qu&apos;il peut faire.</span>}
+        />
+        {error && <p className={s.note} style={{ color: "#C0362C" }}>{error}</p>}
+      </div>
+    );
+  }
+
   return (
     <div className={t.terrainGrid} data-visite="telephone">
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        <div className={t.profiles} role="tablist" aria-label="Téléphone de démonstration">
+        <div className={t.profiles} role="tablist" aria-label="Téléphone de démonstration" ref={tabsRef}>
           {PROFILES.map((p) => (
             <button key={p.address} type="button" role="tab" aria-selected={p.address === profile.address} className={`${t.profile} ${p.address === profile.address ? t.profileOn : ""}`} onClick={() => setProfile(p)}>
               <span className={t.profileName}>{p.label}</span>

@@ -3,7 +3,7 @@ import { SpaceAccessError, sessionForSpace } from "@/server/plateforme-access";
 import { ActionError, captureSignal, guichetHelp, guichetReply, guichetSettle, guichetTransmit, markActorInformed } from "@/server/plateforme-actions";
 import { getState } from "@/server/repository";
 import { guichetBoard } from "@/domain/guichet";
-import { START, relaisItems, relaisMenu, relaisTurn, type RelaisContext, type RelaisStep, type WaOut } from "@/domain/guichet-whatsapp";
+import { START, relaisCard, relaisItems, relaisMenu, relaisTurn, type RelaisContext, type RelaisStep, type WaOut } from "@/domain/guichet-whatsapp";
 
 // Le Guichet par WhatsApp, côté relais d'un quai. Dans la démonstration, les
 // messages du relais arrivent ici au lieu de la ligne WhatsApp ; les actions
@@ -37,7 +37,13 @@ export async function GET(request: NextRequest) {
   try {
     await sessionForSpace("hub");
     const { territory, items } = await quaiItems(request.nextUrl.searchParams.get("quai") ?? "");
-    return NextResponse.json({ replies: [relaisMenu(items, territory.name)], ctx: START, count: items.length });
+    const newest = [...items].sort((a, b) => b.at.localeCompare(a.at))[0];
+    return NextResponse.json({
+      replies: [relaisMenu(items, territory.name)],
+      ctx: START,
+      count: items.length,
+      newest: newest ? { key: newest.key, at: newest.at, card: relaisCard(newest) } : null
+    });
   } catch (error) {
     if (error instanceof SpaceAccessError) return NextResponse.json({ error: "Accès refusé." }, { status: 403 });
     if (error instanceof ActionError) return NextResponse.json({ error: error.message }, { status: 400 });

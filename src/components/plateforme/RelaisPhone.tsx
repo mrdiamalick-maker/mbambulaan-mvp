@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import s from "./pf.module.css";
 import t from "./terrain.module.css";
@@ -30,8 +30,11 @@ let seq = 0;
 const id = () => `wa-${Date.now()}-${seq++}`;
 const fromOut = (out: WaOut): WaMessage => ({ id: id(), from: "them", text: out.text, buttons: out.buttons, at: new Date().toISOString() });
 
-export function RelaisPhone({ quais, initialQuai }: { quais: Array<{ id: string; name: string }>; initialQuai: string }) {
-  const [quai, setQuai] = useState(initialQuai);
+export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, onEvent }: { quais: Array<{ id: string; name: string }>; initialQuai: string; fixedQuai?: string; compact?: boolean; onEvent?: (text: string) => void }) {
+  const [chosen, setQuai] = useState(initialQuai);
+  const quai = fixedQuai ?? chosen;
+  const seenRef = useRef<Set<string>>(new Set());
+  const busyRef = useRef(false);
   const [messages, setMessages] = useState<WaMessage[]>([]);
   const [ctx, setCtx] = useState<RelaisContext>({ step: "menu", seen: [] });
   const [busy, setBusy] = useState(false);
@@ -48,6 +51,7 @@ export function RelaisPhone({ quais, initialQuai }: { quais: Array<{ id: string;
       if (!response.ok) throw new Error(payload.error ?? "Indisponible.");
       setCtx(payload.ctx);
       setCount(payload.count ?? null);
+      seenRef.current = new Set(payload.newest ? [payload.newest.key] : []);
       setMessages([{ id: id(), from: "them", text: "🔔 Nouveau au Guichet.", at: new Date().toISOString() }, ...(payload.replies as WaOut[]).map(fromOut)]);
     } catch (error) {
       setMessages([{ id: id(), from: "them", text: `⚠️ ${error instanceof Error ? error.message : "Indisponible."}` }]);
@@ -58,8 +62,30 @@ export function RelaisPhone({ quais, initialQuai }: { quais: Array<{ id: string;
 
   useEffect(() => { open(quai); }, [quai, open]);
 
+  // En direct : ce qu'un pêcheur vient d'envoyer arrive aussitôt sur ce téléphone.
+  useEffect(() => {
+    if (!compact) return;
+    const timer = window.setInterval(async () => {
+      if (busyRef.current) return;
+      try {
+        const response = await fetch(`/api/plateforme/guichet-whatsapp?quai=${encodeURIComponent(quai)}`, { cache: "no-store" });
+        const payload = await response.json();
+        if (!response.ok || !payload.newest || seenRef.current.has(payload.newest.key)) return;
+        seenRef.current.add(payload.newest.key);
+        setCount(payload.count ?? null);
+        setCtx((c) => ({ step: "item", key: payload.newest.key, seen: [...c.seen, payload.newest.key] }));
+        setMessages((m) => [...m, { id: id(), from: "them", text: "🔔 *Nouveau message au Guichet*", at: new Date().toISOString() }, fromOut(payload.newest.card as WaOut)]);
+        onEvent?.("Le relais reçoit le message sur WhatsApp.");
+      } catch {
+        // on réessaie au prochain tour
+      }
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [compact, quai, onEvent]);
+
   async function send(text: string, voice?: boolean) {
     if (busy) return;
+    busyRef.current = true;
     setMessages((m) => [...m, { id: id(), from: "me", text, voice, at: new Date().toISOString() }]);
     setBusy(true);
     try {
@@ -73,16 +99,31 @@ export function RelaisPhone({ quais, initialQuai }: { quais: Array<{ id: string;
       await new Promise((r) => window.setTimeout(r, 450));
       setCtx(payload.ctx);
       if (typeof payload.count === "number") setCount(payload.count);
-      if (payload.action && ACTION_DONE[payload.action]) setDone((d) => [ACTION_DONE[payload.action], ...d].slice(0, 4));
+      if (payload.action && ACTION_DONE[payload.action]) { setDone((d) => [ACTION_DONE[payload.action], ...d].slice(0, 4)); onEvent?.(ACTION_DONE[payload.action]); }
       setMessages((m) => [...m, ...(payload.replies as WaOut[]).map(fromOut)]);
     } catch (error) {
       setMessages((m) => [...m, { id: id(), from: "them", text: `⚠️ ${error instanceof Error ? error.message : "Envoi impossible."}` }]);
     } finally {
       setBusy(false);
+      busyRef.current = false;
     }
   }
 
   const name = quais.find((q) => q.id === quai)?.name ?? "";
+
+  const phone = (
+    <WaPhone
+      title="Mbàmbulaan · Guichet"
+      subtitle={`Relais de ${name}`}
+      avatar="M"
+      messages={messages}
+      onSend={send}
+      busy={busy}
+      listen
+      voiceSample={VOICE[ctx.step] ?? "Voir la suivante"}
+    />
+  );
+  if (compact) return <div data-visite="telephone-relais">{phone}</div>;
 
   return (
     <div className={t.terrainGrid} data-visite="telephone-relais">

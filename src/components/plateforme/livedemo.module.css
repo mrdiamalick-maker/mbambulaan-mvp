@@ -1,0 +1,42 @@
+/* Démonstration en direct : deux téléphones, et au milieu ce qui se passe. */
+.wrap { display: flex; flex-direction: column; gap: 16px; }
+.grid { display: grid; grid-template-columns: minmax(300px, 380px) minmax(200px, 1fr) minmax(300px, 380px); gap: clamp(16px, 2.5vw, 32px); align-items: start; }
+.col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.colHead { display: flex; gap: 12px; align-items: flex-start; font: 400 15px/1.4 var(--font-ui, Inter), sans-serif; color: #42505e; min-height: 48px; }
+.colHead strong { font: 700 17px/1.3 var(--font-display, Poppins), sans-serif; color: #042442; }
+.step { flex: none; width: 32px; height: 32px; border-radius: 50%; background: #004c93; color: #fff; display: grid; place-items: center; font: 700 15px var(--font-display, Poppins), sans-serif; }
+
+.middle { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 16px; padding-top: 120px; }
+.flow { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.flowLine { width: 100%; height: 3px; border-radius: 2px; background: repeating-linear-gradient(90deg, #009bd1 0 14px, transparent 14px 24px); animation: flow 1.4s linear infinite; background-size: 24px 3px; }
+@keyframes flow { from { background-position: 0 0; } to { background-position: 24px 0; } }
+.flowLabel { font: 600 15px/1.4 var(--font-ui, Inter), sans-serif; color: #004c93; }
+.events { background: #042442; color: #fff; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.eventsTitle { font: 700 12px var(--font-ui, Inter), sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #9fd6f2; }
+.hint { margin: 0; font: 400 14.5px/1.5 var(--font-ui, Inter), sans-serif; color: #c8d6e3; }
+.list { margin: 0; padding: 0 0 0 18px; display: flex; flex-direction: column; gap: 8px; font: 500 14.5px/1.45 var(--font-ui, Inter), sans-serif; }
+.screenLink { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 14px; border: 1.5px solid #dce3ea; background: #fff; color: #004c93; font: 600 15px var(--font-ui, Inter), sans-serif; text-decoration: none; }
+
+.switch { display: none; }
+.tab { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 14px; border: 1.5px solid #dce3ea; background: #fff; color: #042442; font: 700 16px var(--font-display, Poppins), sans-serif; cursor: pointer; position: relative; }
+.tabOn { background: #042442; border-color: #042442; color: #fff; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: #25d366; display: inline-block; }
+
+@media (max-width: 1180px) {
+  .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .middle { grid-column: 1 / -1; grid-row: 2; position: static; padding-top: 0; }
+}
+@media (max-width: 820px) {
+  .switch { display: flex; gap: 10px; position: sticky; top: 0; z-index: 5; background: #f6f6f6; padding: 6px 0; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .col { display: none; }
+  .colOn { display: flex; }
+  .middle { grid-row: auto; }
+}
+
+/* Même hauteur au-dessus des deux téléphones, pour qu'ils soient alignés. */
+.col [role="tablist"] { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; height: 62px; align-items: stretch; }
+.col [role="tablist"]::-webkit-scrollbar { display: none; }
+.col [role="tablist"] > button { flex: none; min-width: 124px; }
+.quaiBox { height: 62px; display: flex; flex-direction: column; justify-content: center; padding: 0 14px; border-radius: 16px; border: 1.5px solid #dce3ea; background: #fff; font: 400 12.5px/1.35 var(--font-ui, Inter), sans-serif; color: #69727d; }
+.quaiBox strong { font: 700 15px var(--font-display, Poppins), sans-serif; color: #042442; }

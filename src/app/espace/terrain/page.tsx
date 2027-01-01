@@ -1,22 +1,18 @@
 import { SpaceVideo } from "@/components/launch/VideoCards";
 import { Shell } from "@/components/plateforme/Shell";
 import { PageHead, pf } from "@/components/plateforme/ui";
-import { TerrainPhone } from "@/components/plateforme/TerrainPhone";
 import { requireSpace } from "@/server/plateforme-access";
 import { SpaceChain } from "@/components/plateforme/SpaceChain";
 import { isBeta } from "@/server/platform-mode";
 import { ActorsValue } from "@/components/plateforme/ActorsValue";
 import { Promises } from "@/components/plateforme/Promises";
-import { RelaisPhone } from "@/components/plateforme/RelaisPhone";
+import { LiveDemo } from "@/components/plateforme/LiveDemo";
 import { getState } from "@/server/repository";
 import { guichetQuais } from "@/domain/guichet";
-import { cookies } from "next/headers";
-import Link from "next/link";
-import g from "@/components/plateforme/guichet.module.css";
 
 export const dynamic = "force-dynamic";
 
-export default async function TerrainPage({ searchParams }: { searchParams: Promise<{ cote?: string }> }) {
+export default async function TerrainPage() {
   const ctx = await requireSpace("terrain", "/espace/terrain");
   if (isBeta()) {
     return (
@@ -35,29 +31,18 @@ export default async function TerrainPage({ searchParams }: { searchParams: Prom
       </Shell>
     );
   }
-  const relais = (await searchParams).cote === "relais";
-  const quais = relais ? guichetQuais(await getState()) : [];
-  const remembered = (await cookies()).get("mbambulaan_quai")?.value;
-  const initialQuai = quais.some((q) => q.id === remembered) ? (remembered as string) : quais.some((q) => q.id === "joal") ? "joal" : quais[0]?.id ?? "";
+  const quais = guichetQuais(await getState());
   return (
     <Shell space="terrain" active="whatsapp" ctx={ctx}>
       <div className={pf.page}>
-        <SpaceChain current="terrain" spaces={ctx.spaces} />
         <PageHead
-          over="Démonstration WhatsApp"
-          title={relais ? "Le relais traite le Guichet sur WhatsApp" : "Le quai parle, Mbàmbulaan comprend"}
-          lead={relais
-            ? "Pas besoin d'aller sur Internet : le relais du quai reçoit ce qui arrive, et le traite en touchant un bouton ou en envoyant un message vocal. Chaque geste arrive au Guichet et chez l'État."
-            : "Choisissez un acteur et écrivez comme lui. Son message arrive au Guichet, qui le traite ; la suite et le résultat reviennent sur ce téléphone. L'appel, le relais et le poste de quai arrivent au même endroit."}
-          aside={<span className={pf.demoTag}>WhatsApp simulé</span>}
+          over="Démonstration en direct"
+          title="Le pêcheur écrit, le relais répond"
+          lead="Deux téléphones, comme dans la vraie vie. Écrivez depuis celui du pêcheur : le message arrive chez le relais du quai, sur son WhatsApp. Sa réponse revient sur le téléphone du pêcheur. Tout est suivi au Guichet."
+          aside={<span className={pf.demoTag}>WhatsApp simulé · aucun envoi réel</span>}
         />
-        <nav className={g.tabs} aria-label="Côté du téléphone" style={{ marginBottom: 20 }}>
-          <Link href="/espace/terrain" className={`${g.tab} ${!relais ? g.tabOn : ""}`} aria-current={!relais ? "page" : undefined}>Le pêcheur écrit</Link>
-          <Link href="/espace/terrain?cote=relais" className={`${g.tab} ${relais ? g.tabOn : ""}`} aria-current={relais ? "page" : undefined}>Le relais traite</Link>
-        </nav>
-        {relais ? <RelaisPhone quais={quais} initialQuai={initialQuai} /> : <TerrainPhone />}
-        {!relais && <Promises />}
-        <SpaceVideo src="/video/niveau-terrain.mp4" poster="/video/niveau-terrain.jpg" title="L'espace Terrain en vidéo" text="environ une minute" />
+        <LiveDemo quais={quais} />
+        <SpaceVideo src="/video/niveau-terrain.mp4" poster="/video/niveau-terrain.jpg" title="Le quai, sur WhatsApp, en vidéo" text="environ une minute" />
       </div>
     </Shell>
   );
