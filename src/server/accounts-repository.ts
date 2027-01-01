@@ -1,5 +1,6 @@
 import "server-only";
 
+import { timingSafeEqual } from "node:crypto";
 import postgres from "postgres";
 import type { Role } from "@/domain/types";
 import { hashPassword, verifyPassword } from "@/server/password";
@@ -257,7 +258,8 @@ async function persist(account: StoredAccount) {
     update mbambulaan_accounts set
       failed_attempts = ${account.failedAttempts},
       locked_until = ${account.lockedUntil},
-      last_login_at = ${account.lastLoginAt}
+      last_login_at = ${account.lastLoginAt},
+      password_hash = ${account.passwordHash}
     where id = ${account.id}
   `;
 }
@@ -267,6 +269,15 @@ async function persist(account: StoredAccount) {
 // gestion des accès).
 export function isDemoAccount(account: Pick<Account, "id">) {
   return account.id.startsWith("acc-demo-");
+}
+
+function matchesBootstrapAdmin(stored: StoredAccount, password: string) {
+  const email = process.env.MBAMBULAAN_ADMIN_EMAIL?.trim().toLowerCase();
+  const expected = process.env.MBAMBULAAN_ADMIN_PASSWORD;
+  if (!email || !expected || expected.length < 10 || stored.email !== email || stored.role !== "administrateur") return false;
+  const a = Buffer.from(password);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 export type LoginFailure = "identifiants_invalides" | "compte_suspendu" | "compte_verrouille";
@@ -285,7 +296,13 @@ export async function verifyLogin(email: string, password: string): Promise<{ ac
     return { error: "compte_verrouille" };
   }
 
-  const valid = await verifyPassword(password, stored.passwordHash);
+  let valid = await verifyPassword(password, stored.passwordHash);
+  // L'administrateur qui a oublié son mot de passe le change lui-même dans
+  // Vercel (MBAMBULAAN_ADMIN_PASSWORD) : le nouveau remplace l'ancien.
+  if (!valid && matchesBootstrapAdmin(stored, password)) {
+    stored.passwordHash = await hashPassword(password);
+    valid = true;
+  }
   if (!valid) {
     stored.failedAttempts += 1;
     if (stored.failedAttempts >= MAX_ATTEMPTS) {
