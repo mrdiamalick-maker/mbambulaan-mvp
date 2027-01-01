@@ -20,10 +20,21 @@ const UI = {
       { title: "Le Guichet traite", text: "Le Guichet, c\u2019est l\u2019accueil de chaque quai, sur WhatsApp et à l\u2019écran. Le relais, le CLPA ou l\u2019équipe répond, envoie à l\u2019État ou règle. Rien ne se perd." },
       { title: "L\u2019État décide", text: "Il voit chaque quai sur la carte, décide sur des faits, et la personne est prévenue du résultat." }
     ],
+    servicesOver: "Services à impact", servicesH2: "Agir pour un quai, dès aujourd\u2019hui.",
+    servicesP: "Chaque service fait vivre le quai : une part revient aux gens du quai, le reste finance le programme, sans aucun endettement.",
+    servicesAll: "Tous les services",
+    services: [
+      { key: "visite", icon: "🚶🏾", title: "Visiter un quai", text: "L\u2019arrivée des pirogues, la transformation, la dégustation, guidées par des jeunes du quai.", cta: "Réserver" },
+      { key: "commande", icon: "🐟", title: "Du quai à l\u2019assiette", text: "Les produits des femmes transformatrices, achetés au juste prix.", cta: "Commander" },
+      { key: "parrainage", icon: "🤝🏾", title: "Parrainer un quai", text: "Pour la diaspora et les entreprises : du matériel utile, suivi jusqu\u2019au quai.", cta: "Parrainer" },
+      { key: "jumelage", icon: "🔗", title: "Jumeler deux quais", text: "Deux quais, ou une ville et un quai, qui partagent leurs savoir-faire.", cta: "Proposer" },
+      { key: "atelier", icon: "🎓", title: "Ateliers et formations", text: "Sécurité en mer, hygiène, gestion : des formations courtes, sur place.", cta: "Demander" },
+      { key: "recit", icon: "🎙️", title: "Raconter la filière", text: "Reportages et récits, faits avec les gens du quai, qui en sont les auteurs.", cta: "Proposer" }
+    ],
     pledgesOver: "Nos engagements", pledgesH2: "Un outil public, sobre et digne de confiance.",
     pledges: [
       { title: "Gratuit", text: "pour les gens du quai." },
-      { title: "Jamais pour contrôler", text: "ni pour sanctionner : les informations servent la prévention et la décision." },
+      { title: "Au service du quai", text: "les informations servent d\u2019abord la sécurité, la prévention et de meilleures décisions, dans un cadre fixé avec l\u2019État." },
       { title: "Sans endettement", text: "pas de prêt, pas d\u2019intérêts." },
       { title: "Rien d\u2019inventé", text: "aucun résultat n\u2019est annoncé avant d\u2019être réel." }
     ],
@@ -47,7 +58,7 @@ const UI = {
     publicNote: "Un programme d\u2019intérêt public, conçu par Mbàmbulaan et proposé à l\u2019État et à la filière.",
     pilot: "Devenir partenaire pilote",
     footerTag: "Du quai à la décision. Un programme de développement de la pêche artisanale et de l\u2019économie maritime, proposé à l\u2019État.",
-    fPlatform: "Le programme en action", navServices: "Services à impact", navVideos: "Vidéos", servicesOver: "Services à impact", servicesH2: "Des services qui font vivre les quais, ouverts dès maintenant.", servicesP: "La mission passe d\u2019abord : les revenus des services reviennent en partie au quai et font vivre le programme. Sans endettement.", servicesCta: "Voir les services", track: "Suivre ma demande", fTour: "Visite guidée", fProgramme: "Programme", fWrite: "Nous écrire", fReport: "Signaler une situation",
+    fPlatform: "Le programme en action", navServices: "Services à impact", navVideos: "Vidéos", servicesCta: "Voir les services", track: "Suivre ma demande", fTour: "Visite guidée", fProgramme: "Programme", fWrite: "Nous écrire", fReport: "Signaler une situation",
     fBottom: "Une initiative sénégalaise · Plateforme conçue par Epic Conseil · Dakar", fLegal: "Mentions légales", fPrivacy: "Confidentialité"
   },
   en: {
@@ -63,10 +74,21 @@ const UI = {
       { title: "The Guichet handles it", text: "The Guichet is each landing site\u2019s front desk, on WhatsApp and on screen. The relay, the CLPA or the team replies, passes it on to the State or settles it. Nothing gets lost." },
       { title: "The State decides", text: "It sees every landing site on the map, decides on facts, and the person is told the result." }
     ],
+    servicesOver: "Impact services", servicesH2: "Act for a landing site, starting today.",
+    servicesP: "Every service keeps the landing site alive: a share goes to the people of the landing site, the rest funds the programme, with no debt at all.",
+    servicesAll: "All services (in French)",
+    services: [
+      { key: "visite", icon: "🚶🏾", title: "Visit a landing site", text: "The pirogues coming in, processing, tasting, guided by young people from the site.", cta: "Book" },
+      { key: "commande", icon: "🐟", title: "From the quay to the plate", text: "Products from women processors, bought at a fair price.", cta: "Order" },
+      { key: "parrainage", icon: "🤝🏾", title: "Sponsor a landing site", text: "For the diaspora and companies: useful equipment, followed all the way to the site.", cta: "Sponsor" },
+      { key: "jumelage", icon: "🔗", title: "Twin two landing sites", text: "Two sites, or a town and a site, sharing their know-how.", cta: "Propose" },
+      { key: "atelier", icon: "🎓", title: "Workshops and training", text: "Safety at sea, hygiene, management: short, on-site training.", cta: "Ask" },
+      { key: "recit", icon: "🎙️", title: "Tell the sector's story", text: "Reports and stories, made with the people of the site, who are their authors.", cta: "Propose" }
+    ],
     pledgesOver: "Our commitments", pledgesH2: "A public tool, sober and trustworthy.",
     pledges: [
       { title: "Free", text: "for people on the landing site." },
-      { title: "Never to control", text: "or to sanction: information serves prevention and decision-making." },
+      { title: "In service of the landing site", text: "information serves safety, prevention and better decisions first, within a framework set with the State." },
       { title: "No debt", text: "no loans, no interest." },
       { title: "Nothing made up", text: "no result is announced before it is real." }
     ],
@@ -90,7 +112,7 @@ const UI = {
     publicNote: "A public-interest programme, designed by Mbàmbulaan and proposed to the State and the sector.",
     pilot: "Become a pilot partner",
     footerTag: "From the landing site to the decision. A development programme for artisanal fishing and the maritime economy, proposed to the State.",
-    fPlatform: "The programme in action", navServices: "Impact services (FR)", navVideos: "Videos (FR)", servicesOver: "Impact services", servicesH2: "Services that keep landing sites alive, open now.", servicesP: "The mission comes first: part of the revenue goes back to the landing site, the rest keeps the programme running. No debt.", servicesCta: "See the services (FR)", track: "Track my request (FR)", fTour: "Guided tour", fProgramme: "Programme", fWrite: "Contact us", fReport: "Report a situation",
+    fPlatform: "The programme in action", navServices: "Impact services (FR)", navVideos: "Videos (FR)", servicesCta: "See the services (FR)", track: "Track my request (FR)", fTour: "Guided tour", fProgramme: "Programme", fWrite: "Contact us", fReport: "Report a situation",
     fBottom: "A Senegalese initiative · Platform designed by Epic Conseil · Dakar", fLegal: "Legal notice", fPrivacy: "Privacy"
   }
 } as const;
@@ -169,6 +191,27 @@ export function LaunchPage({ lang = "fr" }: { lang?: "fr" | "en" }) {
                 </li>
               ))}
             </ol>
+          </div>
+        </section>
+
+        <section id="services" className={h.section} style={{ scrollMarginTop: 72, background: "#f6f6f6" }}>
+          <div className={s.wrap}>
+            <div className={h.head}>
+              <span className={s.over}>{T.servicesOver}</span>
+              <h2 className={h.h2}>{T.servicesH2}</h2>
+              <p className={h.p}>{T.servicesP}</p>
+            </div>
+            <div className={h.services}>
+              {T.services.map((svc) => (
+                <a key={svc.key} href={`/filiere/demande?service=${svc.key}`} className={h.service}>
+                  <span className={h.serviceIco} aria-hidden="true">{svc.icon}</span>
+                  <h3 className={h.h3}>{svc.title}</h3>
+                  <p className={h.serviceText}>{svc.text}</p>
+                  <span className={h.serviceCta}>{svc.cta} <ArrowRight size={16} /></span>
+                </a>
+              ))}
+            </div>
+            <Link href="/filiere" className={h.secondary} style={{ marginTop: 24, display: "inline-flex" }}>{T.servicesAll}</Link>
           </div>
         </section>
 

@@ -65,7 +65,7 @@ export const QUESTIONS: Array<{ q: string; a: string[] }> = [
       "Être entendu, et savoir ce que devient sa demande : on revient toujours vers la personne.",
       "Une alerte rapide quand une pirogue ne rentre pas, une mise en relation pour la glace ou une panne.",
       "L'accès aux gilets, aux formations et aux financements de l'État, expliqués dans sa langue.",
-      "C'est gratuit, et les informations ne servent jamais à contrôler ni à sanctionner."
+      "C'est gratuit, et les informations servent d'abord sa sécurité, la prévention et l'aide."
     ]
   },
   {

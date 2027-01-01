@@ -77,7 +77,7 @@ export const PROMISES = [
   { title: "C'est gratuit", text: "Signaler, demander, être mis en relation : rien à payer pour les acteurs du quai." },
   { title: "Dans votre langue", text: "Par la voix, dans la langue de votre quai. Le relais vous connaît et vous répond comme vous parlez." },
   { title: "On vous répond toujours", text: "Chaque signalement reçoit une suite, et vous en êtes informé." },
-  { title: "Vos informations ne servent pas contre vous", text: "Mbàmbulaan ne suit personne et ne sert pas à contrôler ni à sanctionner. Elles servent la prévention et l'aide." },
+  { title: "Vos informations sont protégées", text: "Elles servent d'abord votre sécurité, la prévention et l'aide, dans un cadre fixé avec l'État." },
   { title: "Votre nom reste à vous", text: "Vous décidez s'il apparaît. Ce qui remonte à l'État, ce sont des situations, pas des dossiers sur des personnes." },
   { title: "Pas de politique", text: "Mbàmbulaan sert le lien entre le quai et l'État, quel que soit le gouvernement." }
 ];
