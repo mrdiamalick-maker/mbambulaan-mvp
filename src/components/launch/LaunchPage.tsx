@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Inbox, Landmark, MessageCircle, PlayCircle, ShieldCheck } from "lucide-react";
-import { HeroChat } from "./HeroChat";
+import { ArrowRight, ArrowUpRight, Inbox, Landmark, MessageCircle, PlayCircle, ShieldCheck } from "lucide-react";
 import s from "./launch.module.css";
 import { PARTNERS } from "./home-content";
 import h from "./home.module.css";
@@ -138,10 +137,15 @@ export function LaunchPage({ lang = "fr" }: { lang?: "fr" | "en" }) {
                 <Link href="/connexion" className={h.ghostCta}>{T.access}</Link>
               </div>
               <span className={h.ctaNote}>{T.ctaNote}</span>
-              <a href={T.video} target="_blank" rel="noopener" className={h.videoLink}><PlayCircle size={18} /> {T.videoLabel}</a>
             </div>
-            <div className={h.heroPhone}>
-              <HeroChat lang={lang} />
+            <div id="video" className={h.videoBox} style={{ scrollMarginTop: 90 }}>
+              <video className={h.video} controls preload="metadata" poster={T.poster} playsInline>
+                <source src={T.video} type="video/mp4" />
+              </video>
+              <span className={h.videoLabel}>
+                <PlayCircle size={16} /> {T.videoLabel}
+                <a href={T.videoAltHref} target="_blank" rel="noopener" lang={T.otherLang} className={h.videoAlt}>{T.videoAlt} <ArrowUpRight size={14} /></a>
+              </span>
             </div>
           </div>
         </section>
