@@ -1,3 +1,4 @@
+import { AMOUNTS as APPUI_AMOUNTS, CAGNOTTES as APPUI_CAGNOTTES, EVENTS as APPUI_EVENTS, GOALS as APPUI_GOALS, QUAIS as APPUI_QUAIS } from "./appuis";
 import { uid } from "./uid";
 import type {
   AuditEntry,
@@ -113,6 +114,7 @@ const transitions: Record<
     | "create_community_post"
     | "convert_post"
     | "record_quai_declaration"
+    | "record_appui"
     | "flag_price"
     | "create_decision"
     | "record_evidence"
@@ -420,6 +422,32 @@ function applyOpportunityCommand(state: ProductState, command: Extract<Command, 
     )
   };
   return withAudit(next, command.actorId, "opportunite", opportunity.id, command.type, `${serviceRequest.quantityKg} kg orientés et résultat enregistré${relayDetail}`);
+}
+
+// Appuis (démonstration) : une contribution, une réservation ou une
+// cagnotte proposée. Montants et choix bornés ; on garde les 500 derniers.
+function applyAppui(state: ProductState, command: Extract<Command, { type: "record_appui" }>): ProductState {
+  const log = state.appuis ?? { gifts: [], bookings: [], proposals: [] };
+  const at = timestamp();
+  const keep = <T,>(list: T[]) => list.slice(-500);
+  if (command.action === "give") {
+    const known = APPUI_CAGNOTTES.some((c) => c.id === command.cagnotteId) || log.proposals.some((p) => p.id === command.cagnotteId);
+    if (!known || !command.cagnotteId) throw new Error("Cagnotte inconnue.");
+    if (!APPUI_AMOUNTS.includes(command.amount ?? -1)) throw new Error("Montant non prévu.");
+    return { ...state, appuis: { ...log, gifts: keep([...log.gifts, { id: id("gift"), cagnotteId: command.cagnotteId, amount: command.amount!, at }]) } };
+  }
+  if (command.action === "book") {
+    const event = APPUI_EVENTS.find((e) => e.id === command.eventId);
+    if (!event) throw new Error("Atelier inconnu.");
+    const taken = event.booked + log.bookings.filter((b) => b.eventId === event.id).length;
+    if (taken >= event.seats) throw new Error("Complet.");
+    return { ...state, appuis: { ...log, bookings: keep([...log.bookings, { id: id("book"), eventId: event.id, at }]) } };
+  }
+  const title = command.title?.trim() ?? "";
+  if (title.length < 3 || title.length > 80) throw new Error("Indiquez le matériel (3 à 80 caractères).");
+  if (!APPUI_QUAIS.includes(command.quai ?? "")) throw new Error("Quai non prévu.");
+  if (!APPUI_GOALS.includes(command.goal ?? -1)) throw new Error("Montant non prévu.");
+  return { ...state, appuis: { ...log, proposals: keep([...log.proposals, { id: id("cag-new"), quai: command.quai!, title, goal: command.goal!, at, actorId: command.actorId }]) } };
 }
 
 const DECLARATION_KINDS = new Set(["sorties", "debarquement", "prix", "sensibilisation"]);
@@ -1228,6 +1256,9 @@ export function applyCommand(state: ProductState, command: Command): ProductStat
   }
   if (command.type === "record_quai_declaration") {
     return applyQuaiDeclaration(state, command);
+  }
+  if (command.type === "record_appui") {
+    return applyAppui(state, command);
   }
   if (command.type === "flag_price") {
     const price = state.priceObservations.find((item) => item.id === command.priceId);

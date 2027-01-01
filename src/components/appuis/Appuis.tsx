@@ -2,14 +2,22 @@
 
 import { useState } from "react";
 import { CalendarDays, Check, Copy, MapPin, Plus, Users } from "lucide-react";
-import { CAGNOTTES, CAGNOTTE_STEPS, EVENTS, EVENT_KIND, cagnotteMessage, eventReminder, fcfa, percent, stepIndex, type Cagnotte, type QuaiEvent } from "@/domain/appuis";
+import { AMOUNTS, CAGNOTTE_STEPS, EVENT_KIND, GOALS, QUAIS, cagnotteMessage, eventReminder, fcfa, percent, stepIndex, type Cagnotte, type QuaiEvent } from "@/domain/appuis";
 import a from "./appuis.module.css";
 
 // Cagnottes de matériel et ateliers, en démonstration. Côté public, on
 // contribue ou on réserve ; côté Guichet, on suit, on partage sur WhatsApp
-// et on propose un nouveau besoin. Rien n'est payé ni enregistré.
+// et on propose un nouveau besoin. Rien n'est payé ; tout est conservé.
 
-const AMOUNTS = [5_000, 10_000, 25_000, 50_000];
+type Data = { cagnottes: Cagnotte[]; events: QuaiEvent[] };
+
+async function post(body: Record<string, unknown>): Promise<Data> {
+  const res = await fetch("/api/appuis", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error ?? "Impossible pour le moment.");
+  return json as Data;
+}
+
 const dayFmt = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "long" });
 const hourFmt = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Dakar" });
 
@@ -49,10 +57,12 @@ function Share({ text }: { text: string }) {
   );
 }
 
-function CagnotteCard({ c, mode, onGive }: { c: Cagnotte; mode: "public" | "guichet"; onGive: (id: string, amount: number) => void }) {
+function CagnotteCard({ c, mode, onGive }: { c: Cagnotte; mode: "public" | "guichet"; onGive: (id: string, amount: number) => Promise<void> }) {
   const [giving, setGiving] = useState(false);
   const [amount, setAmount] = useState(10_000);
   const [done, setDone] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
   const full = c.collected >= c.goal;
   return (
     <article className={a.card}>
@@ -83,9 +93,10 @@ function CagnotteCard({ c, mode, onGive }: { c: Cagnotte; mode: "public" | "guic
             {AMOUNTS.map((v) => <button key={v} type="button" className={`${a.chip} ${amount === v ? a.chipOn : ""}`} aria-pressed={amount === v} onClick={() => setAmount(v)}>{fcfa(v)}</button>)}
           </div>
           <div className={a.row}>
-            <button type="button" className={a.primary} onClick={() => { onGive(c.id, amount); setGiving(false); setDone(amount); }}>Confirmer {fcfa(amount)}</button>
+            <button type="button" className={a.primary} disabled={busy} onClick={async () => { setBusy(true); setErr(null); try { await onGive(c.id, amount); setGiving(false); setDone(amount); } catch (e) { setErr(e instanceof Error ? e.message : "Impossible pour le moment."); } finally { setBusy(false); } }}>{busy ? "…" : `Confirmer ${fcfa(amount)}`}</button>
             <button type="button" className={a.ghost} onClick={() => setGiving(false)}>Annuler</button>
           </div>
+          {err && <p className={a.err} role="alert">{err}</p>}
           <p className={a.demo}>Démonstration : aucun paiement n&apos;est fait.</p>
         </div>
       )}
@@ -95,8 +106,9 @@ function CagnotteCard({ c, mode, onGive }: { c: Cagnotte; mode: "public" | "guic
   );
 }
 
-function EventCard({ e, mode, onBook }: { e: QuaiEvent; mode: "public" | "guichet"; onBook: (id: string) => void }) {
+function EventCard({ e, mode, onBook }: { e: QuaiEvent; mode: "public" | "guichet"; onBook: (id: string) => Promise<void> }) {
   const [booked, setBooked] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
   const left = e.seats - e.booked;
   const date = new Date(e.date);
   return (
@@ -116,36 +128,41 @@ function EventCard({ e, mode, onBook }: { e: QuaiEvent; mode: "public" | "guiche
       </ul>
       <div className={a.progress} aria-hidden="true"><span style={{ width: `${Math.round((e.booked / e.seats) * 100)}%` }} /></div>
       <p className={a.small}>{e.booked} inscrits · {left > 0 ? `${left} place${left > 1 ? "s" : ""} restante${left > 1 ? "s" : ""}` : "complet"}</p>
-      {mode === "public" && !booked && left > 0 && <button type="button" className={a.primary} onClick={() => { onBook(e.id); setBooked(true); }}>Réserver ma place</button>}
+      {mode === "public" && !booked && left > 0 && <button type="button" className={a.primary} onClick={async () => { setErr(null); try { await onBook(e.id); setBooked(true); } catch (x) { setErr(x instanceof Error ? x.message : "Impossible pour le moment."); } }}>Réserver ma place</button>}
+      {err && <p className={a.err} role="alert">{err}</p>}
       {mode === "public" && booked && <p className={a.ok}><Check size={16} /> Place réservée (démonstration). Un rappel vous sera envoyé sur WhatsApp.</p>}
       {mode === "guichet" && <Share text={eventReminder(e)} />}
     </article>
   );
 }
 
-function Propose({ onAdd }: { onAdd: (c: Cagnotte) => void }) {
+function Propose({ onAdd }: { onAdd: (p: { title: string; quai: string; goal: number }) => Promise<void> }) {
+  const [err, setErr] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [quai, setQuai] = useState("Yoff");
   const [goal, setGoal] = useState(1_000_000);
   if (!open) return <button type="button" className={a.primary} onClick={() => setOpen(true)}><Plus size={18} /> Proposer une cagnotte</button>;
   return (
-    <form className={`${a.card} ${a.form}`} onSubmit={(ev) => { ev.preventDefault(); if (!title.trim()) return; onAdd({ id: `cag-new-${Date.now()}`, quaiId: quai.toLowerCase(), quai, icon: "🛠️", title: title.trim(), why: "Besoin proposé au Guichet, à vérifier avec le CLPA avant l'ouverture.", goal, collected: 0, contributions: 0, from: [], step: "collecte" }); setOpen(false); setTitle(""); }}>
+    <form className={`${a.card} ${a.form}`} onSubmit={async (ev) => { ev.preventDefault(); if (!title.trim()) return; setErr(null); try { await onAdd({ title: title.trim(), quai, goal }); setOpen(false); setTitle(""); } catch (x) { setErr(x instanceof Error ? x.message : "Impossible pour le moment."); } }}>
       <h3 className={a.h3}>Un nouveau besoin de matériel</h3>
       <label className={a.field}>Quel matériel ?<input className={a.input} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex. une balance de quai" required maxLength={80} /></label>
-      <label className={a.field}>Pour quel quai ?<select className={a.input} value={quai} onChange={(e) => setQuai(e.target.value)}>{["Yoff", "Kayar", "Joal-Fadiouth", "Mbour", "Saint-Louis", "Hann"].map((q) => <option key={q}>{q}</option>)}</select></label>
-      <label className={a.field}>Montant à réunir<select className={a.input} value={goal} onChange={(e) => setGoal(Number(e.target.value))}>{[500_000, 1_000_000, 2_500_000, 5_000_000].map((v) => <option key={v} value={v}>{fcfa(v)}</option>)}</select></label>
+      <label className={a.field}>Pour quel quai ?<select className={a.input} value={quai} onChange={(e) => setQuai(e.target.value)}>{QUAIS.map((q) => <option key={q}>{q}</option>)}</select></label>
+      <label className={a.field}>Montant à réunir<select className={a.input} value={goal} onChange={(e) => setGoal(Number(e.target.value))}>{GOALS.map((v) => <option key={v} value={v}>{fcfa(v)}</option>)}</select></label>
       <div className={a.row}><button type="submit" className={a.primary}>Ajouter</button><button type="button" className={a.ghost} onClick={() => setOpen(false)}>Annuler</button></div>
-      <p className={a.demo}>Démonstration : rien n&apos;est enregistré.</p>
+      {err && <p className={a.err} role="alert">{err}</p>}
+      <p className={a.demo}>La cagnotte apparaît aussitôt, à vérifier avec le CLPA avant de la faire connaître.</p>
     </form>
   );
 }
 
-export function Appuis({ mode }: { mode: "public" | "guichet" }) {
-  const [cagnottes, setCagnottes] = useState(CAGNOTTES);
-  const [events, setEvents] = useState(EVENTS);
-  const give = (id: string, amount: number) => setCagnottes((list) => list.map((c) => (c.id === id ? { ...c, collected: c.collected + amount, contributions: c.contributions + 1 } : c)));
-  const book = (id: string) => setEvents((list) => list.map((e) => (e.id === id ? { ...e, booked: Math.min(e.seats, e.booked + 1) } : e)));
+export function Appuis({ mode, initial }: { mode: "public" | "guichet"; initial: Data }) {
+  const [cagnottes, setCagnottes] = useState(initial.cagnottes);
+  const [events, setEvents] = useState(initial.events);
+  const apply = (d: Data) => { setCagnottes(d.cagnottes); setEvents(d.events); };
+  const give = async (id: string, amount: number) => apply(await post({ action: "give", cagnotteId: id, amount }));
+  const book = async (id: string) => apply(await post({ action: "book", eventId: id }));
+  const propose = async (p: { title: string; quai: string; goal: number }) => apply(await post({ action: "propose", ...p }));
   const collected = cagnottes.reduce((n, c) => n + c.collected, 0);
   const booked = events.reduce((n, e) => n + e.booked, 0);
   return (
@@ -163,7 +180,7 @@ export function Appuis({ mode }: { mode: "public" | "guichet" }) {
             <h2 className={a.h2}>Cagnottes de matériel</h2>
             <p className={a.text}>Un besoin réel du quai, un montant clair, et la preuve à la fin : photo du matériel et reçu.</p>
           </div>
-          {mode === "guichet" && <Propose onAdd={(c) => setCagnottes((list) => [c, ...list])} />}
+          {mode === "guichet" && <Propose onAdd={propose} />}
         </div>
         <div className={a.grid}>{cagnottes.map((c) => <CagnotteCard key={c.id} c={c} mode={mode} onGive={give} />)}</div>
       </section>
@@ -177,7 +194,7 @@ export function Appuis({ mode }: { mode: "public" | "guichet" }) {
         </div>
         <div className={a.grid}>{events.map((e) => <EventCard key={e.id} e={e} mode={mode} onBook={book} />)}</div>
       </section>
-      <p className={a.demo}>Données de démonstration : montants, contributions et inscriptions sont simulés.</p>
+      <p className={a.demo}>Démonstration : aucun paiement. Les montants de départ sont simulés ; ce que vous ajoutez est conservé.</p>
     </div>
   );
 }

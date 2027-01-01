@@ -2154,6 +2154,8 @@ export interface ProductState {
   // des chiffres du jour, par quai, jamais par personne. Elles alimentent
   // l'espace État. Optionnel : les états enregistrés avant n'en ont pas.
   quaiDeclarations?: QuaiDeclaration[];
+  // Appuis aux quais (démonstration) : contributions, réservations, cagnottes proposées.
+  appuis?: AppuisLog;
   scarcity: ScarcityIndicator[];
   sustainability: SustainabilityAssessment[];
   communityPosts: CommunityPost[];
@@ -2285,6 +2287,17 @@ export type Command =
   | { type: "accept_opportunity"; opportunityId: string; actorId: string; onBehalfOfActorId?: string }
   | { type: "complete_logistics"; opportunityId: string; actorId: string; onBehalfOfActorId?: string }
   | { type: "create_community_post"; actorId: string; territoryId: string; category: CommunityPost["category"]; title: string; body: string }
+  | {
+      type: "record_appui";
+      actorId: string;
+      action: "give" | "book" | "propose";
+      cagnotteId?: string;
+      amount?: number;
+      eventId?: string;
+      quai?: string;
+      title?: string;
+      goal?: number;
+    }
   | {
       type: "record_quai_declaration";
       actorId: string;
@@ -2837,3 +2850,9 @@ export type CommandInput = Command extends infer Item
     ? Omit<Item, "actorId">
     : never
   : never;
+
+export interface AppuisLog {
+  gifts: Array<{ id: string; cagnotteId: string; amount: number; at: string }>;
+  bookings: Array<{ id: string; eventId: string; at: string }>;
+  proposals: Array<{ id: string; quai: string; title: string; goal: number; at: string; actorId: string }>;
+}

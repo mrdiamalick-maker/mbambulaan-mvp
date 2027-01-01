@@ -2,6 +2,8 @@ import { Shell } from "@/components/plateforme/Shell";
 import { pf } from "@/components/plateforme/ui";
 import { requireSpace } from "@/server/plateforme-access";
 import { Appuis } from "@/components/appuis/Appuis";
+import { mergeAppuis } from "@/domain/appuis";
+import { getState } from "@/server/repository";
 import g from "@/components/plateforme/guichet.module.css";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +21,7 @@ export default async function AppuisGuichet() {
             <p className={pf.lead}>Cagnottes de matériel, ateliers et événements : suivre, partager sur WhatsApp, proposer un besoin.</p>
           </div>
         </div>
-        <Appuis mode="guichet" />
+        <Appuis mode="guichet" initial={mergeAppuis((await getState()).appuis)} />
       </div>
     </Shell>
   );

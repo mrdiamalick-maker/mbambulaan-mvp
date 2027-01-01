@@ -34,6 +34,10 @@ export const CAGNOTTES: Cagnotte[] = [
   { id: "cag-fumoir-mbour", quaiId: "mbour", quai: "Mbour", icon: "🔥", title: "Un fumoir amélioré pour les transformatrices", why: "Moins de bois, moins de fumée respirée, un poisson fumé de meilleure qualité.", goal: 5_200_000, collected: 1_560_000, contributions: 37, from: [{ label: "Entreprises", share: 45 }, { label: "Diaspora", share: 40 }, { label: "Particuliers au Sénégal", share: 15 }], step: "collecte" }
 ];
 
+export const AMOUNTS = [5_000, 10_000, 25_000, 50_000];
+export const GOALS = [500_000, 1_000_000, 2_500_000, 5_000_000];
+export const QUAIS = ["Yoff", "Kayar", "Joal-Fadiouth", "Mbour", "Saint-Louis", "Hann"];
+
 export type EventKind = "atelier" | "formation" | "journee" | "en-ligne";
 
 export interface QuaiEvent {
@@ -110,4 +114,17 @@ export function eventReminder(e: QuaiEvent) {
     "",
     "Répondez « 1 » pour confirmer votre place, « 2 » si vous ne pouvez plus venir."
   ].join("\n");
+}
+
+// Ajoute aux données de démonstration ce que les visiteurs et l'équipe ont
+// fait (contributions, réservations, cagnottes proposées), conservé sur le serveur.
+export function mergeAppuis(log?: { gifts: Array<{ cagnotteId: string; amount: number }>; bookings: Array<{ eventId: string }>; proposals: Array<{ id: string; quai: string; title: string; goal: number }> }) {
+  const gifts = log?.gifts ?? [];
+  const proposals: Cagnotte[] = (log?.proposals ?? []).slice().reverse().map((p) => ({ id: p.id, quaiId: p.quai.toLowerCase(), quai: p.quai, icon: "🛠️", title: p.title, why: "Besoin proposé au Guichet, à vérifier avec le CLPA avant l'ouverture.", goal: p.goal, collected: 0, contributions: 0, from: [], step: "collecte" }));
+  const cagnottes = [...proposals, ...CAGNOTTES].map((c) => {
+    const mine = gifts.filter((g) => g.cagnotteId === c.id);
+    return { ...c, collected: c.collected + mine.reduce((n, g) => n + g.amount, 0), contributions: c.contributions + mine.length };
+  });
+  const events = EVENTS.map((e) => ({ ...e, booked: Math.min(e.seats, e.booked + (log?.bookings ?? []).filter((b) => b.eventId === e.id).length) }));
+  return { cagnottes, events };
 }
