@@ -4,7 +4,7 @@ import { dispatch, getState } from "@/server/repository";
 import { canRole } from "@/server/permissions";
 import { processInboundWhatsappMessage } from "@/server/whatsapp-inbound";
 import type { Session } from "@/server/session";
-import type { Infrastructure, Command, DecisionType, Priority, Signal } from "@/domain/types";
+import type { Infrastructure, Command, DecisionType, Priority, QuaiDeclarationKind, QuaiQuantityBand, Signal } from "@/domain/types";
 
 // Actions de la Coordination, opéré par l'équipe Mbàmbulaan. Chaque action passe par
 // une commande du domaine (dispatch) et par le même contrôle de rôle que le
@@ -221,6 +221,16 @@ export async function markActorInformed(session: Session, situationId: string, c
 export async function recordDecision(session: Session, situationId: string, decisionType: DecisionType, rationale: string) {
   if (!rationale.trim()) throw new ActionError("Expliquez la décision en une phrase.");
   await run(session, { type: "create_decision", situationId, actorId: session.actorId, decisionType, rationale: rationale.trim() });
+}
+
+// ---------- Déclarations du relais (chiffres du jour, par quai) ----------
+export async function recordQuaiDeclaration(
+  session: Session,
+  territoryId: string,
+  declaration: { kind: QuaiDeclarationKind; pirogues?: number; speciesIds?: string[]; quantityBand?: QuaiQuantityBand; priceFcfaKg?: number; people?: number; topic?: string },
+  channel: "whatsapp" | "guichet"
+) {
+  await run(session, { type: "record_quai_declaration", actorId: session.actorId, territoryId, channel, ...declaration });
 }
 
 // ---------- Registre des infrastructures (réel) ----------

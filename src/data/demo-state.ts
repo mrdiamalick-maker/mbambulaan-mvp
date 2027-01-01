@@ -1,4 +1,4 @@
-import type { CollectiveNeed, Finding, Learning, Outcome, ProductState, Result, Role, Signal, Situation, SituationStatus, TrustLevel } from "@/domain/types";
+import type { CollectiveNeed, Finding, Learning, Outcome, ProductState, QuaiDeclaration, QuaiDeclarationKind, Result, Role, Signal, Situation, SituationStatus, TrustLevel } from "@/domain/types";
 import { applyCommand } from "@/domain/rules";
 import { deriveDatasetReferenceAt, detectImpairedInfrastructureAlerts, signalCrossingAlertToFindingDraft } from "@/domain/signal-crossing";
 
@@ -2554,6 +2554,23 @@ export function createDemoState(): ProductState {
       { id: "sust-missirah-crevette", lotId: "lot-missirah-demo-1-2", provenanceComplete: true, practice: "Méthode de collecte déclarée", zone: "Zone estuarienne de Missirah", status: "vigilance", reasons: ["Provenance et chaîne de remise documentées", "Aucune certification environnementale attachée au lot"], recommendation: "Maintenir les preuves de provenance et de conservation sans transformer la traçabilité en allégation de durabilité", trust: "documentee" },
       ...generatedSustainability
     ],
+    // Déclarations des relais (simulation) : les chiffres du jour, par quai.
+    quaiDeclarations: [
+      ["joal", "sorties", { pirogues: 62 }], ["joal", "debarquement", { pirogues: 58, speciesIds: ["sp-sardinelle", "sp-ethmalose"], quantityBand: "plus_5000" }], ["joal", "prix", { speciesIds: ["sp-sardinelle"], priceFcfaKg: 900 }],
+      ["kayar", "sorties", { pirogues: 85 }], ["kayar", "debarquement", { pirogues: 80, speciesIds: ["sp-sardinelle", "sp-maquereau"], quantityBand: "plus_5000" }], ["kayar", "sensibilisation", { people: 40, topic: "Sécurité en mer et gilets" }],
+      ["mbour", "sorties", { pirogues: 47 }], ["mbour", "prix", { speciesIds: ["sp-thiof"], priceFcfaKg: 3500 }],
+      ["saint-louis", "sorties", { pirogues: 38 }], ["saint-louis", "debarquement", { pirogues: 36, speciesIds: ["sp-sardinelle"], quantityBand: "2000_5000" }]
+    ].map(([territoryId, kind, values], index) => ({
+      id: `decl-demo-${index + 1}`,
+      territoryId: territoryId as string,
+      kind: kind as QuaiDeclarationKind,
+      day: now.slice(0, 10),
+      ...(values as Partial<QuaiDeclaration>),
+      authorActorId: `act-relais-${territoryId as string}`,
+      channel: "whatsapp" as const,
+      createdAt: now,
+      trust: "declaree" as const
+    })),
     communityPosts: [
       { id: "post-glace", authorId: "act-operateur", territoryId: "joal", community: "Infrastructures et services", category: "alerte", title: "Machine à glace arrêtée à Joal", body: "Le poste de quai confirme l’indisponibilité depuis 08:10.", createdAt: now, status: "transforme", convertedObjectId: "sit-glace", comments: [{ id: "comment-1", authorId: "act-prestataire", body: "Technicien mobilisable avant midi." }] },
       { id: "post-sard", authorId: "act-mareyeur", territoryId: "mbour", community: "Opportunités territoriales", category: "opportunite", title: "Sardinelle disponible à Mbour", body: "Lot vérifié de qualité B, orientation rapide souhaitée.", createdAt: now, status: "publie", comments: [] },

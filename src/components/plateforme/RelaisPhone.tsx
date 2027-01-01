@@ -16,14 +16,18 @@ const ACTION_DONE: Record<string, string> = {
   settle: "C'est réglé : la carte passe dans « Fini » au Guichet.",
   inform: "La personne est notée comme prévenue.",
   signal: "Le problème est arrivé dans « À faire » au Guichet.",
-  help: "Une demande d'aide urgente est arrivée chez l'équipe."
+  help: "Une demande d'aide urgente est arrivée chez l'équipe.",
+  declare: "La déclaration du relais arrive dans l'espace de l'État."
 };
 
 const VOICE: Record<string, string> = {
   signaler: "La pompe à eau du quai est en panne depuis ce matin",
   repondre: "Bien reçu, on passe vous voir cet après-midi",
   regle: "Le technicien est venu, la machine marche",
-  etat: "Il faut une nouvelle machine, la réparation ne suffit plus"
+  etat: "Il faut une nouvelle machine, la réparation ne suffit plus",
+  decl_sorties: "Quarante-deux pirogues sont sorties ce matin, 42",
+  decl_deb_pirogues: "38",
+  decl_sensi_personnes: "30 personnes"
 };
 
 let seq = 0;

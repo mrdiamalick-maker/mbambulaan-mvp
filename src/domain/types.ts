@@ -216,6 +216,26 @@ export interface FishingTrip {
 // poisson à travers Landing/CatchLine, ServiceRequest, PriceObservation,
 // ScarcityIndicator, sans jamais toucher aux `id` déjà référencés par ces
 // objets (mandat §7, "CRITICAL: Do not replace existing Species ids").
+export type QuaiDeclarationKind = "sorties" | "debarquement" | "prix" | "sensibilisation";
+export type QuaiQuantityBand = "moins_500" | "500_2000" | "2000_5000" | "plus_5000";
+
+export interface QuaiDeclaration {
+  id: string;
+  territoryId: string;
+  kind: QuaiDeclarationKind;
+  day: string; // AAAA-MM-JJ
+  pirogues?: number;
+  speciesIds?: string[];
+  quantityBand?: QuaiQuantityBand;
+  priceFcfaKg?: number;
+  people?: number;
+  topic?: string;
+  authorActorId: string;
+  channel: "whatsapp" | "guichet";
+  createdAt: string;
+  trust: "declaree";
+}
+
 export interface Species {
   id: string;
   // code (§4) — identifiant technique STABLE et indépendant du libellé
@@ -2130,6 +2150,10 @@ export interface ProductState {
   evidences: Evidence[];
   communications: Communication[];
   priceObservations: PriceObservation[];
+  // Déclarations simples du relais d'un quai (par WhatsApp ou à l'écran) :
+  // des chiffres du jour, par quai, jamais par personne. Elles alimentent
+  // l'espace État. Optionnel : les états enregistrés avant n'en ont pas.
+  quaiDeclarations?: QuaiDeclaration[];
   scarcity: ScarcityIndicator[];
   sustainability: SustainabilityAssessment[];
   communityPosts: CommunityPost[];
@@ -2261,6 +2285,19 @@ export type Command =
   | { type: "accept_opportunity"; opportunityId: string; actorId: string; onBehalfOfActorId?: string }
   | { type: "complete_logistics"; opportunityId: string; actorId: string; onBehalfOfActorId?: string }
   | { type: "create_community_post"; actorId: string; territoryId: string; category: CommunityPost["category"]; title: string; body: string }
+  | {
+      type: "record_quai_declaration";
+      actorId: string;
+      territoryId: string;
+      kind: QuaiDeclarationKind;
+      channel: QuaiDeclaration["channel"];
+      pirogues?: number;
+      speciesIds?: string[];
+      quantityBand?: QuaiQuantityBand;
+      priceFcfaKg?: number;
+      people?: number;
+      topic?: string;
+    }
   // convert_post reste couplé Signal+Situation (chemin legacy préservé
   // tel quel, LOT 0.1) : CommunityPost.convertedObjectId pointe déjà vers
   // une Situation réelle et alimente le bloc "pont public ↔ privé" de

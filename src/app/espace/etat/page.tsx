@@ -11,6 +11,7 @@ import { isBeta } from "@/server/platform-mode";
 import { SpaceChain } from "@/components/plateforme/SpaceChain";
 import { alertsWithNames, decisionQueue, territorySummaries } from "@/domain/plateforme";
 import v from "./vue.module.css";
+import { declarationText, quaiDeclarationBoard } from "@/domain/quai-declarations";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,7 @@ export default async function EtatVueNationale() {
   const week = voices(state).filter((x) => now - new Date(x.at).getTime() < 7 * 86_400_000).length;
   const critical = territories.filter((t) => t.health === "critique");
   const { points, totals } = atlasData(state);
+  const declarations = quaiDeclarationBoard(state);
 
   return (
     <Shell space="etat" active="vue" ctx={ctx} counts={{ decisions: queue.length }}>
@@ -51,6 +53,36 @@ export default async function EtatVueNationale() {
         )}
 
         <AtlasPro points={points} totals={totals} />
+
+        <section className={pf.card} id="declarations">
+          <div>
+            <span className={pf.over}>Les chiffres du jour, déclarés par les relais</span>
+            <h2 className={pf.cardTitle} style={{ marginTop: 4 }}>Ce que déclarent les quais</h2>
+            <p className={pf.cardSub}>Envoyés par WhatsApp par le relais de chaque quai : des chiffres par quai, jamais par personne. Statut : déclaré, pas encore vérifié.</p>
+          </div>
+          {declarations.length === 0 ? (
+            <p className={pf.cardSub}>Aucune déclaration pour le moment.</p>
+          ) : (
+            <div className={pf.tableBox}>
+              <table className={pf.table}>
+                <thead>
+                  <tr><th>Quai</th><th>Sorties</th><th>Débarquement</th><th>Prix</th><th>Sensibilisation</th></tr>
+                </thead>
+                <tbody>
+                  {declarations.map(({ territoryId, territory, row }) => (
+                    <tr key={territoryId}>
+                      <td style={{ fontWeight: 600, color: "#042442" }}>{territory}</td>
+                      <td>{row.sorties ? declarationText(state, row.sorties) : "—"}</td>
+                      <td>{row.debarquement ? declarationText(state, row.debarquement) : "—"}</td>
+                      <td>{row.prix ? declarationText(state, row.prix) : "—"}</td>
+                      <td>{row.sensibilisation ? declarationText(state, row.sensibilisation) : "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
 
         {alerts.length > 0 && (
           <section className={v.block}>

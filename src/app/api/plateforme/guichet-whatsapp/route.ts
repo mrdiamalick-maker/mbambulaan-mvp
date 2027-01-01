@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SpaceAccessError, sessionForSpace } from "@/server/plateforme-access";
-import { ActionError, captureSignal, guichetHelp, guichetReply, guichetSettle, guichetTransmit, markActorInformed } from "@/server/plateforme-actions";
+import { ActionError, captureSignal, guichetHelp, guichetReply, guichetSettle, guichetTransmit, markActorInformed, recordQuaiDeclaration } from "@/server/plateforme-actions";
 import { getState } from "@/server/repository";
 import { guichetBoard } from "@/domain/guichet";
-import { START, relaisCard, relaisItems, relaisMenu, relaisTurn, type RelaisContext, type RelaisStep, type WaOut } from "@/domain/guichet-whatsapp";
+import { HELP_OUT, RELAIS_STEPS, START, relaisCard, relaisItems, relaisMenu, relaisTurn, type RelaisContext, type RelaisStep, type WaOut } from "@/domain/guichet-whatsapp";
+import { declarationSpecies } from "@/domain/quai-declarations";
 
 // Le Guichet par WhatsApp, côté relais d'un quai. Dans la démonstration, les
 // messages du relais arrivent ici au lieu de la ligne WhatsApp ; les actions
@@ -11,7 +12,7 @@ import { START, relaisCard, relaisItems, relaisMenu, relaisTurn, type RelaisCont
 
 export const dynamic = "force-dynamic";
 
-const STEPS = new Set<RelaisStep>(["menu", "item", "repondre", "etat", "regle", "regle_comment", "signaler"]);
+const STEPS = new Set<RelaisStep>(RELAIS_STEPS);
 
 function readContext(raw: unknown): RelaisContext {
   if (!raw || typeof raw !== "object") return { ...START };
@@ -22,7 +23,18 @@ function readContext(raw: unknown): RelaisContext {
     step,
     seen,
     key: typeof value.key === "string" ? value.key : undefined,
-    result: typeof value.result === "string" ? value.result.slice(0, 300) : undefined
+    result: typeof value.result === "string" ? value.result.slice(0, 300) : undefined,
+    decl: readDecl(value.decl)
+  };
+}
+
+function readDecl(raw: unknown): RelaisContext["decl"] {
+  if (!raw || typeof raw !== "object") return undefined;
+  const v = raw as Record<string, unknown>;
+  return {
+    pirogues: typeof v.pirogues === "number" && Number.isInteger(v.pirogues) ? v.pirogues : undefined,
+    speciesIds: Array.isArray(v.speciesIds) ? v.speciesIds.filter((x): x is string => typeof x === "string").slice(0, 10) : undefined,
+    topic: typeof v.topic === "string" ? v.topic.slice(0, 120) : undefined
   };
 }
 
@@ -30,7 +42,7 @@ async function quaiItems(quai: string) {
   const state = await getState();
   const territory = state.territories.find((t) => t.id === quai);
   if (!territory) throw new ActionError("Quai inconnu.");
-  return { territory, items: relaisItems(guichetBoard(state).lists.afaire, quai) };
+  return { territory, items: relaisItems(guichetBoard(state).lists.afaire, quai), species: declarationSpecies(state) };
 }
 
 export async function GET(request: NextRequest) {
@@ -39,7 +51,7 @@ export async function GET(request: NextRequest) {
     const { territory, items } = await quaiItems(request.nextUrl.searchParams.get("quai") ?? "");
     const newest = [...items].sort((a, b) => b.at.localeCompare(a.at))[0];
     return NextResponse.json({
-      replies: [relaisMenu(items, territory.name)],
+      replies: [relaisMenu(items, territory.name), HELP_OUT],
       ctx: START,
       count: items.length,
       newest: newest ? { key: newest.key, at: newest.at, card: relaisCard(newest) } : null
@@ -56,8 +68,8 @@ export async function POST(request: NextRequest) {
     const session = await sessionForSpace("hub");
     const body = (await request.json()) as { quai?: string; text?: string; ctx?: unknown };
     const text = typeof body.text === "string" ? body.text.slice(0, 1000) : "";
-    const { territory, items } = await quaiItems(typeof body.quai === "string" ? body.quai : "");
-    const turn = relaisTurn(items, territory.name, text, readContext(body.ctx));
+    const { territory, items, species } = await quaiItems(typeof body.quai === "string" ? body.quai : "");
+    const turn = relaisTurn(items, territory.name, text, readContext(body.ctx), species);
     let replies: WaOut[] = turn.replies;
     const action = turn.action;
     try {
@@ -66,6 +78,7 @@ export async function POST(request: NextRequest) {
       if (action?.kind === "settle") await guichetSettle(session, action.key, action.text, action.informedBy, action.territoryId);
       if (action?.kind === "inform") await markActorInformed(session, action.situationId, action.informedBy);
       if (action?.kind === "help") await guichetHelp(session, territory.id, "Demande envoyée par WhatsApp.");
+      if (action?.kind === "declare") await recordQuaiDeclaration(session, territory.id, action.declaration, "whatsapp");
       if (action?.kind === "signal") {
         await captureSignal(session, {
           channel: "terrain",

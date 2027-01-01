@@ -1,6 +1,7 @@
 import { uid } from "./uid";
 import type {
   AuditEntry,
+  QuaiDeclaration,
   Command,
   Commitment,
   Communication,
@@ -111,6 +112,7 @@ const transitions: Record<
     | "complete_logistics"
     | "create_community_post"
     | "convert_post"
+    | "record_quai_declaration"
     | "flag_price"
     | "create_decision"
     | "record_evidence"
@@ -418,6 +420,48 @@ function applyOpportunityCommand(state: ProductState, command: Extract<Command, 
     )
   };
   return withAudit(next, command.actorId, "opportunite", opportunity.id, command.type, `${serviceRequest.quantityKg} kg orientés et résultat enregistré${relayDetail}`);
+}
+
+const DECLARATION_KINDS = new Set(["sorties", "debarquement", "prix", "sensibilisation"]);
+const QUANTITY_BANDS = new Set(["moins_500", "500_2000", "2000_5000", "plus_5000"]);
+
+// Une déclaration du relais : des chiffres du jour pour un quai. Bornes
+// simples, pour qu'une faute de frappe ne devienne pas une donnée absurde.
+function applyQuaiDeclaration(state: ProductState, command: Extract<Command, { type: "record_quai_declaration" }>) {
+  if (!state.territories.some((t) => t.id === command.territoryId)) throw new Error("Quai inconnu.");
+  if (!DECLARATION_KINDS.has(command.kind)) throw new Error("Déclaration inconnue.");
+  const whole = (value: number | undefined, max: number, label: string) => {
+    if (value === undefined) return undefined;
+    if (!Number.isInteger(value) || value < 0 || value > max) throw new Error(`${label} : écrivez un nombre entre 0 et ${max}.`);
+    return value;
+  };
+  const pirogues = whole(command.pirogues, 2000, "Nombre de pirogues");
+  const people = whole(command.people, 5000, "Nombre de personnes");
+  const priceFcfaKg = whole(command.priceFcfaKg, 50000, "Prix au kilo");
+  const speciesIds = (command.speciesIds ?? []).filter((sid) => state.species.some((sp) => sp.id === sid));
+  if (command.quantityBand && !QUANTITY_BANDS.has(command.quantityBand)) throw new Error("Quantité inconnue.");
+  if ((command.kind === "sorties" || command.kind === "debarquement") && pirogues === undefined) throw new Error("Indiquez le nombre de pirogues.");
+  if (command.kind === "prix" && (priceFcfaKg === undefined || speciesIds.length !== 1)) throw new Error("Indiquez l'espèce et le prix au kilo.");
+  if (command.kind === "sensibilisation" && people === undefined) throw new Error("Indiquez le nombre de personnes.");
+  const createdAt = timestamp();
+  const declaration: QuaiDeclaration = {
+    id: id("decl"),
+    territoryId: command.territoryId,
+    kind: command.kind,
+    day: createdAt.slice(0, 10),
+    pirogues,
+    speciesIds: speciesIds.length ? speciesIds : undefined,
+    quantityBand: command.quantityBand,
+    priceFcfaKg,
+    people,
+    topic: command.topic?.trim().slice(0, 120) || undefined,
+    authorActorId: command.actorId,
+    channel: command.channel,
+    createdAt,
+    trust: "declaree"
+  };
+  const next = { ...state, quaiDeclarations: [declaration, ...(state.quaiDeclarations ?? [])] };
+  return withAudit(next, command.actorId, "declaration", declaration.id, command.type, `Déclaration ${command.kind}`);
 }
 
 function applyCommunityCommand(state: ProductState, command: Extract<Command, { type: "create_community_post" | "convert_post" }>) {
@@ -1181,6 +1225,9 @@ export function applyCommand(state: ProductState, command: Command): ProductStat
   }
   if (command.type === "create_community_post" || command.type === "convert_post") {
     return applyCommunityCommand(state, command);
+  }
+  if (command.type === "record_quai_declaration") {
+    return applyQuaiDeclaration(state, command);
   }
   if (command.type === "flag_price") {
     const price = state.priceObservations.find((item) => item.id === command.priceId);

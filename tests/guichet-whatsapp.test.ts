@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { createDemoState } from "../src/data/demo-state";
 import { GUICHET_REPLIES, GUICHET_RESULTS, guichetBoard } from "../src/domain/guichet";
 import { START, relaisItems, relaisTurn } from "../src/domain/guichet-whatsapp";
+import { declarationSpecies, declarationText, quaiDeclarationBoard, readChoices, readNumber } from "../src/domain/quai-declarations";
+import { applyCommand } from "../src/domain/rules";
 
 const state = createDemoState();
 const items = relaisItems(guichetBoard(state).lists.afaire, "joal");
@@ -62,5 +64,47 @@ test("Guichet WhatsApp : signaler, demander de l'aide, et jamais laissé sans r�
   assert.deepEqual(relaisTurn(items, "Joal-Fadiouth", "aide").action, { kind: "help" });
   const lost = relaisTurn(items, "Joal-Fadiouth", "zzz");
   assert.match(lost.replies[0].text, /pas compris/);
-  assert.ok(lost.replies[0].buttons?.includes("Appeler l'équipe"));
+  assert.ok(lost.replies.some((r) => r.buttons?.includes("Appeler l'équipe")), "le bouton d'aide est toujours là");
+});
+
+const species = declarationSpecies(state);
+
+test("Déclarations WhatsApp : pirogues sorties, en un chiffre", () => {
+  const menu = relaisTurn(items, "Joal-Fadiouth", "Déclarer la journée", START, species);
+  assert.equal(menu.ctx.step, "decl_menu");
+  const ask = relaisTurn(items, "Joal-Fadiouth", "1", menu.ctx, species);
+  assert.equal(ask.ctx.step, "decl_sorties");
+  const done = relaisTurn(items, "Joal-Fadiouth", "40 pirogues", ask.ctx, species);
+  assert.deepEqual(done.action, { kind: "declare", declaration: { kind: "sorties", pirogues: 40 } });
+  assert.equal(done.ctx.step, "menu");
+  const zero = relaisTurn(items, "Joal-Fadiouth", "0", ask.ctx, species);
+  assert.deepEqual(zero.action, { kind: "declare", declaration: { kind: "sorties", pirogues: 0 } }, "0 pirogue est un vrai chiffre (mauvais temps)");
+});
+
+test("Déclarations WhatsApp : débarquement avec espèces et quantité", () => {
+  let turn = relaisTurn(items, "Joal-Fadiouth", "2", { ...START }, species);
+  turn = relaisTurn(items, "Joal-Fadiouth", "2", turn.ctx, species);
+  assert.equal(turn.ctx.step, "decl_deb_pirogues");
+  turn = relaisTurn(items, "Joal-Fadiouth", "35", turn.ctx, species);
+  turn = relaisTurn(items, "Joal-Fadiouth", "1 et 6", turn.ctx, species);
+  turn = relaisTurn(items, "Joal-Fadiouth", "4", turn.ctx, species);
+  assert.deepEqual(turn.action, { kind: "declare", declaration: { kind: "debarquement", pirogues: 35, speciesIds: [species[0].id, species[5].id], quantityBand: "plus_5000" } });
+});
+
+test("Déclarations WhatsApp : un mauvais chiffre redemande, sans rien enregistrer", () => {
+  const ask = relaisTurn(items, "Joal-Fadiouth", "1", { ...START, step: "decl_menu", decl: {} }, species);
+  const bad = relaisTurn(items, "Joal-Fadiouth", "beaucoup", ask.ctx, species);
+  assert.equal(bad.action, undefined);
+  assert.equal(bad.ctx.step, "decl_sorties");
+  assert.equal(readNumber("environ 1 500 francs"), 1500);
+  assert.deepEqual(readChoices("1, 3 et 9", 8), [1, 3]);
+});
+
+test("Déclarations : enregistrées par quai, visibles côté État, bornées", () => {
+  const next = applyCommand(state, { type: "record_quai_declaration", actorId: "act-relais-joal", territoryId: "joal", kind: "prix", channel: "whatsapp", speciesIds: ["sp-thiof"], priceFcfaKg: 3400 });
+  const board = quaiDeclarationBoard(next);
+  const joal = board.find((r) => r.territoryId === "joal")!;
+  assert.equal(declarationText(next, joal.row.prix!).replace(/\s/g, " "), "Thiof : 3 400 FCFA le kilo");
+  assert.throws(() => applyCommand(state, { type: "record_quai_declaration", actorId: "act-relais-joal", territoryId: "joal", kind: "sorties", channel: "whatsapp", pirogues: 99999 }));
+  assert.throws(() => applyCommand(state, { type: "record_quai_declaration", actorId: "act-relais-joal", territoryId: "nulle-part", kind: "sorties", channel: "whatsapp", pirogues: 3 }));
 });

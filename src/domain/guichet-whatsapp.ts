@@ -5,14 +5,26 @@
 // action faire ; le serveur exécute l'action avec les mêmes contrôles.
 
 import { GUICHET_REPLIES, GUICHET_RESULTS, GUICHET_STATE_REASONS, type GuichetItem } from "./guichet";
+import { DECLARATION_KINDS, QUANTITY_BANDS, SENSITIZATION_TOPICS, readChoices, readNumber } from "./quai-declarations";
+import type { QuaiDeclarationKind, QuaiQuantityBand } from "./types";
 
-export type RelaisStep = "menu" | "item" | "repondre" | "etat" | "regle" | "regle_comment" | "signaler";
+export type RelaisStep =
+  | "menu" | "item" | "repondre" | "etat" | "regle" | "regle_comment" | "signaler"
+  | "decl_menu" | "decl_sorties" | "decl_deb_pirogues" | "decl_deb_especes" | "decl_deb_quantite"
+  | "decl_prix_espece" | "decl_prix_montant" | "decl_sensi_sujet" | "decl_sensi_personnes";
+
+export const RELAIS_STEPS: RelaisStep[] = [
+  "menu", "item", "repondre", "etat", "regle", "regle_comment", "signaler",
+  "decl_menu", "decl_sorties", "decl_deb_pirogues", "decl_deb_especes", "decl_deb_quantite",
+  "decl_prix_espece", "decl_prix_montant", "decl_sensi_sujet", "decl_sensi_personnes"
+];
 
 export interface RelaisContext {
   step: RelaisStep;
   key?: string;
   seen: string[];
   result?: string;
+  decl?: { pirogues?: number; speciesIds?: string[]; topic?: string };
 }
 
 export interface WaOut {
@@ -26,7 +38,13 @@ export type RelaisAction =
   | { kind: "settle"; key: string; text: string; informedBy: string; territoryId?: string; actor: string }
   | { kind: "inform"; situationId: string; informedBy: string; actor: string }
   | { kind: "signal"; text: string }
-  | { kind: "help" };
+  | { kind: "help" }
+  | {
+      kind: "declare";
+      declaration: { kind: QuaiDeclarationKind; pirogues?: number; speciesIds?: string[]; quantityBand?: QuaiQuantityBand; priceFcfaKg?: number; people?: number; topic?: string };
+    };
+
+export type RelaisSpecies = Array<{ id: string; label: string }>;
 
 export interface RelaisTurn {
   replies: WaOut[];
@@ -36,7 +54,9 @@ export interface RelaisTurn {
 
 export const START: RelaisContext = { step: "menu", seen: [] };
 
-const MENU_BUTTONS = ["Voir la suivante", "Signaler un problème", "Appeler l'équipe"];
+const MENU_BUTTONS = ["Voir la suivante", "Déclarer la journée", "Signaler un problème"];
+export const HELP_OUT: WaOut = { text: "Besoin d'aide ?", buttons: ["Appeler l'équipe"] };
+const AFTER_DECL = ["Déclarer autre chose", "Menu"];
 const AFTER_BUTTONS = ["Voir la suivante", "Menu"];
 
 const norm = (text: string) =>
@@ -58,7 +78,7 @@ export function relaisMenu(items: GuichetItem[], quaiName: string): WaOut {
   const line = todo === 0
     ? "Rien à faire pour le moment."
     : `Vous avez *${todo}* chose${todo > 1 ? "s" : ""} à faire${urgent ? `, dont *${urgent} urgente${urgent > 1 ? "s" : ""}*` : ""}.`;
-  return { text: `*Guichet de ${quaiName}*\n\n${line}\n\nTouchez un bouton, ou envoyez un message vocal.`, buttons: MENU_BUTTONS };
+  return { text: `*Guichet de ${quaiName}*\n\n${line}\n\nTouchez un bouton, ou envoyez un message vocal.\nPensez aussi à déclarer les chiffres du jour.`, buttons: MENU_BUTTONS };
 }
 
 export function relaisCard(item: GuichetItem): WaOut {
@@ -99,20 +119,106 @@ const SAYS = {
   help: /^(appeler l equipe|aide|au secours|equipe|appeler|help|je n y arrive pas)\b/,
   reply: /^(repondre|reponse|reponds)\b/,
   state: /^(envoyer a l etat|etat|l etat|envoyer)\b/,
-  settle: /^(c est regle|regle|c est fait|fini|termine)\b/
+  settle: /^(c est regle|regle|c est fait|fini|termine)\b/,
+  declare: /^(declarer la journee|declarer autre chose|declarer|declaration|chiffres du jour)\b/
 };
 
-export function relaisTurn(items: GuichetItem[], quaiName: string, input: string, ctx: RelaisContext = START): RelaisTurn {
+function declarationMenu(ctx: RelaisContext): RelaisTurn {
+  const list = DECLARATION_KINDS.map((k, i) => `${i + 1}. ${k.icon} ${k.label}`).join("\n");
+  return { replies: [{ text: `Que voulez-vous déclarer ?\n\n${list}\n\n_Touchez un chiffre._` }], ctx: { ...ctx, step: "decl_menu", key: undefined, decl: {} } };
+}
+
+const numberedList = (labels: string[]) => labels.map((l, i) => `${i + 1}. ${l}`).join("\n");
+
+function declarationTurn(text: string, said: string, ctx: RelaisContext, quaiName: string, species: RelaisSpecies): RelaisTurn | undefined {
+  const decl = ctx.decl ?? {};
+  const again = (message: string): RelaisTurn => ({ replies: [{ text: message }], ctx });
+  const done = (summary: string, declaration: Extract<RelaisAction, { kind: "declare" }>["declaration"]): RelaisTurn => ({
+    replies: [{ text: `✅ Noté pour ${quaiName} : ${summary}.\nMerci ! Ce chiffre va à l'espace de l'État.`, buttons: AFTER_DECL }],
+    ctx: { ...START, seen: ctx.seen },
+    action: { kind: "declare", declaration }
+  });
+  const speciesLabels = species.map((sp) => sp.label);
+  switch (ctx.step) {
+    case "decl_menu": {
+      const n = readChoices(said, DECLARATION_KINDS.length)[0];
+      const kind = n ? DECLARATION_KINDS[n - 1].kind : undefined;
+      if (kind === "sorties") return { replies: [{ text: "🚤 Combien de pirogues sont sorties aujourd'hui ?\n_Écrivez un nombre, par exemple 40._" }], ctx: { ...ctx, step: "decl_sorties" } };
+      if (kind === "debarquement") return { replies: [{ text: "🐟 Combien de pirogues sont rentrées aujourd'hui ?\n_Écrivez un nombre._" }], ctx: { ...ctx, step: "decl_deb_pirogues" } };
+      if (kind === "prix") return { replies: [{ text: `💰 Pour quelle espèce ?\n\n${numberedList(speciesLabels)}\n\n_Touchez un chiffre._` }], ctx: { ...ctx, step: "decl_prix_espece" } };
+      if (kind === "sensibilisation") return { replies: [{ text: `📣 Sur quel sujet ?\n\n${numberedList(SENSITIZATION_TOPICS)}\n\n_Touchez un chiffre._` }], ctx: { ...ctx, step: "decl_sensi_sujet" } };
+      return again("Touchez un chiffre de 1 à 4.");
+    }
+    case "decl_sorties": {
+      const n = readNumber(said);
+      if (n === undefined || n > 2000) return again("Écrivez le nombre de pirogues, par exemple 40.");
+      return done(`${n} pirogue${n > 1 ? "s" : ""} sortie${n > 1 ? "s" : ""} aujourd'hui`, { kind: "sorties", pirogues: n });
+    }
+    case "decl_deb_pirogues": {
+      const n = readNumber(said);
+      if (n === undefined || n > 2000) return again("Écrivez le nombre de pirogues rentrées, par exemple 35.");
+      return { replies: [{ text: `Quelles espèces surtout ?\n\n${numberedList(speciesLabels)}\n\n_Touchez un ou plusieurs chiffres, par exemple : 1 3._` }], ctx: { ...ctx, step: "decl_deb_especes", decl: { ...decl, pirogues: n } } };
+    }
+    case "decl_deb_especes": {
+      const picks = readChoices(said, species.length);
+      if (picks.length === 0) return again("Touchez un ou plusieurs chiffres de la liste, par exemple : 1 3.");
+      return {
+        replies: [{ text: `À peu près combien, en tout ?\n\n${numberedList(QUANTITY_BANDS.map((b) => b.label))}\n\n_Touchez un chiffre._` }],
+        ctx: { ...ctx, step: "decl_deb_quantite", decl: { ...decl, speciesIds: picks.map((i) => species[i - 1].id) } }
+      };
+    }
+    case "decl_deb_quantite": {
+      const n = readChoices(said, QUANTITY_BANDS.length)[0];
+      if (!n) return again("Touchez un chiffre de 1 à 4.");
+      const band = QUANTITY_BANDS[n - 1];
+      const names = (decl.speciesIds ?? []).map((sid) => species.find((sp) => sp.id === sid)?.label.split(" (")[0]).filter(Boolean).join(", ");
+      return done(`${decl.pirogues} pirogues rentrées · ${names} · ${band.label.toLowerCase()}`, { kind: "debarquement", pirogues: decl.pirogues, speciesIds: decl.speciesIds, quantityBand: band.band });
+    }
+    case "decl_prix_espece": {
+      const n = readChoices(said, species.length)[0];
+      if (!n) return again("Touchez le chiffre de l'espèce.");
+      return { replies: [{ text: `Quel prix au kilo pour ${species[n - 1].label.split(" (")[0]}, en francs CFA ?\n_Écrivez un nombre, par exemple 1500._` }], ctx: { ...ctx, step: "decl_prix_montant", decl: { ...decl, speciesIds: [species[n - 1].id] } } };
+    }
+    case "decl_prix_montant": {
+      const n = readNumber(said);
+      if (n === undefined || n < 50 || n > 50000) return again("Écrivez le prix au kilo en francs CFA, par exemple 1500.");
+      const name = species.find((sp) => sp.id === decl.speciesIds?.[0])?.label.split(" (")[0] ?? "";
+      return done(`${name} à ${n.toLocaleString("fr-FR")} FCFA le kilo`, { kind: "prix", speciesIds: decl.speciesIds, priceFcfaKg: n });
+    }
+    case "decl_sensi_sujet": {
+      const n = readChoices(said, SENSITIZATION_TOPICS.length)[0];
+      const topic = n ? SENSITIZATION_TOPICS[n - 1] : text.trim();
+      if (!topic) return again("Touchez un chiffre de la liste.");
+      return { replies: [{ text: "Combien de personnes environ ont été informées ?\n_Écrivez un nombre._" }], ctx: { ...ctx, step: "decl_sensi_personnes", decl: { ...decl, topic } } };
+    }
+    case "decl_sensi_personnes": {
+      const n = readNumber(said);
+      if (n === undefined || n > 5000) return again("Écrivez le nombre de personnes, par exemple 25.");
+      return done(`${n} personnes informées · ${(decl.topic ?? "").toLowerCase()}`, { kind: "sensibilisation", people: n, topic: decl.topic });
+    }
+    default:
+      return undefined;
+  }
+}
+
+export function relaisTurn(items: GuichetItem[], quaiName: string, input: string, ctx: RelaisContext = START, species: RelaisSpecies = []): RelaisTurn {
   const text = input.trim();
   const said = norm(text);
   const item = ctx.key ? items.find((i) => i.key === ctx.key) : undefined;
-  const menu = (): RelaisTurn => ({ replies: [relaisMenu(items, quaiName)], ctx: { ...START, seen: ctx.seen } });
+  const menu = (): RelaisTurn => ({ replies: [relaisMenu(items, quaiName), HELP_OUT], ctx: { ...START, seen: ctx.seen } });
+  const declaring = ctx.step.startsWith("decl_");
 
   // Ce qui marche partout, à n'importe quel moment.
   if (SAYS.help.test(said) || said === "9") {
     return { replies: [{ text: "📞 C'est noté. L'équipe Mbàmbulaan vous rappelle très vite.", buttons: AFTER_BUTTONS }], ctx: { ...START, seen: ctx.seen }, action: { kind: "help" } };
   }
-  if (SAYS.menu.test(said) && ctx.step !== "signaler") return menu();
+  // En pleine déclaration, un chiffre est une réponse ; « 0 » reste le menu, sauf quand on compte des pirogues.
+  const countingZero = said === "0" && (ctx.step === "decl_sorties" || ctx.step === "decl_deb_pirogues");
+  if (SAYS.menu.test(said) && ctx.step !== "signaler" && !(declaring && /^\d/.test(said) && (said !== "0" || countingZero))) return menu();
+
+  // Les déclarations du jour.
+  const declared = declarationTurn(text, said, ctx, quaiName, species);
+  if (declared) return declared;
 
   // Une réponse attendue (phrase toute prête ou texte libre).
   if (ctx.step === "repondre" && item) {
@@ -163,10 +269,10 @@ export function relaisTurn(items: GuichetItem[], quaiName: string, input: string
 
   // Les boutons.
   if (SAYS.next.test(said) || (ctx.step === "item" && said === "4") || (ctx.step === "menu" && said === "1")) return showNext(items, ctx, quaiName);
-  if (SAYS.signal.test(said) || (ctx.step === "menu" && said === "2")) {
+  if (SAYS.declare.test(said) || (ctx.step === "menu" && said === "2")) return declarationMenu(ctx);
+  if (SAYS.signal.test(said) || (ctx.step === "menu" && said === "3")) {
     return { replies: [{ text: "Dites le problème en une phrase.\nÉcrivez-le, ou envoyez un message vocal 🎤." }], ctx: { ...ctx, step: "signaler", key: undefined } };
   }
-  if (ctx.step === "menu" && said === "3") return relaisTurn(items, quaiName, "Appeler l'équipe", ctx);
 
   if (item && (ctx.step === "item" || ctx.step === "menu")) {
     if (SAYS.reply.test(said) || (ctx.step === "item" && said === "1")) {
@@ -186,7 +292,7 @@ export function relaisTurn(items: GuichetItem[], quaiName: string, input: string
 
   // Pas compris : on ne laisse jamais la personne seule.
   return {
-    replies: [{ text: "Je n'ai pas compris 🙏\nTouchez un bouton. Si vous êtes bloqué, touchez « Appeler l'équipe ».", buttons: ctx.step === "item" && item ? ["Répondre", "Envoyer à l'État", "C'est réglé"] : MENU_BUTTONS }],
+    replies: [{ text: "Je n'ai pas compris 🙏\nTouchez un bouton. Si vous êtes bloqué, touchez « Appeler l'équipe ».", buttons: ctx.step === "item" && item ? ["Répondre", "Envoyer à l'État", "C'est réglé"] : MENU_BUTTONS }, HELP_OUT],
     ctx
   };
 }
