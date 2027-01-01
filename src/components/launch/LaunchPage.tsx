@@ -17,7 +17,7 @@ const UI = {
     access: "Accéder au Guichet",
     steps: [
       { title: "Le quai signale", text: "Sur WhatsApp, par un message ou un vocal, ou par un appel au relais. Rien à installer." },
-      { title: "Le Guichet traite", text: "Le relais, le CLPA ou l\u2019équipe répond, envoie à l\u2019État ou règle, à l\u2019écran comme sur WhatsApp." },
+      { title: "Le Guichet traite", text: "Le Guichet, c\u2019est l\u2019accueil de chaque quai, sur WhatsApp et à l\u2019écran. Le relais, le CLPA ou l\u2019équipe répond, envoie à l\u2019État ou règle. Rien ne se perd." },
       { title: "L\u2019État décide", text: "Il voit chaque quai sur la carte, décide sur des faits, et la personne est prévenue du résultat." }
     ],
     pledgesOver: "Nos engagements", pledgesH2: "Un outil public, sobre et digne de confiance.",
@@ -60,7 +60,7 @@ const UI = {
     access: "Open the Guichet",
     steps: [
       { title: "The landing site reports", text: "On WhatsApp, by text or voice message, or by a call to the relay. Nothing to install." },
-      { title: "The Guichet handles it", text: "The relay, the CLPA or the team replies, passes it on to the State or settles it, on screen or on WhatsApp." },
+      { title: "The Guichet handles it", text: "The Guichet is each landing site\u2019s front desk, on WhatsApp and on screen. The relay, the CLPA or the team replies, passes it on to the State or settles it. Nothing gets lost." },
       { title: "The State decides", text: "It sees every landing site on the map, decides on facts, and the person is told the result." }
     ],
     pledgesOver: "Our commitments", pledgesH2: "A public tool, sober and trustworthy.",

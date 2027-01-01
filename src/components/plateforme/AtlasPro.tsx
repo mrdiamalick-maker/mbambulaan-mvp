@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Layers, MapPinned, Radio, Snowflake, TriangleAlert, X } from "lucide-react";
+import { ArrowRight, Fish, Layers, MapPinned, Radio, Snowflake, TriangleAlert, X } from "lucide-react";
 import {
   cityLabels,
   graticulePath,
@@ -34,15 +34,18 @@ export interface AtlasPoint {
   trend: number[];
   themes: Array<{ label: string; value: number }>;
   latest: Array<{ id: string; at: string; kind: string; title: string }>;
+  // Derniers chiffres déclarés par le relais du quai (par quai, jamais par personne).
+  declared?: { sorties?: number; rentrees?: number; catch?: string; price?: string; sensitization?: string; at: string };
 }
 
-type LayerKey = "etat" | "remontees" | "situations" | "infrastructures";
+type LayerKey = "etat" | "remontees" | "situations" | "infrastructures" | "debarquements";
 
 const LAYERS: Array<{ key: LayerKey; label: string; icon: React.ReactNode }> = [
   { key: "etat", label: "État des territoires", icon: <MapPinned size={16} /> },
   { key: "remontees", label: "Remontées terrain", icon: <Radio size={16} /> },
   { key: "situations", label: "Situations ouvertes", icon: <TriangleAlert size={16} /> },
-  { key: "infrastructures", label: "Froid et équipements", icon: <Snowflake size={16} /> }
+  { key: "infrastructures", label: "Froid et équipements", icon: <Snowflake size={16} /> },
+  { key: "debarquements", label: "Débarquements du jour", icon: <Fish size={16} /> }
 ];
 
 // Cadrages : [x, y, largeur, hauteur] dans le plan 900×620 de la géométrie.
@@ -129,22 +132,27 @@ export function AtlasPro({ points, totals }: { points: AtlasPoint[]; totals: { v
 
   const maxVoices = Math.max(1, ...points.map((p) => p.voices));
   const maxOpen = Math.max(1, ...points.map((p) => p.openSituations));
+  const landed = (p: AtlasPoint) => p.declared?.rentrees ?? p.declared?.sorties ?? 0;
+  const maxLanded = Math.max(1, ...points.map(landed));
   const radius = (p: AtlasPoint) => {
     if (layer === "remontees") return 5 + Math.sqrt(p.voices / maxVoices) * 15;
     if (layer === "situations") return 5 + Math.sqrt(p.openSituations / maxOpen) * 15;
     if (layer === "infrastructures") return 6 + Math.min(10, p.infraTotal * 1.6);
+    if (layer === "debarquements") return p.declared ? 6 + Math.sqrt(landed(p) / maxLanded) * 14 : 4.5;
     return 7;
   };
   const fill = (p: AtlasPoint) => {
     if (layer === "etat") return HEALTH[p.health].fill;
     if (layer === "remontees") return "#009BD1";
     if (layer === "situations") return p.critical ? "#F48A80" : "#9FD6F2";
+    if (layer === "debarquements") return p.declared ? "#5CCB8F" : "#4F6B86";
     return p.infraDown ? "#F48A80" : p.infraFragile ? "#F2B347" : "#9FD6F2";
   };
   const ranking = [...points].sort((a, b) => {
     if (layer === "remontees") return b.voices - a.voices;
     if (layer === "situations") return b.openSituations - a.openSituations;
     if (layer === "infrastructures") return b.infraDown + b.infraFragile - (a.infraDown + a.infraFragile);
+    if (layer === "debarquements") return landed(b) - landed(a) || Number(Boolean(b.declared)) - Number(Boolean(a.declared));
     const order = { critique: 0, vigilance: 1, stable: 2 };
     return order[a.health] - order[b.health] || b.openSituations - a.openSituations;
   });
@@ -152,6 +160,11 @@ export function AtlasPro({ points, totals }: { points: AtlasPoint[]; totals: { v
     if (layer === "remontees") return `${p.voices} remontée${p.voices > 1 ? "s" : ""}`;
     if (layer === "situations") return `${p.openSituations} ouverte${p.openSituations > 1 ? "s" : ""}`;
     if (layer === "infrastructures") return p.infraTotal ? `${p.infraDown + p.infraFragile} / ${p.infraTotal} en difficulté` : "Aucun équipement";
+    if (layer === "debarquements") {
+      if (!p.declared) return "Pas encore de déclaration";
+      if (p.declared.rentrees !== undefined) return `${p.declared.rentrees} pirogues rentrées`;
+      return `${p.declared.sorties} pirogues sorties`;
+    }
     return HEALTH[p.health].label;
   };
 
@@ -286,6 +299,7 @@ export function AtlasPro({ points, totals }: { points: AtlasPoint[]; totals: { v
             {layer === "remontees" && <span><i style={{ background: "#009BD1" }} />Taille : remontées du terrain · halo : actif depuis 48 h</span>}
             {layer === "situations" && (<><span><i style={{ background: "#F48A80" }} />Avec priorité haute ou critique</span><span><i style={{ background: "#9FD6F2" }} />Sans urgence</span></>)}
             {layer === "infrastructures" && (<><span><i style={{ background: "#F48A80" }} />Équipement à l&apos;arrêt</span><span><i style={{ background: "#F2B347" }} />Fragile</span><span><i style={{ background: "#9FD6F2" }} />En état</span></>)}
+            {layer === "debarquements" && (<><span><i style={{ background: "#5CCB8F" }} />Taille : pirogues rentrées, déclarées par le relais</span><span><i style={{ background: "#4F6B86" }} />Pas encore de déclaration</span></>)}
           </div>
         </div>
 
@@ -308,6 +322,19 @@ export function AtlasPro({ points, totals }: { points: AtlasPoint[]; totals: { v
                 <div><b>{current.settled}</b><span>réglées</span></div>
                 <div><b>{current.relations}</b><span>besoins pris en charge</span></div>
               </div>
+              {current.declared && (
+                <div className={styles.block}>
+                  <span className={styles.blockTitle}>Déclaré par le relais · {fmtTime.format(new Date(current.declared.at))}</span>
+                  <span className={styles.small}>
+                    {[
+                      current.declared.sorties !== undefined ? `${current.declared.sorties} pirogues sorties` : "",
+                      current.declared.catch ?? "",
+                      current.declared.price ?? "",
+                      current.declared.sensitization ?? ""
+                    ].filter(Boolean).join(" · ")}
+                  </span>
+                </div>
+              )}
               <div className={styles.block}>
                 <span className={styles.blockTitle}>Remontées par semaine · 12 semaines</span>
                 <Sparkline values={current.trend} />
@@ -349,12 +376,21 @@ export function AtlasPro({ points, totals }: { points: AtlasPoint[]; totals: { v
           ) : (
             <div className={styles.detail}>
               <span className={styles.over}>Littoral · {points.length} territoires</span>
-              <div className={styles.figures}>
-                <div><b>{totals.voices}</b><span>remontées comprises</span></div>
-                <div><b>{totals.recent}</b><span>depuis 48 h</span></div>
-                <div><b>{totals.open}</b><span>situations ouvertes</span></div>
-                <div><b>{totals.infraDown}</b><span>équipements à l&apos;arrêt</span></div>
-              </div>
+              {layer === "debarquements" ? (
+                <div className={styles.figures}>
+                  <div><b>{points.filter((p) => p.declared).length}</b><span>quais qui déclarent</span></div>
+                  <div><b>{points.reduce((n, p) => n + (p.declared?.sorties ?? 0), 0)}</b><span>pirogues sorties</span></div>
+                  <div><b>{points.reduce((n, p) => n + (p.declared?.rentrees ?? 0), 0)}</b><span>pirogues rentrées</span></div>
+                  <div><b>{points.length - points.filter((p) => p.declared).length}</b><span>quais sans déclaration</span></div>
+                </div>
+              ) : (
+                <div className={styles.figures}>
+                  <div><b>{totals.voices}</b><span>remontées comprises</span></div>
+                  <div><b>{totals.recent}</b><span>depuis 48 h</span></div>
+                  <div><b>{totals.open}</b><span>situations ouvertes</span></div>
+                  <div><b>{totals.infraDown}</b><span>équipements à l&apos;arrêt</span></div>
+                </div>
+              )}
               <span className={styles.blockTitle}>Classement · {LAYERS.find((l) => l.key === layer)?.label}</span>
               <div className={styles.ranking}>
                 {(showAll ? ranking : ranking.slice(0, 8)).map((p, i) => (

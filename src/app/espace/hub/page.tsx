@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { AlertTriangle, ArrowLeft, ChevronRight, ClipboardList, Globe, HelpCircle, MapPin, MessageCircle, Plus, Radio, Users } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ChevronRight, ClipboardList, Globe, HelpCircle, Info, MapPin, MessageCircle, Plus, Radio, Users } from "lucide-react";
 import { Shell } from "@/components/plateforme/Shell";
 import { pf } from "@/components/plateforme/ui";
 import { getState } from "@/server/repository";
@@ -10,7 +10,7 @@ import { AutoRefresh, ConnectButton } from "@/components/plateforme/SuiviActions
 import { GuichetGestures, HelpButton, Listen } from "@/components/plateforme/GuichetSimple";
 import { RememberQuai } from "@/components/plateforme/RememberQuai";
 import { getPendingPublicRequests } from "@/server/public-repository";
-import { GUICHET_LISTS, guichetBoard, guichetQuais, type GuichetItem, type GuichetList } from "@/domain/guichet";
+import { GUICHET_DEFINITION, GUICHET_LISTS, guichetBoard, guichetQuais, type GuichetItem, type GuichetList } from "@/domain/guichet";
 import g from "@/components/plateforme/guichet.module.css";
 
 export const dynamic = "force-dynamic";
@@ -120,6 +120,10 @@ export default async function Guichet({ searchParams }: { searchParams: Promise<
             <h1 className={g.title}>{quaiName ? `Guichet de ${quaiName}` : "Le Guichet"}</h1>
             <Link href="/espace/hub?choisir=1" className={g.change}><MapPin size={18} /> {quaiName ? "Changer de quai" : "Tout le littoral · choisir mon quai"}</Link>
             <Link href="/espace/terrain" className={g.change}><MessageCircle size={18} /> Démo en direct : le pêcheur et le relais sur WhatsApp</Link>
+            <details className={g.what}>
+              <summary><Info size={18} /> C&apos;est quoi, le Guichet ?</summary>
+              <p>{GUICHET_DEFINITION}</p>
+            </details>
           </div>
           <div className={g.topActions}>
             <HelpButton territoryId={quai} quaiName={quaiName} />

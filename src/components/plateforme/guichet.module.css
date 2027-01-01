@@ -140,3 +140,9 @@
   .open { padding: 16px; }
   .openTitle { font-size: 21px; }
 }
+
+/* « C'est quoi, le Guichet ? » : une phrase simple, dépliée à la demande. */
+.what { font: 500 15px/1.5 var(--font-ui, Inter), sans-serif; color: #004c93; }
+.what summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; color: inherit; font: 600 16px var(--font-ui, Inter), sans-serif; }
+.what summary::-webkit-details-marker { display: none; }
+.what p { margin: 10px 0 0; max-width: 620px; padding: 14px 16px; border-radius: 14px; background: #eaf4fb; border: 1px solid #cfe6f5; color: #042442; font: 400 16px/1.55 var(--font-ui, Inter), sans-serif; }

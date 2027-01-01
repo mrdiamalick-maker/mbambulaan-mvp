@@ -7,12 +7,14 @@ import { alertsWithNames, territorySummaries } from "@/domain/plateforme";
 import { territoryActivity, voices } from "@/domain/plateforme-analytics";
 import { liveFeed } from "@/domain/plateforme-live";
 import type { ProductState } from "@/domain/types";
+import { declarationText, quaiDeclarationBoard } from "@/domain/quai-declarations";
 import type { AtlasPoint } from "@/components/plateforme/AtlasPro";
 
 export function atlasData(state: ProductState, now = Date.now()) {
   const summaries = new Map(territorySummaries(state, alertsWithNames(state)).map((t) => [t.id, t]));
   const recentSince = now - 48 * 3_600_000;
   const allVoices = voices(state);
+  const declared = new Map(quaiDeclarationBoard(state).map((r) => [r.territoryId, r]));
   const points: AtlasPoint[] = territoryActivity(state, now).map((t) => {
     const [x, y] = projectLonLat(t.longitude, t.latitude);
     const summary = summaries.get(t.id);
@@ -36,7 +38,20 @@ export function atlasData(state: ProductState, now = Date.now()) {
       infraFragile: t.infraFragile,
       trend: t.trend,
       themes: t.themes,
-      latest: liveFeed(state, 3, t.id).map((f) => ({ id: f.id, at: f.at, kind: f.kind, title: f.title }))
+      latest: liveFeed(state, 3, t.id).map((f) => ({ id: f.id, at: f.at, kind: f.kind, title: f.title })),
+      declared: (() => {
+        const d = declared.get(t.id);
+        if (!d) return undefined;
+        const { sorties, debarquement, prix, sensibilisation } = d.row;
+        return {
+          sorties: sorties?.pirogues,
+          rentrees: debarquement?.pirogues,
+          catch: debarquement ? declarationText(state, debarquement) : undefined,
+          price: prix ? declarationText(state, prix) : undefined,
+          sensitization: sensibilisation ? declarationText(state, sensibilisation) : undefined,
+          at: d.last
+        };
+      })()
     };
   });
   const totals = {

@@ -53,7 +53,7 @@ export function Listen({ text, label = "Écouter" }: { text: string; label?: str
 
 // ---------- Aide : toujours là ----------
 const HELP_TEXT =
-  "Bienvenue au Guichet. Ici arrive ce que les gens du quai signalent. Touchez une carte pour l'ouvrir. Touchez Écouter pour l'entendre. Ensuite, choisissez un des trois gros boutons. Le bouton vert, Répondre, envoie un message à la personne. Le bouton bleu, Envoyer à l'État, sert quand il faut une décision de l'État. Le bouton foncé, C'est réglé, ferme le dossier, et la personne est prévenue. Si vous n'y arrivez pas, touchez Demander de l'aide : l'équipe Mbàmbulaan vous rappelle.";
+  "Bienvenue au Guichet. Le Guichet, c'est l'endroit où arrivent tous les messages des gens du quai, comme le guichet d'une administration, mais sur le téléphone. Rien ne se perd. Touchez une carte pour l'ouvrir. Touchez Écouter pour l'entendre. Ensuite, choisissez un des trois gros boutons. Le bouton vert, Répondre, envoie un message à la personne. Le bouton bleu, Envoyer à l'État, sert quand il faut une décision de l'État. Le bouton foncé, C'est réglé, ferme le dossier, et la personne est prévenue. Si vous n'y arrivez pas, touchez Demander de l'aide : l'équipe Mbàmbulaan vous rappelle.";
 
 export function HelpButton({ territoryId, quaiName }: { territoryId?: string; quaiName?: string }) {
   const [open, setOpen] = useState(false);

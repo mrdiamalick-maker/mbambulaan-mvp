@@ -6,6 +6,7 @@ import { isBeta } from "@/server/platform-mode";
 import { decisionQueue, isOpenSituation, maturityLabels, projectPortfolio, territoryName } from "@/domain/plateforme";
 import { kpis, priorityViews, territoryActivity } from "@/domain/plateforme-analytics";
 import n from "./note.module.css";
+import { declarationText, quaiDeclarationBoard } from "@/domain/quai-declarations";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +32,9 @@ export default async function NotePage() {
   const tension = territoryActivity(state).filter((t) => t.critical > 0).sort((a, b) => b.critical - a.critical || b.openSituations - a.openSituations).slice(0, 5);
   const projects = projectPortfolio(state).filter((p) => p.maturity !== "a_documenter").sort((a, b) => b.field - a.field).slice(0, 3);
   const pending = decisionQueue(state).length;
+  const declared = quaiDeclarationBoard(state);
+  const totalSorties = declared.reduce((sum, r) => sum + (r.row.sorties?.pirogues ?? 0), 0);
+  const totalRentrees = declared.reduce((sum, r) => sum + (r.row.debarquement?.pirogues ?? 0), 0);
 
   return (
     <Shell space="etat" active="note" ctx={ctx} counts={{ decisions: pending }}>
@@ -85,6 +89,30 @@ export default async function NotePage() {
             </table>
             </div>
           </section>
+
+          {declared.length > 0 && (
+            <section className={n.section}>
+              <h2 className={n.h2}>Chiffres déclarés par les quais</h2>
+              <p className={n.lead}>
+                {declared.length} quai{declared.length > 1 ? "s" : ""} {declared.length > 1 ? "ont" : "a"} déclaré leurs chiffres du jour par leur relais : {totalSorties} pirogues sorties et {totalRentrees} rentrées au total. Chiffres par quai, déclarés et non encore vérifiés.
+              </p>
+              <div className={n.tableBox}>
+                <table className={n.table}>
+                  <thead><tr><th>Quai</th><th>Sorties</th><th>Débarquement</th><th>Prix du jour</th></tr></thead>
+                  <tbody>
+                    {declared.map((r) => (
+                      <tr key={r.territoryId}>
+                        <td>{r.territory}</td>
+                        <td className={n.num}>{r.row.sorties?.pirogues ?? "—"}</td>
+                        <td>{r.row.debarquement ? declarationText(state, r.row.debarquement) : "—"}</td>
+                        <td>{r.row.prix ? declarationText(state, r.row.prix) : "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
 
           <div className={n.cols}>
             <section className={n.section}>

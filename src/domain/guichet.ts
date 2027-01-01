@@ -24,6 +24,9 @@ export const GUICHET_LISTS: Array<{ key: GuichetList; label: string }> = [
   { key: "afaire", label: "À faire" },
   { key: "fini", label: "Fini" }
 ];
+// Ce qu'est le Guichet, en mots simples : la même phrase partout dans le produit.
+export const GUICHET_DEFINITION = "Le Guichet, c'est l'endroit où arrivent tous les messages des gens du quai. Comme le guichet d'une administration, mais sur WhatsApp et sur un écran. Quelqu'un lit chaque message, répond, l'envoie à l'État si c'est nécessaire, et prévient la personne quand c'est réglé. Rien ne se perd.";
+
 // Phrases toutes prêtes : on touche, on n'écrit pas. Les mêmes sur le site et sur WhatsApp.
 export const GUICHET_REPLIES = [
   "Bien reçu. On s'en occupe.",

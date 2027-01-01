@@ -3,6 +3,13 @@
 // inventé, aucun rôle de l'État revendiqué. Mbàmbulaan propose, l'État décide.
 export const QUESTIONS: Array<{ q: string; a: string[] }> = [
   {
+    q: "C'est quoi, le Guichet ?",
+    a: [
+      "Le Guichet, c'est l'endroit où arrivent tous les messages des gens du quai. Comme le guichet d'une administration, mais sur WhatsApp et sur un écran. Quelqu'un lit chaque message, répond, l'envoie à l'État si c'est nécessaire, et prévient la personne quand c'est réglé. Rien ne se perd.",
+      "Le relais du quai, le CLPA ou l'équipe Mbàmbulaan y répondent, à l'écran ou directement depuis WhatsApp."
+    ]
+  },
+  {
     q: "Qu'est-ce que Mbàmbulaan ?",
     a: [
       "Un programme de développement de la pêche artisanale et de l'économie maritime, porté par une entreprise à impact sénégalaise.",
