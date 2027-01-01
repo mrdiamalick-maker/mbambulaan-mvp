@@ -23,7 +23,7 @@ const UI = {
     servicesOver: "Services à impact", servicesH2: "Agir pour un quai, dès aujourd\u2019hui.",
     servicesP: "Chaque service fait vivre le quai : une part revient aux gens du quai, le reste finance le programme, sans aucun endettement.",
     servicesAll: "Tous les services",
-    supportLink: "Cagnottes de matériel et ateliers",
+    supportLink: "Tout pour agir : services, cagnottes, ateliers",
     services: [
       { key: "visite", icon: "🚶🏾", title: "Visiter un quai", text: "L\u2019arrivée des pirogues, la transformation, la dégustation, guidées par des jeunes du quai.", cta: "Réserver" },
       { key: "commande", icon: "🐟", title: "Du quai à l\u2019assiette", text: "Les produits des femmes transformatrices, achetés au juste prix.", cta: "Commander" },
@@ -49,17 +49,17 @@ const UI = {
     peopleNote: "Le numérique est l\u2019outil. Le programme, ce sont eux.", quotes: "Paroles du terrain",
     pillarsOver: "Nos missions", pillarsH2: "Quatre missions, au service du quai et du pays.",
     pillarsP: "Mbàmbulaan identifie les opportunités ; la priorisation se fait avec l\u2019État.",
-    partnersOver: "Pour qui", partnersH2: "Ce que Mbàmbulaan apporte à chacun.", partnersSub: "Chaque carte renvoie à un cas que vous pouvez voir de vos yeux, de bout en bout.",
+    partnersOver: "Pour qui", partnersH2: "Ce que Mbàmbulaan apporte à chacun.", partnersSub: "Chaque carte mène à ce que vous pouvez faire dès maintenant.",
     impactsOver: "Pour l\u2019État et ses partenaires", impactsH2: "Un programme qui se finance par ses impacts.",
     impactsSub: "Emploi, prévention, climat, économie bleue, inclusion : ce que financent les partenaires du Sénégal, mesuré en continu sur les quais.",
     modelOver: "Le modèle", modelH2: "Une fabrique de projets finançables, au service du pays.",
     modelP: "Les partenaires de l\u2019État financent déjà la filière ; ce qui leur manque, ce sont des projets prêts, prouvés et suivis. Mbàmbulaan les fait naître du terrain et les suit jusqu\u2019au résultat.",
     finalH2: "Voyez par vous-même.",
-    finalP: "Le quai sur WhatsApp, le Guichet, l\u2019espace de l\u2019État : la visite guidée montre toute la chaîne en cinq minutes.",
+    finalP: "Le quai sur WhatsApp, le Guichet, le tableau de bord du quai : la visite guidée montre toute la chaîne en cinq minutes.",
     publicNote: "Un programme d\u2019intérêt public, conçu par Mbàmbulaan et proposé à l\u2019État et à la filière.",
     pilot: "Devenir partenaire pilote",
     footerTag: "Du quai à la décision. Un programme de développement de la pêche artisanale et de l\u2019économie maritime, proposé à l\u2019État.",
-    fPlatform: "Le programme en action", navServices: "Services à impact", navVideos: "Vidéos", servicesCta: "Voir les services", track: "Suivre ma demande", fTour: "Visite guidée", fProgramme: "Programme", fWrite: "Nous écrire", fReport: "Signaler une situation",
+    fPlatform: "Le programme en action", navServices: "Agir pour un quai", navVideos: "Vidéos", servicesCta: "Voir les services", track: "Suivre ma demande", fTour: "Visite guidée", fProgramme: "Programme", fWrite: "Nous écrire", fReport: "Signaler une situation",
     fBottom: "Une initiative sénégalaise · Plateforme conçue par Epic Conseil · Dakar", fLegal: "Mentions légales", fPrivacy: "Confidentialité"
   },
   en: {
@@ -78,7 +78,7 @@ const UI = {
     servicesOver: "Impact services", servicesH2: "Act for a landing site, starting today.",
     servicesP: "Every service keeps the landing site alive: a share goes to the people of the landing site, the rest funds the programme, with no debt at all.",
     servicesAll: "All services (in French)",
-    supportLink: "Equipment funds and workshops (in French)",
+    supportLink: "All the ways to act (in French)",
     services: [
       { key: "visite", icon: "🚶🏾", title: "Visit a landing site", text: "The pirogues coming in, processing, tasting, guided by young people from the site.", cta: "Book" },
       { key: "commande", icon: "🐟", title: "From the quay to the plate", text: "Products from women processors, bought at a fair price.", cta: "Order" },
@@ -104,17 +104,17 @@ const UI = {
     peopleNote: "Digital is the tool. The programme is the people.", quotes: "Voices from the field",
     pillarsOver: "Our missions", pillarsH2: "Four missions, serving the landing site and the country.",
     pillarsP: "Mbàmbulaan identifies opportunities; priorities are set with the State.",
-    partnersOver: "Who it is for", partnersH2: "What Mbàmbulaan brings each of them.", partnersSub: "Each card leads to a case you can see for yourself, end to end.",
+    partnersOver: "Who it is for", partnersH2: "What Mbàmbulaan brings each of them.", partnersSub: "Each card leads to what you can do right now.",
     impactsOver: "For the State and its partners", impactsH2: "A programme funded by its impact.",
     impactsSub: "Jobs, prevention, climate, blue economy, inclusion: what Senegal\u2019s partners fund, measured continuously on the landing sites.",
     modelOver: "The model", modelH2: "A pipeline of fundable projects, serving the country.",
     modelP: "The State\u2019s partners already fund the sector; what they lack are projects that are ready, proven and followed up. Mbàmbulaan builds them from the ground and follows them through to the result.",
     finalH2: "See for yourself.",
-    finalP: "The landing site on WhatsApp, the Guichet, the State space: the guided tour shows the whole chain in five minutes. The platform itself is in French.",
+    finalP: "The landing site on WhatsApp, the Guichet, the landing site dashboard: the guided tour shows the whole chain in five minutes. The platform itself is in French.",
     publicNote: "A public-interest programme, designed by Mbàmbulaan and proposed to the State and the sector.",
     pilot: "Become a pilot partner",
     footerTag: "From the landing site to the decision. A development programme for artisanal fishing and the maritime economy, proposed to the State.",
-    fPlatform: "The programme in action", navServices: "Impact services (FR)", navVideos: "Videos (FR)", servicesCta: "See the services (FR)", track: "Track my request (FR)", fTour: "Guided tour", fProgramme: "Programme", fWrite: "Contact us", fReport: "Report a situation",
+    fPlatform: "The programme in action", navServices: "Act for a landing site (FR)", navVideos: "Videos (FR)", servicesCta: "See the services (FR)", track: "Track my request (FR)", fTour: "Guided tour", fProgramme: "Programme", fWrite: "Contact us", fReport: "Report a situation",
     fBottom: "A Senegalese initiative · Platform designed by Epic Conseil · Dakar", fLegal: "Legal notice", fPrivacy: "Privacy"
   }
 } as const;
@@ -214,7 +214,6 @@ export function LaunchPage({ lang = "fr" }: { lang?: "fr" | "en" }) {
               ))}
             </div>
             <div style={{ marginTop: 24, display: "flex", flexWrap: "wrap", gap: 12 }}>
-              <Link href="/filiere" className={h.secondary} style={{ display: "inline-flex" }}>{T.servicesAll}</Link>
               <Link href="/soutenir" className={h.secondary} style={{ display: "inline-flex" }}>{T.supportLink}</Link>
             </div>
           </div>
@@ -283,7 +282,7 @@ export function LaunchPage({ lang = "fr" }: { lang?: "fr" | "en" }) {
               <div className={s.footerCol}>
                 <span className={s.footerTitle}>{T.fProgramme}</span>
                 <Link href="/mbambulaan" className={s.footerLink}>{T.navProgramme}</Link>
-                <Link href="/filiere" className={s.footerLink}>{T.navServices}</Link>
+                <Link href="/soutenir" className={s.footerLink}>{T.navServices}</Link>
                 <Link href="/pour-vous" className={s.footerLink}>{T.navVideo}</Link>
                 <Link href="/videos" className={s.footerLink}>{T.navVideos}</Link>
                 <Link href="/questions" className={s.footerLink}>{T.navQuestions}</Link>
