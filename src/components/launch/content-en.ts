@@ -108,7 +108,6 @@ export const ACTUS_EN: Actu[] = [
 export const LEVEL_VIDEOS_EN = [
   { key: "terrain", over: "Level 1 · in French", title: "The landing site, on WhatsApp", text: "One message, one reply, one result.", src: "/video/niveau-terrain.mp4", poster: "/video/niveau-terrain.jpg" },
   { key: "coordination", over: "Level 2 · in French", title: "The Guichet", text: "Reply, pass on to the State, settle.", src: "/video/niveau-coordination.mp4", poster: "/video/niveau-coordination.jpg" },
-  { key: "etat", over: "Level 3 · in French", title: "State", text: "See, decide, develop.", src: "/video/niveau-etat.mp4", poster: "/video/niveau-etat.jpg" }
 ];
 
 export const PARTNERS_EN: Array<{ who: string; gain: string; proof: string; href: string; cta: string }> = [

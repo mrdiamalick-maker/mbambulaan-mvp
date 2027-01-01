@@ -1,7 +1,7 @@
 "use client";
 
 // Visite guidée : une seule histoire, du quai à la décision, en huit étapes,
-// du téléphone de l'acteur au Guichet, puis à l'État
+// du téléphone de l'acteur au Guichet, jusqu'au tableau de bord du quai
 // courtes. Fil rouge : la machine à glace de Joal-Fadiouth. Chaque étape dit
 // ce qu'on regarde. Hors du parcours, la visite se réduit à un bouton.
 import { useEffect, useState } from "react";
@@ -17,11 +17,8 @@ export const VISITE: Step[] = [
   { href: "/espace/terrain", title: "1. Le quai signale", text: "Un pêcheur, une transformatrice ou un mareyeur écrit à Mbàmbulaan, comme sur WhatsApp, dans ses mots.", look: "Essayez : choisissez un acteur et écrivez « Bonjour ».", focus: "#telephone" },
   { href: "/espace/hub", title: "2. Tout arrive au Guichet", text: "Le même guichet sert au relais d'un quai, au CLPA et à l'équipe. Deux listes : À faire, et Fini. L'urgent est en rouge, en haut.", look: "Regardez : les grosses cartes, et le bouton Aide.", focus: "#guichet" },
   { href: "/espace/hub?ouvrir=situation:sit-glace", title: "3. On ouvre, on écoute, on agit", text: "La machine à glace de Joal est en panne. « Écouter » lit la carte à voix haute, puis trois gros boutons : Répondre, Envoyer à l'État, C'est réglé.", look: "Regardez : des phrases toutes prêtes, rien à écrire.", focus: "#guichet-actions" },
-  { href: "/espace/etat/chaine/sit-glace", title: "4. L'État décide", text: "Ce qui demande une décision publique arrive à l'État. Sa décision redescend aussitôt au Guichet et au quai.", look: "Regardez : le cadre « Décider ».", focus: "#decider" },
-  { href: "/espace/etat/exemple", match: "/espace/etat/chaine/", title: "5. Réglé, et la personne est prévenue", text: "Le résultat est noté. La personne reçoit un message : c'est réglé.", look: "Regardez : la chaîne, étape par étape.", focus: "La chaîne complète" },
-  { href: "/espace/etat", title: "6. Tout le littoral, d'un regard", text: "Chaque quai à sa place, ce qui remonte, ce qui attend une décision.", look: "Touchez un quai sur la carte." },
-  { href: "/espace/etat/portefeuille", title: "7. Des problèmes aux projets", text: "Les pannes répétées deviennent un projet à financer, sans endettement.", look: "Regardez : la chaîne du froid mutualisée.", focus: "Chaîne du froid mutualisée" },
-  { href: "/espace/hub/services", title: "8. Les services font vivre les quais", text: "Visites, produits, parrainages : chaque demande est suivie au Guichet, et une part revient au quai.", look: "Regardez : ce qui revient à chaque quai.", focus: "Ce qui revient à chaque quai" }
+  { href: "/espace/hub/tableau", title: "4. Le tableau de bord du quai", text: "Ce qui est reçu, ce qui est réglé, le temps de réponse, et les chiffres déclarés par le relais. Le bilan de la semaine part aussi sur WhatsApp.", look: "Regardez : cinq chiffres, et le bilan prêt à partir.", focus: "#tableau" },
+  { href: "/espace/hub/services", title: "5. Les services font vivre les quais", text: "Visites, produits, parrainages : chaque demande est suivie au Guichet, et une part revient au quai.", look: "Regardez : ce qui revient à chaque quai.", focus: "Ce qui revient à chaque quai" }
 ];
 
 const COOKIE = "mbambulaan_visite";

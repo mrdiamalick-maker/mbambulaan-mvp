@@ -7,6 +7,5 @@ export const VIDEOS: Array<{ key: string; group: string; title: string; text: st
   { key: "services", group: "Les services à impact", title: "Les services à impact", text: "Visites de quai, produits des transformatrices, parrainages, jumelages, ateliers.", src: "/video/services-impact.mp4", poster: "/video/services-impact.jpg", duration: "1 min" },
   { key: "terrain", group: "Le programme en action", title: "Niveau 1 · Le quai, sur WhatsApp", text: "Un message, une réponse, un résultat.", src: "/video/niveau-terrain.mp4", poster: "/video/niveau-terrain.jpg", duration: "1 min 05" },
   { key: "coordination", group: "Le programme en action", title: "Niveau 2 · Le Guichet", text: "Répondre, envoyer à l'État, régler.", src: "/video/niveau-coordination.mp4", poster: "/video/niveau-coordination.jpg", duration: "1 min 05" },
-  { key: "etat", group: "Le programme en action", title: "Niveau 3 · L'État", text: "Voir, décider, informer, développer.", src: "/video/niveau-etat.mp4", poster: "/video/niveau-etat.jpg", duration: "50 s" },
   { key: "prevention", group: "Prévenir les risques en mer", title: "Prévenir les départs en mer, avec les CLPA", text: "Sensibiliser, alerter, proposer d'autres voies aux jeunes.", src: "/video/prevention-clpa.mp4", poster: "/video/prevention-clpa.jpg", duration: "1 min 05" }
 ];

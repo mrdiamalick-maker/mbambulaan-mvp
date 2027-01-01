@@ -65,13 +65,16 @@ test("les pages publiques retirées redirigent, et la connexion n'offre que deux
   assert.ok(read("../src/app/contact/page.tsx").includes("SITUATION_KINDS"), "signaler une situation se fait depuis /contact");
 });
 
-test("la visite suit l'ordre du réel : Terrain, puis Coordination, puis État, puis ce que ça rapporte", () => {
+test("la visite suit l'ordre du réel : le quai, le Guichet, le tableau de bord, les services — jamais l'espace État, qui est privé", () => {
   const tour = read("../src/components/plateforme/VisiteGuidee.tsx");
   const pos = (href: string) => tour.indexOf(`href: "${href}`);
-  for (const href of ["/espace/terrain", "/espace/hub", "/espace/etat", "/espace/etat/portefeuille"]) assert.ok(pos(href) >= 0, href);
+  for (const href of ["/espace/terrain", "/espace/hub", "/espace/hub/tableau", "/espace/hub/services"]) assert.ok(pos(href) >= 0, href);
   assert.ok(pos("/espace/terrain") < pos("/espace/hub"));
-  assert.ok(pos("/espace/hub") < pos("/espace/etat"));
-  assert.ok(pos("/espace/etat") < pos("/espace/etat/portefeuille"));
+  assert.ok(pos("/espace/hub") < pos("/espace/hub/tableau"));
+  assert.ok(pos("/espace/hub/tableau") < pos("/espace/hub/services"));
+  assert.ok(!tour.includes('href: "/espace/etat'), "l'espace État n'est pas dans la visite publique");
+  const access = read("../src/server/plateforme-access.ts");
+  assert.ok(access.includes("spacesForSession") && access.includes("ETAT_INVITE_CODE"), "l'espace État est fermé aux visiteurs sans invitation");
   assert.ok(!tour.includes("PARCOURS"), "une seule histoire, pas plusieurs parcours");
   assert.ok(tour.includes("Joal-Fadiouth"), "un fil rouge concret");
   assert.ok(read("../src/app/visite/route.ts").includes("/espace/terrain"), "la visite commence sur le terrain");

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { FileText, HandCoins, Inbox, ListChecks, Map as MapIcon, Megaphone, Users } from "lucide-react";
+import { BarChart3, FileText, HandCoins, Inbox, ListChecks, Map as MapIcon, Megaphone, Users } from "lucide-react";
 import s from "./pf.module.css";
 import { inter, poppins } from "@/components/launch/fonts";
 import { LogoutButton } from "./LogoutButton";
@@ -42,6 +42,7 @@ const ICON = { size: 18, strokeWidth: 1.9 } as const;
 // de son rôle.
 const GUICHET: NavItem[] = [
   { key: "guichet", label: "Le Guichet", href: "/espace/hub", icon: <Inbox {...ICON} />, also: ["tour", "capter", "situations", "quai", "whatsapp", "dispositifs"], space: "hub" },
+  { key: "tableau", label: "Tableau de bord", href: "/espace/hub/tableau", icon: <BarChart3 {...ICON} />, space: "hub" },
   // Les coulisses, pour l'équipe Mbàmbulaan seulement : un relais ne voit que le Guichet.
   {
     key: "equipe-groupe", label: "Équipe", href: "/espace/hub/services", icon: <Users {...ICON} />, space: "hub", team: true,
