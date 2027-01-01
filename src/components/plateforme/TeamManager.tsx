@@ -15,20 +15,27 @@ interface Account {
 }
 
 const ROLES = [
-  ["coordinateur", "Coordination"],
-  ["operateur", "Relais terrain, poste de quai"],
-  ["institution", "Institution (Mbàmbulaan État)"],
-  ["partenaire", "Partenaire (Mbàmbulaan État)"],
-  ["administrateur", "Administration (tous les espaces)"]
+  ["partenaire", "Invité espace État : partenaire, facilitateur"],
+  ["institution", "Invité espace État : institution"],
+  ["operateur", "Relais ou CLPA : le Guichet de son quai"],
+  ["coordinateur", "Équipe Mbàmbulaan : Guichet et espace État"],
+  ["administrateur", "Administration : tout, y compris les accès"]
 ] as const;
 
 const ROLE_LABEL: Record<string, string> = Object.fromEntries(ROLES);
+const ROLE_HELP: Record<string, string> = {
+  partenaire: "Voit uniquement l'espace État. Pour présenter le programme.",
+  institution: "Voit uniquement l'espace État. Pour une administration.",
+  operateur: "Voit le Guichet de son quai : messages, déclarations, tableau de bord.",
+  coordinateur: "Voit le Guichet de tous les quais et l'espace État.",
+  administrateur: "Voit tout et peut créer ou suspendre des comptes."
+};
 
 export function TeamManager({ initial, territories, selfEmail }: { initial: Account[]; territories: Array<{ id: string; name: string }>; selfEmail?: string }) {
   const [accounts, setAccounts] = useState(initial);
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
-  const [role, setRole] = useState<string>("coordinateur");
+  const [role, setRole] = useState<string>("partenaire");
   const [password, setPassword] = useState("");
   const [territoryIds, setTerritoryIds] = useState<string[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
@@ -88,7 +95,7 @@ export function TeamManager({ initial, territories, selfEmail }: { initial: Acco
           className={t.form}
           onSubmit={async (e) => {
             e.preventDefault();
-            const ok = await call("POST", { email, fullName, role, password, territoryIds }, "create");
+            const ok = await call("POST", { email, fullName, role, password, territoryIds: role === "operateur" ? territoryIds : [] }, "create");
             if (ok) {
               setDone(`Accès créé pour ${fullName}. Transmettez-lui son adresse et son mot de passe provisoire.`);
               setEmail("");
@@ -111,9 +118,10 @@ export function TeamManager({ initial, territories, selfEmail }: { initial: Acco
             <select id="eq-role" className={t.select} value={role} onChange={(e) => setRole(e.target.value)}>
               {ROLES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
+            <small className={s.note}>{ROLE_HELP[role]}</small>
           </div>
-          <fieldset className={t.field} style={{ border: 0, padding: 0, margin: 0 }}>
-            <legend className={t.label} style={{ marginBottom: 8 }}>Territoires suivis (facultatif)</legend>
+          {role === "operateur" && <fieldset className={t.field} style={{ border: 0, padding: 0, margin: 0 }}>
+            <legend className={t.label} style={{ marginBottom: 8 }}>Quai suivi</legend>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
               {territories.map((x) => {
                 const on = territoryIds.includes(x.id);
@@ -124,7 +132,7 @@ export function TeamManager({ initial, territories, selfEmail }: { initial: Acco
                 );
               })}
             </div>
-          </fieldset>
+          </fieldset>}
           <div className={t.field}>
             <label htmlFor="eq-pass" className={t.label}>Mot de passe provisoire (10 caractères minimum)</label>
             <input id="eq-pass" type="password" className={t.textInput} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={10} autoComplete="new-password" />
