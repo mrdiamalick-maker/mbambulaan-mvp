@@ -37,7 +37,7 @@ export default function VideosPage() {
       ))}
       <section className={s.section}>
         <div className={s.wrap} style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-          <a href="/visite" className={`${s.btn} ${s.btnBlue}`}>Voir le programme en action</a>
+          <a href="/visite" className={`${s.btn} ${s.btnBlue}`}>Ouvrir le Guichet</a>
           <Link href="/filiere" className={`${s.btn} ${s.btnGhost}`}>Services à impact</Link>
           <Link href="/questions" className={`${s.btn} ${s.btnGhost}`}>Questions fréquentes</Link>
         </div>

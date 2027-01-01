@@ -27,7 +27,7 @@ const UI = {
       { title: "Sans endettement", text: "pas de prêt, pas d\u2019intérêts." },
       { title: "Rien d\u2019inventé", text: "aucun résultat n\u2019est annoncé avant d\u2019être réel." }
     ],
-    cta: "Voir le programme en action", ctaNote: "Visite guidée de 5 minutes · sans inscription · données de démonstration",
+    cta: "Ouvrir le Guichet", ctaNote: "Démonstration ouverte à tous · sans inscription · visite guidée de 5 minutes",
     poster: "/video/mbambulaan-presentation.jpg", video: "/video/mbambulaan-presentation.mp4",
     videoLabel: "Comprendre Mbàmbulaan en moins de 4 minutes", videoAltHref: "/video/mbambulaan-presentation-en.mp4", videoAlt: "Watch in English",
     newsH2: "L\u2019actualité du secteur, et ce que Mbàmbulaan y répond.",
@@ -70,7 +70,7 @@ const UI = {
       { title: "No debt", text: "no loans, no interest." },
       { title: "Nothing made up", text: "no result is announced before it is real." }
     ],
-    cta: "See the programme in action", ctaNote: "5-minute guided tour · no sign-up · demo data · in French",
+    cta: "Open the Guichet", ctaNote: "Demo open to all · no sign-up · 5-minute guided tour · in French",
     poster: "/video/mbambulaan-presentation-en.jpg", video: "/video/mbambulaan-presentation-en.mp4",
     videoLabel: "Understand Mbàmbulaan in under 4 minutes", videoAltHref: "/video/mbambulaan-presentation.mp4", videoAlt: "Voir en français",
     newsH2: "Sector news, and how Mbàmbulaan responds.",
@@ -134,7 +134,6 @@ export function LaunchPage({ lang = "fr" }: { lang?: "fr" | "en" }) {
                   {T.cta}
                   <span className={h.pillIcon}><ArrowRight size={20} /></span>
                 </a>
-                <Link href="/connexion" className={h.ghostCta}>{T.access}</Link>
               </div>
               <span className={h.ctaNote}>{T.ctaNote}</span>
             </div>

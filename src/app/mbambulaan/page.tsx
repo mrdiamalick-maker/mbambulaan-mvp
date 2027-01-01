@@ -36,7 +36,7 @@ export default function MbambulaanPage() {
         lead="Un programme sénégalais de développement de la pêche artisanale et de l’économie maritime : quatre missions, des services à impact, et des femmes et des hommes sur chaque quai. Un projet proposé à l’État."
         actions={
           <>
-            <a href="/visite" className={`${s.btn} ${s.btnSky}`}>Voir le programme en action <ArrowRight size={18} /></a>
+            <a href="/visite" className={`${s.btn} ${s.btnSky}`}>Ouvrir le Guichet <ArrowRight size={18} /></a>
             <Link href="/contact?profil=organisation" className={`${s.btn} ${s.btnWhite}`}>Nous écrire</Link>
           </>
         }
@@ -135,7 +135,7 @@ export default function MbambulaanPage() {
             ))}
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 28 }}>
-            <a href="/visite" className={`${s.btn} ${s.btnBlue}`}>Voir le programme en action</a>
+            <a href="/visite" className={`${s.btn} ${s.btnBlue}`}>Ouvrir le Guichet</a>
             <Link href="/filiere" className={`${s.btn} ${s.btnGhost}`}>Services à impact</Link>
             <Link href="/contact?profil=organisation" className={`${s.btn} ${s.btnGhost}`}>Parler du programme <ArrowRight size={18} /></Link>
           </div>

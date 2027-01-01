@@ -43,7 +43,7 @@ export function SiteHeader() {
             <Link key={l.href} href={l.href} className={s.drawerLink}>{l.label}</Link>
           ))}
           <Link href="/connexion" className={s.drawerLink}>Connexion</Link>
-          <a href="/visite" className={`${s.btn} ${s.btnSky}`}>Voir le programme en action</a>
+          <a href="/visite" className={`${s.btn} ${s.btnSky}`}>Ouvrir le Guichet</a>
         </nav>
       )}
     </header>
