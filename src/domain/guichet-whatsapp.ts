@@ -5,6 +5,7 @@
 // action faire ; le serveur exécute l'action avec les mêmes contrôles.
 
 import { GUICHET_REPLIES, GUICHET_RESULTS, GUICHET_STATE_REASONS, type GuichetItem } from "./guichet";
+import { PIROGUE_QUESTION, pirogueLine } from "./pirogues";
 import { DECLARATION_KINDS, QUANTITY_BANDS, SENSITIZATION_TOPICS, readChoices, readNumber } from "./quai-declarations";
 import type { QuaiDeclarationKind, QuaiQuantityBand } from "./types";
 
@@ -92,8 +93,16 @@ export function relaisCard(item: GuichetItem): WaOut {
     };
   }
   const state = item.decided ? `\n\n🏛️ Décision de l'État : ${item.decided}` : item.transmitted ? "\n\n🏛️ Déjà envoyé à l'État." : "";
+  const pir = item.pirogues;
+  const boat = !pir
+    ? ""
+    : pir.recognized
+      ? `\n\n🚤 *Pirogue reconnue* : ${pir.list.map(pirogueLine).join(" ; ")}`
+      : pir.list.length
+        ? `\n\n🚤 Pirogues de ce quai encore en mer : ${pir.list.map(pirogueLine).join(" ; ")}\nDemandez le nom ou le numéro de la pirogue.`
+        : "\n\n🚤 Demandez le nom ou le numéro de la pirogue.";
   return {
-    text: `${head}*${item.title}*\n📍 ${who}${said}${state}\n\nQue faites-vous ?`,
+    text: `${head}*${item.title}*\n📍 ${who}${said}${boat}${state}\n\nQue faites-vous ?`,
     buttons: ["Répondre", "Envoyer à l'État", "C'est réglé"]
   };
 }
@@ -221,8 +230,9 @@ export function relaisTurn(items: GuichetItem[], quaiName: string, input: string
   if (declared) return declared;
 
   // Une réponse attendue (phrase toute prête ou texte libre).
+  const replies = item?.pirogues && !item.pirogues.recognized ? [PIROGUE_QUESTION, ...GUICHET_REPLIES] : GUICHET_REPLIES;
   if (ctx.step === "repondre" && item) {
-    const answer = pick(text, GUICHET_REPLIES) ?? text;
+    const answer = pick(text, replies) ?? text;
     if (!answer) return { replies: [{ text: "Écrivez la réponse, ou touchez un chiffre." }], ctx };
     return {
       replies: [{ text: `✅ Réponse envoyée à ${item.actor || "la personne"} sur WhatsApp.`, buttons: ["C'est réglé", "Voir la suivante", "Menu"] }],
@@ -277,7 +287,7 @@ export function relaisTurn(items: GuichetItem[], quaiName: string, input: string
   if (item && (ctx.step === "item" || ctx.step === "menu")) {
     if (SAYS.reply.test(said) || (ctx.step === "item" && said === "1")) {
       if (!item.replyTo) return { replies: [{ text: "📞 Cette personne n'a pas WhatsApp. Appelez-la, puis touchez « C'est réglé ».", buttons: ["C'est réglé", "Voir la suivante", "Menu"] }], ctx: { ...ctx, step: "item" } };
-      return { replies: [{ text: `Quelle réponse envoyer à ${item.actor || "la personne"} ?\n\n${numbered(GUICHET_REPLIES)}\n\n_Touchez un chiffre, écrivez autre chose, ou envoyez un vocal._` }], ctx: { ...ctx, step: "repondre" } };
+      return { replies: [{ text: `Quelle réponse envoyer à ${item.actor || "la personne"} ?\n\n${numbered(replies)}\n\n_Touchez un chiffre, écrivez autre chose, ou envoyez un vocal._` }], ctx: { ...ctx, step: "repondre" } };
     }
     if (SAYS.state.test(said) || (ctx.step === "item" && said === "2")) {
       if (item.transmitted || item.stage === "regle") return { replies: [{ text: item.stage === "regle" ? "C'est déjà réglé." : "🏛️ C'est déjà chez l'État.", buttons: AFTER_BUTTONS }], ctx: { ...ctx, step: "item" } };

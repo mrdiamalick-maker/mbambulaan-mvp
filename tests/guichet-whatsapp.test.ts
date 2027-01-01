@@ -108,3 +108,16 @@ test("Déclarations : enregistrées par quai, visibles côté État, bornées", 
   assert.throws(() => applyCommand(state, { type: "record_quai_declaration", actorId: "act-relais-joal", territoryId: "joal", kind: "sorties", channel: "whatsapp", pirogues: 99999 }));
   assert.throws(() => applyCommand(state, { type: "record_quai_declaration", actorId: "act-relais-joal", territoryId: "nulle-part", kind: "sorties", channel: "whatsapp", pirogues: 3 }));
 });
+
+test("Pirogues : reconnues par leur nom ou leur numéro (simulation), sinon celles encore en mer", async () => {
+  const { matchPirogue } = await import("../src/domain/pirogues");
+  const byName = matchPirogue(state, "saint-louis", "La pirogue Naatangué n'est pas rentrée");
+  assert.equal(byName?.recognized, true);
+  assert.equal(byName?.list[0].registration, "DEMO-SN-SAINTL-043");
+  const byNumber = matchPirogue(state, "saint-louis", "la pirogue numéro 043 est en retard");
+  assert.equal(byNumber?.list[0].name, "Naatangué Saint-Louis");
+  const unknown = matchPirogue(state, "saint-louis", "une pirogue n'est pas rentrée");
+  assert.equal(unknown?.recognized, false);
+  assert.ok(unknown!.list.every((p) => p.atSea), "sans nom, on ne propose que les pirogues encore en mer");
+  assert.equal(matchPirogue(state, "saint-louis", "40 pirogues sorties")?.recognized, false, "un simple nombre n'est pas un numéro de pirogue");
+});

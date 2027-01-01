@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { AlertTriangle, ArrowLeft, ChevronRight, ClipboardList, Globe, HelpCircle, Info, MapPin, MessageCircle, Plus, Radio, Users } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ChevronRight, ClipboardList, Globe, HelpCircle, Info, MapPin, MessageCircle, Plus, Radio, Ship, Users } from "lucide-react";
 import { Shell } from "@/components/plateforme/Shell";
 import { pf } from "@/components/plateforme/ui";
 import { getState } from "@/server/repository";
@@ -10,6 +10,7 @@ import { AutoRefresh, ConnectButton } from "@/components/plateforme/SuiviActions
 import { GuichetGestures, HelpButton, Listen } from "@/components/plateforme/GuichetSimple";
 import { RememberQuai } from "@/components/plateforme/RememberQuai";
 import { getPendingPublicRequests } from "@/server/public-repository";
+import { pirogueLine } from "@/domain/pirogues";
 import { GUICHET_DEFINITION, GUICHET_LISTS, guichetBoard, guichetQuais, type GuichetItem, type GuichetList } from "@/domain/guichet";
 import g from "@/components/plateforme/guichet.module.css";
 
@@ -180,6 +181,14 @@ export default async function Guichet({ searchParams }: { searchParams: Promise<
                 <h2 className={g.openTitle}>{selected.title}</h2>
                 <Listen text={listenText} />
                 {selected.said && selected.said !== selected.title && <blockquote className={g.said}>« {selected.said} »</blockquote>}
+                {selected.pirogues && (
+                  <div className={g.boat}>
+                    <strong><Ship size={18} /> {selected.pirogues.recognized ? "Pirogue reconnue" : selected.pirogues.list.length ? "Pirogues de ce quai encore en mer" : "Pirogue à identifier"}</strong>
+                    {selected.pirogues.list.map((p) => <span key={p.registration}>{pirogueLine(p)}</span>)}
+                    {!selected.pirogues.recognized && <span className={g.boatHint}>Demandez à la personne le nom ou le numéro de la pirogue : c&apos;est ce qu&apos;il faudra donner aux secours.</span>}
+                    <span className={g.boatHint}>Données de démonstration : pirogues et numéros simulés.</span>
+                  </div>
+                )}
                 <p className={g.facts}>
                   <span><MapPin size={16} /> {selected.territory || "Quai non précisé"}</span>
                   {selected.actor && <span><Users size={16} /> {selected.actor}</span>}
@@ -202,6 +211,7 @@ export default async function Guichet({ searchParams }: { searchParams: Promise<
                     situationId={selected.situationId}
                     territoryId={selected.territoryId}
                     channel={selected.channel}
+                    askPirogue={Boolean(selected.pirogues && !selected.pirogues.recognized)}
                   />
                 )}
 

@@ -23,7 +23,7 @@ export const PROFILES = [
   { address: "221770001002", label: "Modou", detail: "Fournisseur de glace à Mbour", hint: ["Modou", "4", "Mbour", "J'ai 3 tonnes de glace disponibles à Mbour"] },
   { address: "221770001003", label: "Moussa", detail: "Capitaine à Kayar", hint: ["Moussa", "1", "Kayar", "Je cherche un acheteur pour 400 kg de thiof à Kayar"] },
   { address: "221770001004", label: "Fatou", detail: "Transformatrice à Joal", hint: ["Fatou", "3", "Joal-Fadiouth", "Il nous faut 20 claies de séchage à Joal"] },
-  { address: "221770001005", label: "Ibrahima", detail: "Pêcheur à Saint-Louis", hint: ["Ibrahima", "1", "Saint-Louis", "Une pirogue n'est pas rentrée à Saint-Louis, pas de nouvelles depuis hier soir"] }
+  { address: "221770001005", label: "Ibrahima", detail: "Pêcheur à Saint-Louis", hint: ["Ibrahima", "1", "Saint-Louis", "La pirogue Naatangué n'est pas rentrée à Saint-Louis, pas de nouvelles depuis hier soir"] }
 ];
 
 const INTENT: Record<string, string> = { besoin: "Besoin", capacite: "Offre", signal: "Signalement", observation: "Observation", non_classifie: "À préciser" };

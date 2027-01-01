@@ -4,6 +4,7 @@
 // Trois étapes : Nouveau → En cours → Réglé. Trois gestes : Répondre,
 // Transmettre (à l'État), Régler. Fonction pure : tout vient de l'état réel.
 
+import { matchPirogue, type PirogueMatch } from "./pirogues";
 import { liveFeed, relationViews } from "./plateforme-live";
 import { historyLabel, situationStatusLabels, territoryName } from "./plateforme";
 import type { ProductState } from "./types";
@@ -65,12 +66,15 @@ export interface GuichetItem {
   toInform?: boolean; // réglé récemment, personne pas encore prévenue : reste « À faire »
   result?: string;
   situationId?: string;
+  // Sécurité en mer : la pirogue reconnue, ou celles du quai encore en mer.
+  pirogues?: PirogueMatch;
 }
 
 const CHANNEL_WORD: Record<string, string> = {
   whatsapp: "WhatsApp", whatsapp_structure: "WhatsApp", telephone: "appel", terrain: "relais", poste_quai: "poste de quai", espace_public: "site", sms: "SMS"
 };
 const OLD_DAYS = 7;
+const SAFETY = /pirogue|sans nouvelles|disparu|chavir|s[ée]curit[ée] en mer|pas rentr/i;
 const TECHNICAL = /conversationnel|ambigu|aucune intention|non class/i;
 // Un message que Mbàmbulaan n'a pas compris garde les mots de la personne.
 function readable(title: string, said?: string) {
@@ -193,6 +197,14 @@ export function guichetBoard(state: ProductState, now = Date.now()) {
       transmitted: false,
       informed: false
     });
+  }
+
+  // Sécurité en mer : on essaie de reconnaître la pirogue (nom ou numéro cité),
+  // sinon on montre celles du quai encore en mer.
+  for (const item of items) {
+    if (item.stage === "regle" || !SAFETY.test(`${item.title} ${item.said ?? ""}`)) continue;
+    const match = matchPirogue(state, item.territoryId, `${item.title} ${item.said ?? ""}`, now);
+    if (match && (match.recognized || match.list.length > 0 || item.urgent)) item.pirogues = match;
   }
 
   const order = (list: GuichetItem[], stage: GuichetStage) =>
