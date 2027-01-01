@@ -50,7 +50,9 @@ export default async function Guichet({ searchParams }: { searchParams: Promise<
   const board = guichetBoard(state);
   const quais = guichetQuais(state);
   const remembered = (await cookies()).get("mbambulaan_quai")?.value;
-  const wanted = p.quai === "tout" ? undefined : (p.quai ?? remembered);
+  // Un relais arrive directement sur son quai : son compte le connaît.
+  const own = ctx.session.role === "operateur" ? state.actors.find((a) => a.id === ctx.session.actorId)?.territoryIds?.[0] : undefined;
+  const wanted = p.quai === "tout" ? undefined : (p.quai ?? remembered ?? own);
   const quai = quais.some((q) => q.id === wanted) ? wanted : undefined;
   const quaiName = quais.find((q) => q.id === quai)?.name;
 

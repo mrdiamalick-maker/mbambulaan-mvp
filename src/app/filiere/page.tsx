@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { SitePage, SiteHero, site as s } from "@/components/site/SitePage";
+import { AgirTabs } from "@/components/site/AgirTabs";
 import { FLOW, RULES } from "@/components/site/filiere";
 import { SERVICES } from "@/domain/services";
 import { SpaceVideo } from "@/components/launch/VideoCards";
@@ -32,6 +33,7 @@ export default function FilierePage() {
         }
       />
 
+      <AgirTabs on="services" />
       <section className={s.section} id="services">
         <div className={s.wrap}>
           <span className={s.over}>Les services Mbàmbulaan</span>

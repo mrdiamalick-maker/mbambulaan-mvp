@@ -250,3 +250,7 @@
 .tab:hover { background: #ffffff; }
 .tabOn { background: #004c93; color: #ffffff; }
 .tabOn:hover { background: #004c93; }
+.subTabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.subTab { padding: 6px 12px; border-radius: 10px; color: var(--ink-muted); text-decoration: none; font: 500 13px var(--font-ui); background: transparent; }
+.subTab:hover { background: #eef2f6; }
+.subTabOn { background: #e3f0fa; color: var(--blue); font-weight: 600; }

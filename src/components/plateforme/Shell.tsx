@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { BarChart3, FileText, HandCoins, Inbox, ListChecks, Map as MapIcon, Megaphone, Users } from "lucide-react";
+import { BarChart3, HandCoins, Inbox, ListChecks, Map as MapIcon, Users } from "lucide-react";
 import s from "./pf.module.css";
 import { inter, poppins } from "@/components/launch/fonts";
 import { LogoutButton } from "./LogoutButton";
@@ -17,6 +17,7 @@ interface NavTab {
   key: string;
   label: string;
   href: string;
+  sub?: Array<{ key: string; label: string; href: string }>; // pages sœurs, montrées en second rang
 }
 
 interface NavItem {
@@ -42,53 +43,56 @@ const ICON = { size: 18, strokeWidth: 1.9 } as const;
 // de son rôle.
 const GUICHET: NavItem[] = [
   { key: "guichet", label: "Le Guichet", href: "/espace/hub", icon: <Inbox {...ICON} />, also: ["tour", "capter", "situations", "quai", "whatsapp", "dispositifs"], space: "hub" },
-  { key: "tableau", label: "Tableau de bord", href: "/espace/hub/tableau", icon: <BarChart3 {...ICON} />, space: "hub" },
+  { key: "tableau", label: "Mon quai", href: "/espace/hub/tableau", icon: <BarChart3 {...ICON} />, space: "hub" },
   { key: "appuis", label: "Appuis", href: "/espace/hub/appuis", icon: <HandCoins {...ICON} />, space: "hub" },
   // Les coulisses, pour l'équipe Mbàmbulaan seulement : un relais ne voit que le Guichet.
+  // Quatre rubriques ; chaque page reste, rangée avec ses sœurs.
   {
     key: "equipe-groupe", label: "Équipe", href: "/espace/hub/services", icon: <Users {...ICON} />, space: "hub", team: true,
     tabs: [
-      { key: "services", label: "Services à impact", href: "/espace/hub/services" },
-      { key: "reseau", label: "Relais et partenaires", href: "/espace/hub/reseau" },
-      { key: "relations", label: "Besoins et offres", href: "/espace/hub/relations" },
-      { key: "equipements", label: "Équipements", href: "/espace/hub/equipements" },
-      { key: "campagnes", label: "Campagnes", href: "/espace/hub/campagnes" },
-      { key: "formation", label: "Formation", href: "/espace/hub/formation" },
-      { key: "equipe", label: "Accès", href: "/espace/hub/equipe" }
+      { key: "services", label: "Services", href: "/espace/hub/services" },
+      { key: "reseau", label: "Personnes et accès", href: "/espace/hub/reseau", sub: [{ key: "reseau", label: "Relais et partenaires", href: "/espace/hub/reseau" }, { key: "equipe", label: "Accès", href: "/espace/hub/equipe" }] },
+      { key: "relations", label: "Besoins et matériel", href: "/espace/hub/relations", sub: [{ key: "relations", label: "Besoins et offres", href: "/espace/hub/relations" }, { key: "equipements", label: "Équipements", href: "/espace/hub/equipements" }] },
+      { key: "campagnes", label: "Informer et former", href: "/espace/hub/campagnes", sub: [{ key: "campagnes", label: "Campagnes", href: "/espace/hub/campagnes" }, { key: "formation", label: "Formation", href: "/espace/hub/formation" }] }
     ]
   }
 ];
 
-// Deux espaces, un menu court chacun, sans « Autres vues » : chaque menu
-// est une étape de la chaîne (signalé, traité, décidé, réglé, prévenu).
+// L'espace État : trois menus. Rien n'est retiré : l'Atlas, la Note, les
+// campagnes, la formation et les projets sont rangés dans ces trois menus.
 export const NAV: Record<Space, NavItem[]> = {
   etat: [
-    { key: "vue", label: "Vue nationale", href: "/espace/etat", icon: <MapIcon {...ICON} />, also: ["atlas", "territoires"] },
-    { key: "decisions", label: "Décisions", href: "/espace/etat/decisions", icon: <ListChecks {...ICON} />, also: ["tableaux"] },
     {
-      key: "projets", label: "Projets à financer", href: "/espace/etat/portefeuille", icon: <HandCoins {...ICON} />,
+      key: "semaine", label: "Cette semaine", href: "/espace/etat", icon: <MapIcon {...ICON} />, also: ["atlas", "territoires"],
       tabs: [
-        { key: "portefeuille", label: "Projets", href: "/espace/etat/portefeuille" },
-        { key: "programmes", label: "Programmes lancés", href: "/espace/etat/programmes" },
-        { key: "impacts", label: "Impacts", href: "/espace/etat/impacts" },
-        { key: "accelerateur", label: "Accélérateur", href: "/espace/etat/accelerateur" }
+        { key: "vue", label: "Atlas du littoral", href: "/espace/etat" },
+        { key: "note", label: "Note de situation", href: "/espace/etat/note" }
       ]
     },
     {
-      key: "informer-groupe", label: "Informer le terrain", href: "/espace/etat/informer", icon: <Megaphone {...ICON} />,
+      key: "decisions-groupe", label: "Décisions", href: "/espace/etat/decisions", icon: <ListChecks {...ICON} />, also: ["tableaux"],
       tabs: [
-        { key: "informer", label: "Campagnes", href: "/espace/etat/informer" },
-        { key: "capacites", label: "Formation", href: "/espace/etat/capacites" }
+        { key: "decisions", label: "À décider", href: "/espace/etat/decisions" },
+        { key: "informer", label: "Informer le terrain", href: "/espace/etat/informer" },
+        { key: "capacites", label: "Former", href: "/espace/etat/capacites" }
       ]
     },
-    { key: "note", label: "Note de situation", href: "/espace/etat/note", icon: <FileText {...ICON} /> }
+    {
+      key: "projets", label: "Projets", href: "/espace/etat/portefeuille", icon: <HandCoins {...ICON} />,
+      tabs: [
+        { key: "portefeuille", label: "À financer", href: "/espace/etat/portefeuille" },
+        { key: "programmes", label: "Lancés", href: "/espace/etat/programmes" },
+        { key: "impacts", label: "Effets attendus", href: "/espace/etat/impacts" },
+        { key: "accelerateur", label: "Pistes de développement", href: "/espace/etat/accelerateur" }
+      ]
+    }
   ],
   hub: GUICHET,
   terrain: GUICHET
 };
 
 function owner(items: NavItem[], active: string) {
-  return items.find((item) => item.key === active || item.also?.includes(active) || item.tabs?.some((t) => t.key === active));
+  return items.find((item) => item.key === active || item.also?.includes(active) || item.tabs?.some((t) => t.key === active || t.sub?.some((x) => x.key === active)));
 }
 
 export function Shell({
@@ -179,10 +183,19 @@ export function Shell({
           {current?.tabs && current.tabs.length > 1 && (
             <div className={`${s.tabsWrap} ${s.noPrint}`}>
               <nav className={s.tabs} aria-label={current.label}>
-                {current.tabs.map((t) => (
-                  <Link key={t.key} href={t.href} className={`${s.tab} ${t.key === active ? s.tabOn : ""}`} aria-current={t.key === active ? "page" : undefined}>{t.label}</Link>
-                ))}
+                {current.tabs.map((t) => {
+                  const on = t.key === active || Boolean(t.sub?.some((x) => x.key === active));
+                  return <Link key={t.key} href={t.href} className={`${s.tab} ${on ? s.tabOn : ""}`} aria-current={on ? "page" : undefined}>{t.label}</Link>;
+                })}
               </nav>
+              {(() => {
+                const sub = current.tabs.find((t) => t.sub?.some((x) => x.key === active))?.sub?.filter((x) => x.key !== "equipe" || admin);
+                return sub && sub.length > 1 ? (
+                  <nav className={s.subTabs} aria-label="Dans cette rubrique">
+                    {sub.map((x) => <Link key={x.key} href={x.href} className={`${s.subTab} ${x.key === active ? s.subTabOn : ""}`} aria-current={x.key === active ? "page" : undefined}>{x.label}</Link>)}
+                  </nav>
+                ) : null;
+              })()}
             </div>
           )}
           {children}{ctx.session.demo && <Suspense fallback={null}><VisiteGuidee /></Suspense>}</main>

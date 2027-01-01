@@ -11,6 +11,7 @@ import { isBeta } from "@/server/platform-mode";
 import { SpaceChain } from "@/components/plateforme/SpaceChain";
 import { alertsWithNames, decisionQueue, territorySummaries } from "@/domain/plateforme";
 import v from "./vue.module.css";
+import { Today, type TodayItem } from "@/components/plateforme/Today";
 import { declarationText, quaiDeclarationBoard } from "@/domain/quai-declarations";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +31,15 @@ export default async function EtatVueNationale() {
   const critical = territories.filter((t) => t.health === "critique");
   const { points, totals } = atlasData(state);
   const declarations = quaiDeclarationBoard(state);
+  const stopped = state.infrastructures.filter((i) => i.status === "indisponible");
+  const nameOf = (id: string) => state.territories.find((t) => t.id === id)?.name ?? "";
+  const topAlert = alerts.find((a) => a.attentionLevel === "critique") ?? alerts[0];
+  const candidates: Array<TodayItem | undefined> = [
+    queue.length ? { tone: "red" as const, text: `${queue.length} décision${queue.length > 1 ? "s vous attendent" : " vous attend"}${escalated ? `, dont ${escalated} transmise${escalated > 1 ? "s" : ""} par le Guichet` : ""}.`, href: "/espace/etat/decisions", cta: "Décider" } : undefined,
+    stopped.length ? { tone: "red" as const, text: stopped.length === 1 ? `${stopped[0].name} est à l'arrêt.` : `${stopped.length} équipements sont à l'arrêt, dont ${stopped[0].name}.`, href: "#atlas", cta: "Sur la carte" } : undefined,
+    topAlert ? { tone: "blue" as const, text: `À anticiper : ${topAlert.title}${topAlert.territoryId ? ` (${nameOf(topAlert.territoryId)})` : ""}.`, href: "#anticiper", cta: "Voir" } : undefined
+  ];
+  const today = candidates.filter((x): x is TodayItem => Boolean(x));
 
   return (
     <Shell space="etat" active="vue" ctx={ctx} counts={{ decisions: queue.length }}>
@@ -43,15 +53,11 @@ export default async function EtatVueNationale() {
           </p>
         </header>
 
-        {queue.length > 0 && (
-          <section className={pf.cardBlue} style={{ borderRadius: 16, padding: "16px 22px", display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center", justifyContent: "space-between" }}>
-            <span style={{ font: "600 18px/1.35 var(--font-display, Poppins)" }}>
-              {queue.length} décision{queue.length > 1 ? "s vous attendent" : " vous attend"}{escalated ? `, dont ${escalated} transmise${escalated > 1 ? "s" : ""} par le Guichet` : ""}.
-            </span>
-            <Link href="/espace/etat/decisions" className={`${pf.btn} ${pf.btnSky}`}>Décider <ArrowRight size={16} /></Link>
-          </section>
-        )}
+        <Today items={today} />
 
+        <p style={{ margin: 0 }}><Link href="/espace/etat/note" className={pf.btn} style={{ display: "inline-flex", gap: 6 }}><FileText size={16} /> La note de situation, à envoyer</Link></p>
+
+        <div id="atlas" style={{ scrollMarginTop: 80 }} />
         <AtlasPro points={points} totals={totals} />
 
         <section className={pf.card} id="declarations">
@@ -85,10 +91,10 @@ export default async function EtatVueNationale() {
         </section>
 
         {alerts.length > 0 && (
-          <section className={v.block}>
+          <section className={v.block} id="anticiper" style={{ scrollMarginTop: 80 }}>
             <div className={v.head}>
               <span className={pf.over}>À anticiper</span>
-              <h2 className={v.h2}>Ce que le croisement des signaux annonce</h2>
+              <h2 className={v.h2}>Ce qui se prépare</h2>
             </div>
             <div className={v.alerts}>
               {alerts.slice(0, 2).map((alert) => (

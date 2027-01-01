@@ -10,6 +10,7 @@ import { guichetQuais } from "@/domain/guichet";
 import { guichetDashboard, hoursLabel, weeklySummary } from "@/domain/guichet-dashboard";
 import g from "@/components/plateforme/guichet.module.css";
 import d from "./tableau.module.css";
+import { Today, type TodayItem } from "@/components/plateforme/Today";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +29,9 @@ export default async function Tableau({ searchParams }: { searchParams: Promise<
   const p = await searchParams;
   const quais = guichetQuais(state);
   const remembered = (await cookies()).get("mbambulaan_quai")?.value;
-  const wanted = p.quai === "tout" ? undefined : (p.quai ?? remembered);
+  // Un relais arrive directement sur son quai : son compte le connaît.
+  const own = ctx.session.role === "operateur" ? state.actors.find((a) => a.id === ctx.session.actorId)?.territoryIds?.[0] : undefined;
+  const wanted = p.quai === "tout" ? undefined : (p.quai ?? remembered ?? own);
   const quai = quais.some((q) => q.id === wanted) ? wanted : undefined;
   const quaiName = quais.find((q) => q.id === quai)?.name;
   const days = p.jours === "30" ? 30 : 7;
@@ -52,6 +55,14 @@ export default async function Tableau({ searchParams }: { searchParams: Promise<
     );
   }
 
+  const todayAll: Array<TodayItem | undefined> = [
+    dash.urgent ? { tone: "red" as const, text: `${dash.urgent} urgence${dash.urgent > 1 ? "s" : ""} à traiter${quaiName ? "" : " sur les quais"}.`, href: `/espace/hub${quai ? `?quai=${quai}` : ""}`, cta: "Ouvrir le Guichet" } : undefined,
+    dash.atState ? { tone: "blue" as const, text: `${dash.atState} demande${dash.atState > 1 ? "s attendent" : " attend"} une décision de l'État.` } : undefined,
+    quai && dash.declared.length === 0 ? { tone: "blue" as const, text: "Pas encore de chiffres déclarés pour ce quai. Le relais peut « Déclarer la journée » sur WhatsApp." } : undefined,
+    !dash.urgent && !dash.atState ? { tone: "green" as const, text: "Rien d'urgent : tout est suivi." } : undefined
+  ];
+  const today = todayAll.filter((x): x is TodayItem => Boolean(x));
+
   const tiles = [
     { icon: <Inbox size={22} />, value: String(dash.received), label: "remontées reçues", tone: d.toneBlue },
     { icon: <CheckCircle2 size={22} />, value: String(dash.settled), label: dash.settled === 0 && dash.settledTotal ? `réglée sur la période · ${dash.settledTotal} depuis le début` : "réglées", tone: d.toneGreen },
@@ -66,7 +77,7 @@ export default async function Tableau({ searchParams }: { searchParams: Promise<
       {quai && <RememberQuai quai={quai} />}
       <div className={g.top} data-visite="tableau">
         <div>
-          <h1 className={g.title}>Tableau de bord{quaiName ? ` · ${quaiName}` : ""}</h1>
+          <h1 className={g.title}>{quaiName ? `Mon quai · ${quaiName}` : "Tous les quais"}</h1>
           <Link href={link({ choisir: "1" })} className={g.change}><MapPin size={18} /> {quaiName ? "Changer de quai" : "Tout le littoral · choisir un quai"}</Link>
         </div>
         <nav className={d.period} aria-label="Période">
@@ -74,6 +85,8 @@ export default async function Tableau({ searchParams }: { searchParams: Promise<
           <Link href={link({ jours: "30" })} className={`${d.periodBtn} ${days === 30 ? d.periodOn : ""}`} aria-current={days === 30 ? "true" : undefined}>30 jours</Link>
         </nav>
       </div>
+
+      <Today items={today} />
 
       <div className={d.tiles}>
         {tiles.map((t) => (

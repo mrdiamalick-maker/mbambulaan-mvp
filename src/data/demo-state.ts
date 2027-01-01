@@ -1466,7 +1466,7 @@ export function createDemoState(): ProductState {
     outcomeId: immatriculationOutcome.id,
     title: "Séparer la vérification administrative de l'état technique du navire",
     summary: "Un dossier vérifié via le programme atteste du rattachement administratif, pas de l'état technique du navire ni de sa sécurité en mer — les deux vérifications doivent rester distinctes pour ne pas gonfler la portée du résultat obtenu.",
-    context: "Programme « Référentiel progressif des pirogues et immatriculations », phase d'exécution, premier trimestre.",
+    context: "Programme « Liste des pirogues et de leurs immatriculations », phase d'exécution, premier trimestre.",
     reusableIn: ["rufisque", "mbour", "fass-boye"],
     createdByActorId: "act-institution",
     createdAt: now,
@@ -2629,7 +2629,7 @@ export function createDemoState(): ProductState {
       },
       {
         id: "init-securite",
-        title: "Dispositif territorial de suivi des retours et alertes",
+        title: "Suivi des retours de pirogues et des alertes",
         territoryIds: ["saint-louis", "kayar"],
         situationIds: ["sit-saint-louis"],
         objective: "Réduire les délais de qualification et fiabiliser la chaîne d’alerte entre capitaines, quais et responsables territoriaux",
@@ -2648,7 +2648,7 @@ export function createDemoState(): ProductState {
       },
       {
         id: "init-immatriculation",
-        title: "Référentiel progressif des pirogues et immatriculations",
+        title: "Liste des pirogues et de leurs immatriculations",
         territoryIds: ["hann", "soumbedioune", "rufisque", "mbour"],
         situationIds: ["sit-soumbedioune"],
         objective: "Fiabiliser le rattachement des actifs sans bloquer la déclaration initiale des acteurs",

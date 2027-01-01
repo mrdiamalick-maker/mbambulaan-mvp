@@ -15,7 +15,7 @@ export default async function RelationsPage() {
       <div className={pf.page}>
         <PageHead
           over="Besoins et capacités"
-          title="Répondre aux besoins avec les capacités du réseau"
+          title="Relier ce dont un quai a besoin à ce que d'autres proposent"
           lead="Glace, transport, acheteurs : chaque besoin reçu est comparé aux offres actives sur le même territoire. Le coordinateur valide, Mbàmbulaan prévient les deux acteurs par leur canal habituel, et chacun répond oui ou non. C'est un des moyens d'action du Guichet, à côté des situations suivies et des alertes aux services compétents."
           aside={<span className={pf.demoTag}>Envoi WhatsApp simulé</span>}
         />

@@ -141,7 +141,7 @@ function ContactForm() {
     <SitePage>
       <SiteHero
         over="Contact"
-        title="Parlons de votre programme, de votre territoire ou de votre quai"
+        title="Écrivez-nous"
         lead="Institution, partenaire ou acteur de la filière : votre message arrive directement à l'équipe Mbàmbulaan, qui vous répond et oriente la suite."
       />
       <section className={s.section}>

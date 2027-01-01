@@ -7,10 +7,14 @@ import { Menu, X } from "lucide-react";
 import { fontVars } from "./font-vars";
 import s from "./site.module.css";
 
+function isOn(pathname: string | null, href: string) {
+  return pathname === href || (href === "/soutenir" && Boolean(pathname?.startsWith("/filiere")));
+}
+
 const LINKS: Array<{ href: string; label: string }> = [
   { href: "/mbambulaan", label: "Le programme" },
   { href: "/pour-vous", label: "Pour les gens du quai" },
-  { href: "/soutenir", label: "Soutenir un quai" },
+  { href: "/soutenir", label: "Agir pour un quai" },
   { href: "/questions", label: "Questions" },
   { href: "/contact", label: "Contact" }
 ];
@@ -25,7 +29,7 @@ export function SiteHeader() {
         <Link href="/" className={s.brand} aria-label="Mbàmbulaan, accueil">Mbàmbulaan</Link>
         <nav className={s.navLinks} aria-label="Navigation principale">
           {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className={`${s.navLink} ${pathname === l.href ? s.navOn : ""}`} aria-current={pathname === l.href ? "page" : undefined}>
+            <Link key={l.href} href={l.href} className={`${s.navLink} ${isOn(pathname, l.href) ? s.navOn : ""}`} aria-current={isOn(pathname, l.href) ? "page" : undefined}>
               {l.label}
             </Link>
           ))}
@@ -70,8 +74,7 @@ export function SiteFooter() {
               <span className={s.footerTitle}>Programme</span>
               <Link href="/mbambulaan" className={s.footerLink}>Le programme</Link>
               <Link href="/pour-vous" className={s.footerLink}>Pour les gens du quai</Link>
-              <Link href="/filiere" className={s.footerLink}>Services à impact</Link>
-              <Link href="/soutenir" className={s.footerLink}>Soutenir un quai</Link>
+              <Link href="/soutenir" className={s.footerLink}>Agir pour un quai</Link>
               <Link href="/suivi" className={s.footerLink}>Suivre ma demande</Link>
               <Link href="/videos" className={s.footerLink}>Vidéos</Link>
               <Link href="/questions" className={s.footerLink}>Questions fréquentes</Link>

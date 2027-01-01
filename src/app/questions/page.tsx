@@ -18,7 +18,7 @@ export default function QuestionsPage() {
     <SitePage>
       <SiteHero
         over="Questions fréquentes"
-        title="Dix questions, des réponses courtes"
+        title="Vos questions, des réponses courtes"
         lead="Ce qu'on nous demande le plus souvent, et ce que nous répondons. Mbàmbulaan propose ; l'État décide."
         actions={
           <>
@@ -47,7 +47,7 @@ export default function QuestionsPage() {
       <section id="video" className={`${s.section} ${s.sectionAlt} ${q.noPrint}`} style={{ scrollMarginTop: 72 }}>
         <div className={s.wrap} style={{ maxWidth: 900 }}>
           <span className={s.over}>En vidéo</span>
-          <h2 className={s.h2} style={{ margin: "8px 0 20px" }}>L&apos;essentiel en sept questions</h2>
+          <h2 className={s.h2} style={{ margin: "8px 0 20px" }}>L&apos;essentiel, en vidéo</h2>
           <video className={q.video} controls preload="none" poster="/video/questions-reponses.jpg" playsInline>
             <source src="/video/questions-reponses.mp4" type="video/mp4" />
           </video>

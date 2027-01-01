@@ -451,7 +451,7 @@ export function opportunityTracks(state: ProductState): OpportunityTrack[] {
   const tracks: OpportunityTrack[] = [
     {
       id: "froid",
-      title: "Chaîne du froid mutualisée",
+      title: "Chambres froides partagées",
       today: "Pannes de glace et manque de froid : du poisson perdu ou vendu moins cher.",
       tomorrow: "Fabriques de glace et chambres froides mutualisées, gérées localement.",
       evidence: [

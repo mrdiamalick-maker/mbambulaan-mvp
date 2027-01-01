@@ -55,7 +55,7 @@ export default async function ImpactsPage() {
       <div className={pf.page}>
         <PageHead
           over="Mbàmbulaan État · Impacts et financements"
-          title="Un programme qui se finance par ses impacts"
+          title="Ce que les projets changent, et pour qui"
           lead="Emploi des jeunes, sécurité en mer, climat, économie bleue, inclusion des femmes, transparence : ce que Mbàmbulaan change sur le littoral, mesuré en continu, et ce que les partenaires peuvent financer."
           takeaway="Chaque franc investi dans Mbàmbulaan se relie à des emplois, des vies protégées, du poisson sauvé et des décisions tracées."
         />

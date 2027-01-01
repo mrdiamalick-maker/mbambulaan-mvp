@@ -51,8 +51,8 @@ export default async function AccelerateurPage() {
     <Shell space="etat" active="accelerateur" ctx={ctx} counts={{ decisions: decisionQueue(state).length }}>
       <div className={pf.page}>
         <PageHead
-          over="Mbàmbulaan · Accélérateur et conseil"
-          title="Plus qu'une plateforme : un accélérateur d'opportunités"
+          over="Mbàmbulaan · Pistes et conseil"
+          title="Des pistes pour développer l'économie bleue"
           lead="Mbàmbulaan ne se contente pas d'observer. L'équipe repère les opportunités économiques dans ce que le terrain remonte, les transforme en projets, accompagne ceux qui les portent et appuie l'État dans le pilotage. Mbàmbulaan identifie ; la priorisation se fait avec l'État."
           takeaway="Mbàmbulaan transforme ce que le terrain signale en opportunités économiques, puis en projets finançables."
         />
