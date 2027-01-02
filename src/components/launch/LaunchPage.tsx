@@ -25,11 +25,11 @@ const UI = {
     servicesAll: "Tous les services",
     supportLink: "Tout pour agir : services, cagnottes, ateliers",
     services: [
-      { key: "visite", icon: "🚶🏾", title: "Visiter un quai", text: "L\u2019arrivée des pirogues, la transformation, la dégustation, guidées par des jeunes du quai.", cta: "Réserver" },
+      { key: "visite", icon: "🎒", title: "Visites et sorties scolaires", text: "Familles, écoles, universités : l\u2019arrivée des pirogues et les métiers du quai, guidés par des jeunes du quai.", cta: "Voir les sorties" },
       { key: "commande", icon: "🐟", title: "Du quai à l\u2019assiette", text: "Les produits des femmes transformatrices, achetés au juste prix.", cta: "Commander" },
       { key: "parrainage", icon: "🤝🏾", title: "Parrainer un quai", text: "Pour la diaspora et les entreprises : du matériel utile, suivi jusqu\u2019au quai.", cta: "Parrainer" },
       { key: "jumelage", icon: "🔗", title: "Jumeler deux quais", text: "Deux quais, ou une ville et un quai, qui partagent leurs savoir-faire.", cta: "Proposer" },
-      { key: "atelier", icon: "🎓", title: "Ateliers et formations", text: "Sécurité en mer, hygiène, gestion : des formations courtes, sur place.", cta: "Demander" },
+      { key: "atelier", icon: "🎓", title: "Ateliers et formations", text: "Sécurité en mer, hygiène, gestion : des formations courtes, sur place.", cta: "Voir les ateliers" },
       { key: "recit", icon: "🎙️", title: "Raconter la filière", text: "Reportages et récits, faits avec les gens du quai, qui en sont les auteurs.", cta: "Proposer" }
     ],
     pledgesOver: "Nos engagements", pledgesH2: "Un outil public, sobre et digne de confiance.",
@@ -80,11 +80,11 @@ const UI = {
     servicesAll: "All services (in French)",
     supportLink: "All the ways to act (in French)",
     services: [
-      { key: "visite", icon: "🚶🏾", title: "Visit a landing site", text: "The pirogues coming in, processing, tasting, guided by young people from the site.", cta: "Book" },
+      { key: "visite", icon: "🎒", title: "Visits and school trips", text: "Families, schools, universities: the pirogues coming in and the trades of the site, guided by young people from the site.", cta: "See the visits" },
       { key: "commande", icon: "🐟", title: "From the quay to the plate", text: "Products from women processors, bought at a fair price.", cta: "Order" },
       { key: "parrainage", icon: "🤝🏾", title: "Sponsor a landing site", text: "For the diaspora and companies: useful equipment, followed all the way to the site.", cta: "Sponsor" },
       { key: "jumelage", icon: "🔗", title: "Twin two landing sites", text: "Two sites, or a town and a site, sharing their know-how.", cta: "Propose" },
-      { key: "atelier", icon: "🎓", title: "Workshops and training", text: "Safety at sea, hygiene, management: short, on-site training.", cta: "Ask" },
+      { key: "atelier", icon: "🎓", title: "Workshops and training", text: "Safety at sea, hygiene, management: short, on-site training.", cta: "See the workshops" },
       { key: "recit", icon: "🎙️", title: "Tell the sector's story", text: "Reports and stories, made with the people of the site, who are their authors.", cta: "Propose" }
     ],
     pledgesOver: "Our commitments", pledgesH2: "A public tool, sober and trustworthy.",
@@ -205,7 +205,7 @@ export function LaunchPage({ lang = "fr" }: { lang?: "fr" | "en" }) {
             </div>
             <div className={h.services}>
               {T.services.map((svc) => (
-                <a key={svc.key} href={`/filiere/demande?service=${svc.key}`} className={h.service}>
+                <a key={svc.key} href={svc.key === "visite" ? "/soutenir#sorties" : svc.key === "atelier" ? "/soutenir#ateliers" : "/soutenir#autres"} className={h.service}>
                   <span className={h.serviceIco} aria-hidden="true">{svc.icon}</span>
                   <h3 className={h.h3}>{svc.title}</h3>
                   <p className={h.serviceText}>{svc.text}</p>

@@ -214,7 +214,7 @@ async function menuText(key: ReturnType<typeof matchMenuKeyword> & string, state
   let services: Array<{ title: string; statusLabel: string; reference: string }> = [];
   try {
     const digits = conversation.channelAddress.slice(-9);
-    services = (await listServiceOrders())
+    services = (await listServiceOrders({ includeReal: true }))
       .filter((o) => o.phone.replace(/\D/g, "").endsWith(digits))
       .map((o) => ({ title: serviceDef(o.service)?.title ?? o.service, statusLabel: SERVICE_STATUS_LABELS[o.status], reference: o.reference }));
   } catch {

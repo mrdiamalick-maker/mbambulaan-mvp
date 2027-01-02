@@ -6,7 +6,7 @@ import type { PublicContribution, PublicContributionInput } from "@/domain/publi
 import { dispatch, getState } from "@/server/repository";
 import { attemptPublicRequestSignalSync } from "@/domain/public-request-signal-bridge";
 import { attemptPublicContributionSignalSync } from "@/domain/public-contribution-signal-bridge";
-import { databaseUrl } from "@/server/database-url";
+import { connectedDatabaseUrl, simulationRequested } from "@/server/database-url";
 
 // Persistance des demandes et contributions publiques, volontairement isolée
 // du store du Produit professionnel (src/server/repository.ts). Aucune table
@@ -48,11 +48,14 @@ globalThis.mbambulaanPublicContributions = memoryContributions;
 
 let sql: ReturnType<typeof postgres> | undefined;
 
+// Les demandes envoyées par de vraies personnes sont toujours conservées
+// dans la base branchée, même quand le site montre la simulation.
 function database() {
-  if (!databaseUrl()) return undefined;
-  sql ??= postgres(databaseUrl()!, {
+  const url = connectedDatabaseUrl();
+  if (!url) return undefined;
+  sql ??= postgres(url, {
     max: 2,
-    ssl: process.env.NODE_ENV === "production" ? "require" : false
+    ssl: process.env.NODE_ENV === "production" && !url.includes("sslmode=disable") ? "require" : false
   });
   return sql;
 }
@@ -147,6 +150,10 @@ function makeReference(prefix: "REQ" | "CTB") {
 // doubles de getState/dispatch (tests/public-request-signal.test.ts) —
 // ce fichier ne fait qu'y injecter les vraies getState/dispatch.
 async function bridgePublicRequestSignal(request: PublicRequest): Promise<{ signalId?: string; notApplicable?: boolean }> {
+  // En simulation, l'état du programme est public (démonstration) : une
+  // vraie demande n'y entre jamais. Elle reste « pending » et rejoindra
+  // les vraies données quand la simulation sera arrêtée.
+  if (simulationRequested()) return {};
   const result = await attemptPublicRequestSignalSync(request, { getState, dispatch });
   if (!result.signalId && !result.notApplicable) {
     console.warn(`bridgePublicRequestSignal: convergence Core non confirmée pour la PublicRequest ${request.id} — reste "pending", rejouable.`);
@@ -281,6 +288,7 @@ export async function syncPendingPublicRequestSignals(): Promise<{ attempted: nu
 // bridgePublicRequestSignal : un échec ne fait jamais perdre la
 // contribution elle-même, reste "pending".
 async function bridgePublicContributionSignal(contribution: PublicContribution): Promise<{ signalId?: string }> {
+  if (simulationRequested()) return {};
   const result = await attemptPublicContributionSignalSync(contribution, { dispatch });
   if (!result.signalId) {
     console.warn(`bridgePublicContributionSignal: convergence Core non confirmée pour la PublicContribution ${contribution.id} — reste "pending", rejouable.`);
@@ -484,5 +492,5 @@ export async function markPublicRequestInStudy(id: string): Promise<void> {
 }
 
 export function publicPersistenceMode() {
-  return databaseUrl() ? "postgresql" : "memoire_locale_demo";
+  return connectedDatabaseUrl() ? "postgresql" : "memoire_locale_demo";
 }

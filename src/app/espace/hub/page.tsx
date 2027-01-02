@@ -58,7 +58,8 @@ export default async function Guichet({ searchParams }: { searchParams: Promise<
 
   let fromPublic: Awaited<ReturnType<typeof getPendingPublicRequests>> = [];
   try {
-    fromPublic = await getPendingPublicRequests();
+    // Les vraies demandes (noms, téléphones) ne sont jamais montrées à une visite de démonstration.
+    fromPublic = ctx.session.demo ? [] : await getPendingPublicRequests();
   } catch {
     fromPublic = [];
   }

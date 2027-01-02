@@ -3,7 +3,7 @@ import "server-only";
 import postgres from "postgres";
 import { advanceService, simulatedServiceOrders, type ServiceOrder, type ServiceOrderInput, type ServiceStatus, validateServiceInput } from "@/domain/services";
 import { isBeta } from "@/server/platform-mode";
-import { databaseUrl } from "@/server/database-url";
+import { connectedDatabaseUrl, simulationRequested } from "@/server/database-url";
 
 // Persistance des demandes de services à impact. Même discipline que les
 // demandes publiques : PostgreSQL quand la base est configurée, mémoire
@@ -24,12 +24,16 @@ function seedDemo() {
   if (!memory.some((o) => o.simulated)) memory.push(...simulatedServiceOrders());
 }
 
+// Les vraies demandes vont toujours dans la base branchée, même en
+// simulation ; les demandes simulées restent en mémoire, à part.
 let sql: ReturnType<typeof postgres> | undefined;
 function database() {
-  if (!databaseUrl()) return undefined;
-  sql ??= postgres(databaseUrl()!, { max: 2, ssl: process.env.NODE_ENV === "production" ? "require" : false });
+  const url = connectedDatabaseUrl();
+  if (!url) return undefined;
+  sql ??= postgres(url, { max: 2, ssl: process.env.NODE_ENV === "production" && !url.includes("sslmode=disable") ? "require" : false });
   return sql;
 }
+const simulating = () => simulationRequested();
 
 let ready = false;
 async function ensureSchema() {
@@ -65,25 +69,28 @@ export async function createServiceOrder(input: ServiceOrderInput): Promise<Serv
   return order;
 }
 
-export async function listServiceOrders(): Promise<ServiceOrder[]> {
+// includeReal : les vraies demandes (noms, téléphones) ne sont montrées
+// qu'aux vrais comptes, jamais à une visite de démonstration.
+export async function listServiceOrders(options: { includeReal?: boolean } = {}): Promise<ServiceOrder[]> {
   const db = database();
-  if (!db) {
-    seedDemo();
-    return [...memory];
-  }
+  seedDemo();
+  const simulated = memory.filter((o) => o.simulated);
+  const includeReal = options.includeReal ?? !simulating();
+  if (!includeReal) return simulated;
+  if (!db) return [...memory];
   await ensureSchema();
   const rows = await db<{ data: ServiceOrder }[]>`select data from mbambulaan_service_orders order by created_at desc limit 500`;
-  return rows.map((r) => r.data);
+  const real = rows.map((r) => r.data);
+  return simulating() ? [...real, ...simulated] : real;
 }
 
 export async function getServiceOrderByReference(reference: string): Promise<ServiceOrder | undefined> {
   const ref = reference.trim().toUpperCase();
   if (!/^MBA-SRV-(\d{4}-[0-9A-F]{6}|SIMU-\d{2})$/.test(ref)) return undefined;
   const db = database();
-  if (!db) {
-    seedDemo();
-    return memory.find((o) => o.reference === ref);
-  }
+  seedDemo();
+  const inMemory = memory.find((o) => o.reference === ref);
+  if (inMemory || !db) return inMemory;
   await ensureSchema();
   const rows = await db<{ data: ServiceOrder }[]>`select data from mbambulaan_service_orders where reference = ${ref} limit 1`;
   return rows[0]?.data;
@@ -91,9 +98,9 @@ export async function getServiceOrderByReference(reference: string): Promise<Ser
 
 export async function updateServiceOrder(id: string, to: ServiceStatus, note: string | undefined, by: string, money?: { amount?: number; quaiShare?: number; quaiShareTo?: string }): Promise<ServiceOrder> {
   const db = database();
-  if (!db) {
-    seedDemo();
-    const index = memory.findIndex((o) => o.id === id);
+  seedDemo();
+  const index = memory.findIndex((o) => o.id === id);
+  if (index >= 0 || !db) {
     if (index < 0) throw new Error("Demande introuvable.");
     memory[index] = advanceService(memory[index], to, note, by, money);
     return memory[index];

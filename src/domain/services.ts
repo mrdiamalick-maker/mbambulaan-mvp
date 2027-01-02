@@ -25,7 +25,7 @@ export interface ServiceDef {
   fields: ServiceField[];
 }
 
-export const QUAIS = ["Joal-Fadiouth", "Mbour", "Kayar", "Saint-Louis", "Dakar (Soumbédioune)", "Ziguinchor", "Autre ou je ne sais pas"];
+export const QUAIS = ["Yoff", "Kayar", "Joal-Fadiouth", "Mbour", "Saint-Louis", "Dakar (Soumbédioune)", "Ziguinchor", "Autre ou je ne sais pas"];
 
 export const SERVICES: ServiceDef[] = [
   {
@@ -38,7 +38,7 @@ export const SERVICES: ServiceDef[] = [
       { key: "quai", label: "Quai souhaité", kind: "select", options: QUAIS, required: true },
       { key: "date", label: "Date souhaitée", kind: "date", required: true },
       { key: "personnes", label: "Nombre de personnes", kind: "number", required: true },
-      { key: "public", label: "Vous êtes", kind: "select", options: ["Une famille", "Une école ou une classe", "Un groupe", "Un visiteur seul", "La diaspora en séjour"], required: true }
+      { key: "public", label: "Vous êtes", kind: "select", options: ["Une famille", "Une école ou une classe", "Une université ou une école de formation", "Un groupe", "Un visiteur seul", "La diaspora en séjour"], required: true }
     ]
   },
   {
@@ -89,7 +89,7 @@ export const SERVICES: ServiceDef[] = [
     text: "Découverte de la filière, sécurité en mer, transformation : pour les entreprises, les ONG et les écoles.",
     who: "Payé par les participants ou leurs organisations.",
     fields: [
-      { key: "theme", label: "Thème", kind: "select", options: ["Découverte de la filière", "Sécurité en mer", "Transformation du poisson", "Autre thème"], required: true },
+      { key: "theme", label: "Thème", kind: "select", options: ["Découverte de la filière", "Sécurité en mer", "Hygiène et conservation", "Gestion et ventes", "Transformation du poisson", "Rencontre en ligne", "Autre thème"], required: true },
       { key: "structure", label: "Votre organisation", kind: "text", required: true },
       { key: "personnes", label: "Nombre de participants", kind: "number", required: true },
       { key: "date", label: "Période souhaitée", kind: "date" },

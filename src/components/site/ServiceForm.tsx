@@ -8,12 +8,12 @@ import { site as s } from "@/components/site/SitePage";
 
 // Formulaire d'un service à impact : la demande part vraiment vers la
 // Coordination, qui la traite, et le demandeur la suit avec sa référence.
-export function ServiceForm({ def }: { def: ServiceDef }) {
-  const [values, setValues] = useState<Record<string, string>>({});
+export function ServiceForm({ def, initial, initialMessage, eventId }: { def: ServiceDef; initial?: Record<string, string>; initialMessage?: string; eventId?: string }) {
+  const [values, setValues] = useState<Record<string, string>>(initial ?? {});
   const [nom, setNom] = useState("");
   const [tel, setTel] = useState("");
   const [email, setEmail] = useState("");
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useState(initialMessage ?? "");
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -42,6 +42,8 @@ export function ServiceForm({ def }: { def: ServiceDef }) {
       const payload = await response.json();
       if (!response.ok) { setError(typeof payload?.error === "string" ? payload.error : "L'envoi n'a pas abouti."); return; }
       setReference(payload.reference);
+      // Une réservation d'une sortie ou d'un atelier : la place est comptée.
+      if (eventId) fetch("/api/appuis", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "book", eventId }) }).catch(() => undefined);
     } catch {
       setError("L'envoi n'a pas abouti. Vérifiez votre connexion et réessayez.");
     } finally {
@@ -57,7 +59,7 @@ export function ServiceForm({ def }: { def: ServiceDef }) {
         <p className={s.text}>Le Guichet Mbàmbulaan vous recontacte pour la confirmer. Gardez votre référence : <strong style={{ color: "#042442" }}>{reference}</strong></p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
           <Link href={`/suivi?ref=${reference}`} className={`${s.btn} ${s.btnBlue}`}>Suivre ma demande</Link>
-          <Link href="/filiere" className={`${s.btn} ${s.btnGhost}`}>Voir les autres services</Link>
+          <Link href="/soutenir" className={`${s.btn} ${s.btnGhost}`}>Voir tout ce qui est proposé</Link>
         </div>
       </div>
     );

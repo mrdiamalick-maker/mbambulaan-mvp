@@ -15,7 +15,7 @@ const fcfa = (n: number) => `${n.toLocaleString("fr-FR")} FCFA`;
 export default async function HubServicesPage() {
   const ctx = await requireSpace("hub", "/espace/hub/services");
   const state = await getState();
-  const orders = await listServiceOrders();
+  const orders = await listServiceOrders({ includeReal: !ctx.session.demo });
   const open = orders.filter((o) => o.status !== "realisee" && o.status !== "annulee");
   const done = orders.filter((o) => o.status === "realisee");
   const sum = impactSummary(orders);

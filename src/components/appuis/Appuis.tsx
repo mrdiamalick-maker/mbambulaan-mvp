@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { CalendarDays, Check, Copy, MapPin, Plus, Users } from "lucide-react";
-import { AMOUNTS, CAGNOTTE_STEPS, EVENT_KIND, GOALS, QUAIS, cagnotteMessage, eventReminder, fcfa, percent, stepIndex, type Cagnotte, type QuaiEvent } from "@/domain/appuis";
+import { AMOUNTS, CAGNOTTE_STEPS, EVENT_KIND, GOALS, OUTING_KINDS, QUAIS, eventFormHref, cagnotteMessage, eventReminder, fcfa, percent, stepIndex, type Cagnotte, type QuaiEvent } from "@/domain/appuis";
 import a from "./appuis.module.css";
 
 // Cagnottes de matériel et ateliers, en démonstration. Côté public, on
@@ -106,11 +107,10 @@ function CagnotteCard({ c, mode, onGive }: { c: Cagnotte; mode: "public" | "guic
   );
 }
 
-function EventCard({ e, mode, onBook }: { e: QuaiEvent; mode: "public" | "guichet"; onBook: (id: string) => Promise<void> }) {
-  const [booked, setBooked] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
+function EventCard({ e, mode }: { e: QuaiEvent; mode: "public" | "guichet" }) {
   const left = e.seats - e.booked;
   const date = new Date(e.date);
+  const cta = e.kind === "scolaire" ? "Réserver pour ma classe" : e.kind === "etudes" ? "Réserver pour mon groupe" : "Réserver ma place";
   return (
     <article className={a.card}>
       <div className={a.cardHead}>
@@ -124,17 +124,22 @@ function EventCard({ e, mode, onBook }: { e: QuaiEvent; mode: "public" | "guiche
       <ul className={a.facts}>
         <li><CalendarDays size={16} /> {dayFmt.format(date)} · {hourFmt.format(date)}</li>
         <li><Users size={16} /> {e.forWho}</li>
-        <li>🎟️ {e.price ? fcfa(e.price) : e.priceNote ?? "Gratuit"}</li>
+        <li>🎟️ {e.price ? (e.priceNote ?? fcfa(e.price)) : e.priceNote ?? "Gratuit"}</li>
       </ul>
       <div className={a.progress} aria-hidden="true"><span style={{ width: `${Math.round((e.booked / e.seats) * 100)}%` }} /></div>
       <p className={a.small}>{e.booked} inscrits · {left > 0 ? `${left} place${left > 1 ? "s" : ""} restante${left > 1 ? "s" : ""}` : "complet"}</p>
-      {mode === "public" && !booked && left > 0 && <button type="button" className={a.primary} onClick={async () => { setErr(null); try { await onBook(e.id); setBooked(true); } catch (x) { setErr(x instanceof Error ? x.message : "Impossible pour le moment."); } }}>Réserver ma place</button>}
-      {err && <p className={a.err} role="alert">{err}</p>}
-      {mode === "public" && booked && <p className={a.ok}><Check size={16} /> Place réservée (démonstration). Un rappel vous sera envoyé sur WhatsApp.</p>}
+      {mode === "public" && left > 0 && <Link href={eventFormHref(e)} className={a.primary}>{cta}</Link>}
       {mode === "guichet" && <Share text={eventReminder(e)} />}
     </article>
   );
 }
+
+const OTHER_WAYS = [
+  { key: "commande", icon: "🐟", title: "Du quai à l'assiette", text: "Commander les produits des femmes transformatrices, au juste prix.", cta: "Commander" },
+  { key: "parrainage", icon: "🤝", title: "Parrainer un quai", text: "Une entreprise ou une famille soutient un quai, avec un compte rendu.", cta: "Parrainer" },
+  { key: "jumelage", icon: "🔗", title: "Jumeler deux quais", text: "Deux quais, ici ou ailleurs, échangent leurs savoir-faire.", cta: "Proposer" },
+  { key: "recit", icon: "🎙️", title: "Raconter la filière", text: "Reportages et récits, faits avec les gens du quai.", cta: "Proposer" }
+];
 
 function Propose({ onAdd }: { onAdd: (p: { title: string; quai: string; goal: number }) => Promise<void> }) {
   const [err, setErr] = useState<string | null>(null);
@@ -161,8 +166,9 @@ export function Appuis({ mode, initial }: { mode: "public" | "guichet"; initial:
   const [events, setEvents] = useState(initial.events);
   const apply = (d: Data) => { setCagnottes(d.cagnottes); setEvents(d.events); };
   const give = async (id: string, amount: number) => apply(await post({ action: "give", cagnotteId: id, amount }));
-  const book = async (id: string) => apply(await post({ action: "book", eventId: id }));
   const propose = async (p: { title: string; quai: string; goal: number }) => apply(await post({ action: "propose", ...p }));
+  const outings = events.filter((e) => OUTING_KINDS.includes(e.kind));
+  const workshops = events.filter((e) => !OUTING_KINDS.includes(e.kind));
   const collected = cagnottes.reduce((n, c) => n + c.collected, 0);
   const booked = events.reduce((n, e) => n + e.booked, 0);
   return (
@@ -170,9 +176,29 @@ export function Appuis({ mode, initial }: { mode: "public" | "guichet"; initial:
       <div className={a.kpis}>
         <div><b>{cagnottes.length}</b><span>cagnottes de matériel</span></div>
         <div><b>{fcfa(collected)}</b><span>réunis</span></div>
-        <div><b>{events.length}</b><span>ateliers et événements</span></div>
+        <div><b>{events.length}</b><span>sorties et ateliers</span></div>
         <div><b>{booked}</b><span>places réservées</span></div>
       </div>
+
+      <section className={a.section} id="sorties">
+        <div className={a.sectionHead}>
+          <div>
+            <h2 className={a.h2}>Sorties et visites</h2>
+            <p className={a.text}>Découvrir le quai avec ceux qui y travaillent : une journée au quai, une sortie pour une classe, une visite d&apos;étude pour une université. Une part revient toujours au quai.</p>
+          </div>
+        </div>
+        <div className={a.grid}>{outings.map((e) => <EventCard key={e.id} e={e} mode={mode} />)}</div>
+      </section>
+
+      <section className={a.section} id="ateliers">
+        <div className={a.sectionHead}>
+          <div>
+            <h2 className={a.h2}>Ateliers et formations</h2>
+            <p className={a.text}>Des formations courtes, sur place ou en ligne, pour les gens du quai et pour ceux qui veulent les soutenir.</p>
+          </div>
+        </div>
+        <div className={a.grid}>{workshops.map((e) => <EventCard key={e.id} e={e} mode={mode} />)}</div>
+      </section>
 
       <section className={a.section} id="cagnottes">
         <div className={a.sectionHead}>
@@ -185,15 +211,25 @@ export function Appuis({ mode, initial }: { mode: "public" | "guichet"; initial:
         <div className={a.grid}>{cagnottes.map((c) => <CagnotteCard key={c.id} c={c} mode={mode} onGive={give} />)}</div>
       </section>
 
-      <section className={a.section} id="ateliers">
-        <div className={a.sectionHead}>
-          <div>
-            <h2 className={a.h2}>Ateliers et événements</h2>
-            <p className={a.text}>Des formations courtes sur place, des journées au quai, des rencontres en ligne. Une part revient toujours au quai.</p>
+      {mode === "public" && (
+        <section className={a.section} id="autres">
+          <div className={a.sectionHead}>
+            <div>
+              <h2 className={a.h2}>D&apos;autres façons d&apos;agir</h2>
+              <p className={a.text}>Une demande, et le Guichet vous recontacte pour l&apos;organiser avec le quai.</p>
+            </div>
           </div>
-        </div>
-        <div className={a.grid}>{events.map((e) => <EventCard key={e.id} e={e} mode={mode} onBook={book} />)}</div>
-      </section>
+          <div className={a.grid}>
+            {OTHER_WAYS.map((w) => (
+              <article key={w.key} className={a.card}>
+                <div className={a.cardHead}><span className={a.icon} aria-hidden="true">{w.icon}</span><div><h3 className={a.h3}>{w.title}</h3></div></div>
+                <p className={a.text}>{w.text}</p>
+                <Link href={`/filiere/demande?service=${w.key}`} className={a.primary}>{w.cta}</Link>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
       <p className={a.demo}>Démonstration : aucun paiement. Les montants de départ sont simulés ; ce que vous ajoutez est conservé.</p>
     </div>
   );

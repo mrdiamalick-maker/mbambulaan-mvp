@@ -9,8 +9,8 @@ export function AgirTabs({ on }: { on: "services" | "soutenir" }) {
   return (
     <div className={s.wrap} style={{ paddingTop: 24 }}>
       <nav aria-label="Agir pour un quai" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-        {item("soutenir", "/soutenir", "Cagnottes et ateliers")}
-        {item("services", "/filiere", "Visites, produits, parrainages")}
+        {item("soutenir", "/soutenir", "Tout ce qui est proposé")}
+        {item("services", "/filiere", "Comment ça marche")}
       </nav>
     </div>
   );
