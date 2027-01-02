@@ -251,7 +251,7 @@ export function serviceMessage(order: ServiceOrder, to: ServiceStatus, note?: st
 }
 
 // Le quai d'une demande, quand le service en concerne un.
-export function quaiOf(order: ServiceOrder): string {
+function quaiOf(order: ServiceOrder): string {
   const q = order.details.quai;
   return q && q !== "Autre ou je ne sais pas" ? q : "Quai non précisé";
 }

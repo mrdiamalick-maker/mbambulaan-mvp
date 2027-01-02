@@ -19,7 +19,7 @@ export type InfraRow = {
   updatedAt: string;
 };
 
-export const INFRA_KIND_LABELS: Record<string, string> = {
+const INFRA_KIND_LABELS: Record<string, string> = {
   quai: "Quai de débarquement",
   fabrique_glace: "Fabrique de glace",
   chambre_froide: "Chambre froide",
@@ -29,7 +29,7 @@ export const INFRA_KIND_LABELS: Record<string, string> = {
   transport: "Transport frigorifique"
 };
 
-export const INFRA_STATUS: Record<InfraRow["status"], { label: string; cls: string }> = {
+const INFRA_STATUS: Record<InfraRow["status"], { label: string; cls: string }> = {
   operationnelle: { label: "En service", cls: "pStable" },
   fragile: { label: "Fragile", cls: "pVigilance" },
   indisponible: { label: "À l'arrêt", cls: "pCritique" }

@@ -20,19 +20,6 @@ import type {
 
 export type Health = "critique" | "vigilance" | "stable";
 
-export const healthLabels: Record<Health, string> = {
-  critique: "Critique",
-  vigilance: "Vigilance",
-  stable: "Stable"
-};
-
-export const priorityLabels: Record<Priority, string> = {
-  critique: "Critique",
-  haute: "Haute",
-  moyenne: "Moyenne",
-  faible: "Faible"
-};
-
 export const situationStatusLabels: Record<SituationStatus, string> = {
   recue: "Reçue",
   qualification: "En qualification",
@@ -44,7 +31,7 @@ export const situationStatusLabels: Record<SituationStatus, string> = {
   reglee: "Réglée"
 } as Record<SituationStatus, string>;
 
-export const infrastructureTypeLabels: Record<Infrastructure["type"], string> = {
+const infrastructureTypeLabels: Record<Infrastructure["type"], string> = {
   fabrique_glace: "Fabrique de glace",
   chambre_froide: "Chambre froide",
   quai: "Quai",
@@ -118,7 +105,7 @@ export function territoryName(state: ProductState, territoryId?: string) {
 // Les messages WhatsApp reçus en direct pendant une démonstration ne la
 // font pas avancer : sinon toutes les données de démonstration
 // paraîtraient vieilles de plusieurs mois dès le premier message.
-export function referenceDate(state: ProductState): Date {
+function referenceDate(state: ProductState): Date {
   let max = 0;
   const take = (value?: string) => {
     const t = value ? new Date(value).getTime() : NaN;
@@ -147,7 +134,7 @@ export interface ChainStep {
   detail: string;
 }
 
-export function interactionTerritory(interaction: ProductState["terrainInteractions"][number]) {
+function interactionTerritory(interaction: ProductState["terrainInteractions"][number]) {
   return interaction.territoryId ?? interaction.interpretation?.territoryId;
 }
 
@@ -276,7 +263,7 @@ export interface InfrastructureRow {
   stale: boolean;
 }
 
-export const STALE_AFTER_DAYS = 14;
+const STALE_AFTER_DAYS = 14;
 
 export function infrastructureRows(state: ProductState): InfrastructureRow[] {
   const ref = referenceDate(state).getTime();
@@ -748,22 +735,6 @@ export function decisionLabel(type: string) {
   return DECISION_LABELS[type] ?? type;
 }
 
-// ---------------------------------------------------------------------------
-// Économie et écosystème
-// ---------------------------------------------------------------------------
-
-export function economyOverview(state: ProductState) {
-  const landed = state.landings.filter((l) => l.status !== "attendu");
-  return {
-    landedKg: landed.reduce((sum, l) => sum + (l.totalWeightKg ?? 0), 0),
-    landings: landed.length,
-    lotsAvailableKg: state.lots.reduce((sum, l) => sum + (l.availableKg ?? 0), 0),
-    tracedLots: state.lots.filter((l) => (l.traceabilityCompleteness ?? 0) >= 80).length,
-    lots: state.lots.length,
-    tensions: state.scarcity.filter((s) => s.status === "sous_tension").length,
-    flaggedPrices: state.priceObservations.filter((p) => p.flagged).length
-  };
-}
 
 export function ecosystemOverview(state: ProductState) {
   const byRole = new Map<string, number>();
@@ -850,7 +821,7 @@ export function promiseProof(state: ProductState) {
 // contact ni engagement n'est revendiqué : ce sont des cibles.
 // ---------------------------------------------------------------------------
 
-export const PARTNERS_TO_APPROACH: Record<string, string[]> = {
+const PARTNERS_TO_APPROACH: Record<string, string[]> = {
   froid: ["JICA", "Union européenne", "AFD"],
   coproduits: ["GIZ", "ONUDI", "BAD"],
   quais: ["JICA", "Banque mondiale", "BAD"],
@@ -860,7 +831,7 @@ export const PARTNERS_TO_APPROACH: Record<string, string[]> = {
 
 // Entreprises qu'il serait pertinent d'associer (RSE, sponsoring, marchés),
 // décrites par type : aucune entreprise n'est nommée ni engagée.
-export const COMPANIES_TO_ASSOCIATE: Record<string, string[]> = {
+const COMPANIES_TO_ASSOCIATE: Record<string, string[]> = {
   froid: ["Équipementiers du froid", "Énergéticiens solaires"],
   coproduits: ["Industriels de la transformation", "Cosmétique et nutrition"],
   quais: ["Opérateurs portuaires et logistiques", "Constructeurs de pirogues"],

@@ -9,7 +9,7 @@ import { DISPOSITIFS } from "./dispositifs";
 
 export type TrainingTheme = "securite" | "hygiene" | "gestion" | "transformation" | "numerique" | "autre";
 
-export const trainingThemeLabels: Record<TrainingTheme, string> = {
+const trainingThemeLabels: Record<TrainingTheme, string> = {
   securite: "Sécurité en mer",
   hygiene: "Hygiène et qualité",
   gestion: "Gestion et financement",

@@ -280,12 +280,12 @@ export function outcomesForResults(state: ProductState, resultIds: string[]) {
   return state.outcomes.filter((item) => item.sourceResultIds.some((id) => resultIds.includes(id)));
 }
 
-export function impactsForOutcomes(state: ProductState, outcomeIds: string[]) {
+function impactsForOutcomes(state: ProductState, outcomeIds: string[]) {
   if (outcomeIds.length === 0) return [];
   return state.impactEvidences.filter((item) => outcomeIds.includes(item.outcomeId));
 }
 
-export function learningsForSituation(state: ProductState, situation: Situation) {
+function learningsForSituation(state: ProductState, situation: Situation) {
   return state.learnings.filter((item) => item.situationId === situation.id);
 }
 

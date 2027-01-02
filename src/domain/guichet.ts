@@ -43,8 +43,6 @@ export function resultsFor(item: Pick<GuichetItem, "type" | "kind">) {
 }
 export const GUICHET_STATE_REASONS = ["Il faut une décision ou un financement de l'État.", "C'est une urgence pour la sécurité en mer.", "Le problème revient souvent sur ce quai."];
 
-export const listOf = (item: Pick<GuichetItem, "stage" | "toInform">): GuichetList => (item.stage === "regle" && !item.toInform ? "fini" : "afaire");
-
 export interface GuichetItem {
   key: string; // "situation:<id>", "message:<id>", "signal:<id>", "relation:<id>"
   kind: GuichetKind;

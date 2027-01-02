@@ -37,7 +37,7 @@ import { id, timestamp, withAudit } from "./rules";
 // vocabulaire de rôle existant... ne pas inventer dix nouveaux personas").
 // institution/coordinateur/gestionnaire_organisation/partenaire/
 // administrateur restent hors périmètre de cet onboarding auto-déclaré.
-export const ROLE_CHOICES: Array<{ index: number; role: Role; label: string }> = [
+const ROLE_CHOICES: Array<{ index: number; role: Role; label: string }> = [
   { index: 1, role: "capitaine", label: "Capitaine (pirogue, pêche)" },
   { index: 2, role: "mareyeur", label: "Mareyeur (achat/vente du poisson)" },
   { index: 3, role: "transformateur", label: "Transformateur (fumage, séchage…)" },

@@ -119,12 +119,6 @@ export interface Organization {
 // jamais qu'UNE seule relation à la fois.
 export type ActorRelationshipKind = "membre" | "representant" | "relais";
 
-export const actorRelationshipKindLabels: Record<ActorRelationshipKind, string> = {
-  membre: "Membre",
-  representant: "Représente",
-  relais: "Relais"
-};
-
 export interface ActorRelationship {
   id: string;
   actorId: string;
@@ -535,23 +529,6 @@ export interface Signal {
   sourceRef?: SignalSourceRef;
 }
 
-// Étiquettes lisibles pour Signal["category"] — réutilisées par
-// FieldMissionForm (LOT 3, micro-correctif "catégorie du signal terrain")
-// pour choisir explicitement le sujet métier d'une mission plutôt que de
-// le déduire arbitrairement à l'enregistrement d'une observation. N'existait
-// jusqu'ici qu'en local dans CoordinationWorkspace.tsx (non réutilisable) —
-// export centralisé plutôt que dupliqué.
-export const signalCategoryLabels: Record<Signal["category"], string> = {
-  infrastructure: "Infrastructure",
-  production: "Production",
-  marche: "Marché",
-  qualite: "Qualité",
-  securite: "Sécurité",
-  conformite: "Conformité",
-  formation: "Formation",
-  autre: "Autre"
-};
-
 // IncomingMessage — file de messages entrants simulés (arbitrage CEO
 // 13/08/2026, gap analysis "Messages entrants"), pas une intégration
 // WhatsApp/SMS/téléphonie réelle : rend visible dans le vrai Produit la
@@ -953,13 +930,6 @@ export interface TerrainNeed {
 // proposée deux fois en parallèle).
 export type TerrainCapacityStatus = "active" | "engagee" | "expiree" | "annulee";
 
-export const terrainCapacityStatusLabels: Record<TerrainCapacityStatus, string> = {
-  active: "Active",
-  engagee: "Engagée",
-  expiree: "Expirée",
-  annulee: "Annulée"
-};
-
 export interface TerrainCapacity {
   id: string;
   sourceInteractionId: string;
@@ -983,13 +953,6 @@ export interface TerrainCapacity {
 // active au moment d'un rafraîchissement (mandat "expired capacity does
 // not match", y compris pour un match déjà proposé).
 export type TerrainMatchStatus = "propose" | "rejete" | "converti" | "perime";
-
-export const terrainMatchStatusLabels: Record<TerrainMatchStatus, string> = {
-  propose: "Proposé",
-  rejete: "Rejeté",
-  converti: "Converti en coordination",
-  perime: "Périmé"
-};
 
 // TerrainMatchPriority — mandat §6 : "optional simple priority level...
 // do not invent a pseudo-scientific 0-100 score." Dérivée uniquement de
@@ -1032,11 +995,6 @@ export const terrainCoordinationStatusLabels: Record<TerrainCoordinationStatus, 
 };
 
 export type TerrainCoordinationResponse = "acceptee" | "refusee";
-
-export const terrainCoordinationResponseLabels: Record<TerrainCoordinationResponse, string> = {
-  acceptee: "Acceptée",
-  refusee: "Refusée"
-};
 
 export type TerrainCoordinationNotificationTarget = "demandeur" | "fournisseur";
 export type TerrainCoordinationNotificationStatus = "a_envoyer" | "envoyee" | "echec";
@@ -1116,12 +1074,6 @@ export interface TerrainCoordination {
 // validated with real actors before automating billing" — ce record EST
 // cette validation, rien de plus.
 export type WillingnessToPayResponse = "oui" | "non" | "peut_etre";
-
-export const willingnessToPayResponseLabels: Record<WillingnessToPayResponse, string> = {
-  oui: "Oui",
-  non: "Non",
-  peut_etre: "Peut-être"
-};
 
 export interface CommercialResearchRecord {
   id: string;
@@ -1210,16 +1162,6 @@ export type FindingType =
   | "retour_attendu_depasse"
   | "knowledge_gap"
   | "autre";
-
-export const findingTypeLabels: Record<FindingType, string> = {
-  recurrence: "Récurrence",
-  contradiction: "Contradiction entre sources",
-  corroboration_gap: "Déficit de corroboration",
-  infrastructure_fragile_active_site: "Infrastructure fragilisée sur site actif",
-  retour_attendu_depasse: "Retour attendu dépassé",
-  knowledge_gap: "Connaissance manquante",
-  autre: "Autre"
-};
 
 // Provenance de l'interprétation — l'architecture reste extensible à un
 // futur moteur statistique ou ML sans qu'aucun des deux n'existe dans ce
@@ -1414,12 +1356,6 @@ export const programOpportunityStatusLabels: Record<ProgramOpportunityStatus, st
 };
 
 export type ProgramOpportunityMaturity = "faible" | "moyenne" | "elevee";
-
-export const programOpportunityMaturityLabels: Record<ProgramOpportunityMaturity, string> = {
-  faible: "Faible",
-  moyenne: "Moyenne",
-  elevee: "Élevée"
-};
 
 export interface ProgramOpportunity {
   id: string;
@@ -1707,16 +1643,6 @@ export const communicationChannelLabels: Record<CommunicationChannel, string> = 
 
 export type CommunicationStatus = "prepare" | "envoye" | "remis" | "lu" | "repondu" | "echec" | "relance_requise";
 
-export const communicationStatusLabels: Record<CommunicationStatus, string> = {
-  prepare: "Préparé",
-  envoye: "Envoyé",
-  remis: "Remis",
-  lu: "Lu",
-  repondu: "Répondu",
-  echec: "Échec",
-  relance_requise: "Relance requise"
-};
-
 export interface Communication {
   id: string;
   channel: CommunicationChannel;
@@ -1863,18 +1789,6 @@ export type ProgrammeOrganizationEngagementRole = "implementer" | "funder";
 // "declined" sont tous deux terminaux dans ce lot.
 export type ProgrammeOrganizationEngagementStatus = "considered" | "contacted" | "engaged" | "declined";
 
-export const programmeOrganizationEngagementRoleLabels: Record<ProgrammeOrganizationEngagementRole, string> = {
-  implementer: "Partenaire de mise en œuvre",
-  funder: "Partenaire financier potentiel"
-};
-
-export const programmeOrganizationEngagementStatusLabels: Record<ProgrammeOrganizationEngagementStatus, string> = {
-  considered: "Considérée",
-  contacted: "Contactée",
-  engaged: "Engagée",
-  declined: "Déclinée"
-};
-
 export interface ProgrammeOrganizationEngagement {
   id: string;
   initiativeId: string;
@@ -2018,11 +1932,6 @@ export interface ImpactEvidence {
 // Statut d'un Learning (mandat §14 : "proposé" / "validé" — éventuel,
 // jamais un moteur de validation automatique).
 export type LearningStatus = "propose" | "valide";
-
-export const learningStatusLabels: Record<LearningStatus, string> = {
-  propose: "Proposé",
-  valide: "Validé"
-};
 
 // Learning — étendu en place (LOT 4, mandat "faire évoluer l'objet
 // existant au lieu de créer LearningV2") plutôt que remplacé : situationId

@@ -7,7 +7,7 @@ export const SIGNAL_CROSSING_DISCLAIMER =
 export const SIGNAL_CROSSING_DECISION_BOUNDARY =
   "Signal à qualifier ; ne constitue ni une décision ni une certitude." as const;
 
-export const SIGNAL_CROSSING_RULE_IDS = {
+const SIGNAL_CROSSING_RULE_IDS = {
   lateVessel: "late-vessel",
   impairedInfrastructureOnActiveSite: "impaired-infrastructure-on-active-site",
   priorityCorroborationGap: "priority-corroboration-gap",
@@ -343,7 +343,7 @@ function detectPriorityCorroborationAlertsAt(
 // uniquement par champs structurés (territoire + intention) — jamais par
 // rapprochement de texte libre (titre/description), qui fabriquerait une
 // corroboration que rien ne prouve.
-export const RECURRENCE_TERRITORY_INTENT_THRESHOLD = 2;
+const RECURRENCE_TERRITORY_INTENT_THRESHOLD = 2;
 
 function detectServiceRequestRecurrenceAlertsAt(
   state: ProductState,
@@ -451,38 +451,10 @@ function detectCapacityFreshnessGapAlertsAt(
   return alerts;
 }
 
-export function detectLateVesselAlerts(state: ProductState): SignalCrossingAlert[] {
-  const referenceAt = deriveDatasetReferenceAt(state);
-  return state.tenant.mode === "demonstration" && referenceAt
-    ? detectLateVesselAlertsAt(state, referenceAt)
-    : [];
-}
-
 export function detectImpairedInfrastructureAlerts(state: ProductState): SignalCrossingAlert[] {
   const referenceAt = deriveDatasetReferenceAt(state);
   return state.tenant.mode === "demonstration" && referenceAt
     ? detectImpairedInfrastructureAlertsAt(state, referenceAt)
-    : [];
-}
-
-export function detectPriorityCorroborationAlerts(state: ProductState): SignalCrossingAlert[] {
-  const referenceAt = deriveDatasetReferenceAt(state);
-  return state.tenant.mode === "demonstration" && referenceAt
-    ? detectPriorityCorroborationAlertsAt(state, referenceAt)
-    : [];
-}
-
-export function detectServiceRequestRecurrenceAlerts(state: ProductState): SignalCrossingAlert[] {
-  const referenceAt = deriveDatasetReferenceAt(state);
-  return state.tenant.mode === "demonstration" && referenceAt
-    ? detectServiceRequestRecurrenceAlertsAt(state, referenceAt)
-    : [];
-}
-
-export function detectCapacityFreshnessGapAlerts(state: ProductState): SignalCrossingAlert[] {
-  const referenceAt = deriveDatasetReferenceAt(state);
-  return state.tenant.mode === "demonstration" && referenceAt
-    ? detectCapacityFreshnessGapAlertsAt(state, referenceAt)
     : [];
 }
 
@@ -598,50 +570,3 @@ export interface IntelligenceRuleDescriptor {
   active: boolean;
 }
 
-export const INTELLIGENCE_RULE_REGISTRY: IntelligenceRuleDescriptor[] = [
-  {
-    ruleId: SIGNAL_CROSSING_RULE_IDS.lateVessel,
-    ruleVersion: 1,
-    name: "Retour de navire dépassé",
-    objective: "Sécurité — repérer une sortie en mer dont le retour attendu est dépassé sans arrivée enregistrée.",
-    findingType: "retour_attendu_depasse",
-    description: "Compare l’heure de retour attendue de chaque sortie « en mer » à la date de référence du jeu de données ; ne retient que celles sans arrivée ni débarquement enregistrés.",
-    active: true
-  },
-  {
-    ruleId: SIGNAL_CROSSING_RULE_IDS.impairedInfrastructureOnActiveSite,
-    ruleVersion: 1,
-    name: "Infrastructure fragilisée sur site actif",
-    objective: "Repérer une infrastructure fragile ou indisponible sur un site ayant enregistré une activité récente.",
-    findingType: "infrastructure_fragile_active_site",
-    description: "Croise le statut des infrastructures d’un site avec les débarquements récents (fenêtre de 7 jours) enregistrés sur ce même site.",
-    active: true
-  },
-  {
-    ruleId: SIGNAL_CROSSING_RULE_IDS.priorityCorroborationGap,
-    ruleVersion: 1,
-    name: "Situation prioritaire sans corroboration suffisante",
-    objective: "Confiance — repérer une situation haute ou critique sans niveau de confiance consolidé ni preuve qualifiée.",
-    findingType: "corroboration_gap",
-    description: "Retient les situations non réglées de priorité haute/critique dont ni la confiance déclarée ni les preuves reliées n’atteignent un niveau corroboré.",
-    active: true
-  },
-  {
-    ruleId: SIGNAL_CROSSING_RULE_IDS.serviceRequestRecurrence,
-    ruleVersion: 1,
-    name: "Récurrence de demandes de service",
-    objective: "Repérer un possible besoin collectif émergent à partir de demandes de service répétées.",
-    findingType: "recurrence",
-    description: `Regroupe les demandes de service ouvertes/couvertes par territoire et intention ; règle de démonstration, seuil bas (${RECURRENCE_TERRITORY_INTENT_THRESHOLD}) documenté et non généralisable.`,
-    active: true
-  },
-  {
-    ruleId: SIGNAL_CROSSING_RULE_IDS.capacityFreshnessGap,
-    ruleVersion: 1,
-    name: "Fraîcheur de capacité réseau",
-    objective: "Repérer une capacité déclarée disponible dont la validité connue est dépassée — connaissance manquante, pas indisponibilité.",
-    findingType: "knowledge_gap",
-    description: "Compare Capacity.validUntil à la date de référence pour toute capacité au statut « disponible » ; ne conclut jamais à une indisponibilité par simple péremption.",
-    active: true
-  }
-];

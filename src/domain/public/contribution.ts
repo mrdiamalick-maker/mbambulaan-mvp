@@ -23,15 +23,6 @@ export type PublicContributionStatus =
   | "mobilisable"
   | "experimente";
 
-export const contributionStatusLabels: Record<PublicContributionStatus, string> = {
-  identifie: "Identifié",
-  en_relation: "En relation",
-  documente: "Documenté",
-  verifie: "Vérifié",
-  mobilisable: "Mobilisable",
-  experimente: "Expérimenté avec Mbàmbulaan"
-};
-
 export interface PublicContributionInput {
   actorType: PublicContributionActorType;
   services: string;

@@ -4,7 +4,6 @@
 // Aucune valeur saisie à la main, aucune extrapolation.
 
 import type { ProductState, Signal, Situation, TerrainInteraction } from "@/domain/types";
-import { terrainMatchCategoryLabels } from "@/domain/types";
 import { isOpenSituation } from "@/domain/plateforme";
 
 const DAY = 86_400_000;
@@ -29,11 +28,11 @@ function bucket(starts: number[], at: string | undefined): number {
   return Math.min(starts.length - 1, Math.floor((t - starts[0]) / WEEK));
 }
 
-export function situationOpenedAt(s: Situation): string | undefined {
+function situationOpenedAt(s: Situation): string | undefined {
   return s.history[s.history.length - 1]?.at;
 }
 
-export function situationResolvedAt(s: Situation): string | undefined {
+function situationResolvedAt(s: Situation): string | undefined {
   if (s.status !== "resultat" && s.status !== "reglee") return undefined;
   return s.history.find((h) => h.label === "record_result")?.at ?? s.history[0]?.at;
 }
@@ -60,19 +59,6 @@ export function voices(state: ProductState): Voice[] {
   return [...fromMessages, ...fromSignals];
 }
 
-export const CHANNELS: Array<{ key: string; label: string }> = [
-  { key: "telephone", label: "Appel au Guichet" },
-  { key: "terrain", label: "Relais terrain" },
-  { key: "poste_quai", label: "Poste de quai" },
-  { key: "whatsapp", label: "Message (WhatsApp)" },
-  { key: "espace_public", label: "Site public" }
-];
-
-export function channelBreakdown(state: ProductState, territoryId?: string) {
-  const all = voices(state).filter((v) => !territoryId || v.territoryId === territoryId);
-  return CHANNELS.map((c) => ({ key: c.key, label: c.label, value: all.filter((v) => v.channel === c.key).length })).filter((c) => c.value > 0 || c.key !== "espace_public");
-}
-
 export interface WeeklyRow extends WeekPoint {
   remontees: number;
   besoins: number;
@@ -83,7 +69,7 @@ export interface WeeklyRow extends WeekPoint {
   acteurs: number; // acteurs distincts qui ont écrit dans la semaine
 }
 
-export function weeklySeries(state: ProductState, weeks = 12, now = Date.now(), territoryId?: string): WeeklyRow[] {
+function weeklySeries(state: ProductState, weeks = 12, now = Date.now(), territoryId?: string): WeeklyRow[] {
   const starts = weekStarts(weeks, now);
   const rows: WeeklyRow[] = starts.map((start) => ({ week: fmtWeek.format(new Date(start)), start, remontees: 0, besoins: 0, signaux: 0, ouvertes: 0, reglees: 0, relations: 0, acteurs: 0 }));
   const actorsPerWeek = starts.map(() => new Set<string>());
@@ -136,7 +122,7 @@ function delta(series: number[]): number | undefined {
   return Math.round(((last - prev) / prev) * 100);
 }
 
-export function resolutionDelays(state: ProductState) {
+function resolutionDelays(state: ProductState) {
   const days = state.situations
     .map((s) => {
       const o = situationOpenedAt(s);
@@ -175,24 +161,6 @@ export function kpis(state: ProductState, now = Date.now()): Kpi[] {
   ];
 }
 
-export const situationStatusOrder: Array<{ key: Situation["status"][]; label: string }> = [
-  { key: ["recue", "qualification"], label: "À qualifier" },
-  { key: ["priorisee"], label: "Priorisées" },
-  { key: ["coordination", "attente"], label: "En coordination" },
-  { key: ["intervention"], label: "En intervention" },
-  { key: ["resultat"], label: "Résultat à valider" },
-  { key: ["reglee"], label: "Réglées" }
-];
-
-export function situationFunnel(state: ProductState) {
-  return situationStatusOrder.map((step) => ({ label: step.label, value: state.situations.filter((s) => step.key.includes(s.status)).length }));
-}
-
-export function priorityMix(state: ProductState) {
-  const open = state.situations.filter(isOpenSituation);
-  return (["critique", "haute", "moyenne", "faible"] as const).map((p) => ({ key: p, label: p[0].toUpperCase() + p.slice(1), value: open.filter((s) => s.priority === p).length }));
-}
-
 const THEME_RULES: Array<{ label: string; test: RegExp }> = [
   { label: "Glace et froid", test: /glace|froid|frigo/i },
   { label: "Débouchés et acheteurs", test: /acheteur|client|vend|debouch|débouch/i },
@@ -207,11 +175,11 @@ const THEME_RULES: Array<{ label: string; test: RegExp }> = [
   { label: "Débarquements", test: /rentré|rentre|débarqu|debarqu/i }
 ];
 
-export function themeOf(text: string): string {
+function themeOf(text: string): string {
   return THEME_RULES.find((r) => r.test.test(text))?.label ?? "Autres sujets";
 }
 
-export function themeBreakdown(state: ProductState, territoryId?: string) {
+function themeBreakdown(state: ProductState, territoryId?: string) {
   const counts = new Map<string, number>();
   for (const v of voices(state)) {
     if (territoryId && v.territoryId !== territoryId) continue;
@@ -219,25 +187,6 @@ export function themeBreakdown(state: ProductState, territoryId?: string) {
     counts.set(label, (counts.get(label) ?? 0) + 1);
   }
   return [...counts.entries()].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
-}
-
-export function matchingFunnel(state: ProductState) {
-  const coords = state.terrainCoordinations;
-  return [
-    { label: "Besoins exprimés", value: state.terrainNeeds.length },
-    { label: "Correspondances trouvées", value: new Set(state.terrainMatches.map((m) => m.needId)).size },
-    { label: "Capacités proposées", value: coords.length },
-    { label: "Acceptées des deux côtés", value: coords.filter((c) => c.requesterResponse === "acceptee" && c.providerResponse === "acceptee").length },
-    { label: "Échanges aboutis", value: coords.filter((c) => c.status === "terminee").length }
-  ];
-}
-
-export function needsByCategory(state: ProductState) {
-  return (Object.keys(terrainMatchCategoryLabels) as Array<keyof typeof terrainMatchCategoryLabels>).map((key) => ({
-    label: terrainMatchCategoryLabels[key],
-    value: state.terrainNeeds.filter((n) => n.category === key).length,
-    open: state.terrainNeeds.filter((n) => n.category === key && n.status === "active").length
-  }));
 }
 
 export interface TerritoryActivity {

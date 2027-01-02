@@ -44,16 +44,6 @@ export type PublicRequestStatus =
   | "terminee"
   | "non_aboutie";
 
-export const requestStatusLabels: Record<PublicRequestStatus, string> = {
-  recue: "Reçue",
-  en_etude: "En cours d’étude",
-  solution_recherchee: "Solution recherchée",
-  organisation_en_cours: "Organisation en cours",
-  action_engagee: "Action engagée",
-  terminee: "Terminée",
-  non_aboutie: "Non aboutie"
-};
-
 export interface PublicRequestInput {
   source: PublicRequestSource;
   context?: Record<string, string | undefined>;

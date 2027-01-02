@@ -1,15 +1,3 @@
-// Fichier GÉNÉRÉ — ne pas éditer à la main.
-// Généré par scripts/generate-senegal-atlas.mjs depuis
-// node_modules/world-atlas/countries-50m.json (Natural Earth 1:50M,
-// domaine public, hors-ligne) — mandat P2.DESIGN-1B §8. Régénérer avec
-// `node scripts/generate-senegal-atlas.mjs` si jamais la géométrie de
-// référence doit changer. Voir src/components/etat/AtlasMap.tsx pour le
-// composant de rendu et src/domain/geo/mercator.ts pour la projection
-// runtime (SANS d3) qui reprojette les vraies Territory.latitude/longitude
-// avec ces mêmes paramètres.
-
-export const ATLAS_VIEWBOX = "0 0 900 620" as const;
-
 // Un seul tracé Sénégal réel (Natural Earth), remplace la silhouette
 // diagrammatique de l'ancien territory-map-positions.ts (mandat P2.DESIGN-1B
 // §2 : "the CEO explicitly rejects the legacy diagrammatic country
@@ -22,7 +10,6 @@ export const rivers = [{"d":"M391.76,169.523L418.384,151.971L471.631,135.327L524
 
 export const cityLabels = [{"name":"Thiès","x":353.59977208894065,"y":283.672742606155},{"name":"Touba","x":446.7819882972492,"y":278.16481855217467},{"name":"Kaolack","x":429.9204444119364,"y":342.33056447492413},{"name":"Diourbel","x":415.7212495611461,"y":296.51865585149676},{"name":"Tambacounda","x":642.9083671737847,"y":377.08006976554},{"name":"Matam","x":679.2938039789337,"y":203.6553174705141},{"name":"Kolda","x":529.3148083674657,"y":456.4283935230819},{"name":"Ziguinchor","x":412.171450848449,"y":485.5436166930522},{"name":"Louga","x":415.7212495611461,"y":207.34160247800332}];
 export const neighbourLabels = [{"name":"MAURITANIE","x":649.1205149210052,"y":70.45223520830041},{"name":"MALI","x":826.610450555879,"y":346.9061530822844},{"name":"GAMBIE","x":516.00306319485,"y":409.0362254524673},{"name":"GUINÉE-BISSAU","x":516.00306319485,"y":542.7591696508252},{"name":"GUINÉE","x":728.9909859566985,"y":579.0170008254843}];
-export const zoneLabels = [{"name":"GRANDE-CÔTE","x":320.7641339964887,"y":213.79087134759038},{"name":"CAP-VERT","x":271.95440169689846,"y":273.57371373465867},{"name":"PETITE-CÔTE","x":307.45238882387343,"y":330.4293125690672},{"name":"SINE-SALOUM","x":329.6386307782327,"y":381.6481348709956},{"name":"CASAMANCE","x":329.6386307782327,"y":497.3612606024301}];
 
 // Paramètres de la projection Mercator bakée (fitExtent identique au
 // prototype Claude Design V2 : [[300,62],[846,556]] sur le tracé Sénégal

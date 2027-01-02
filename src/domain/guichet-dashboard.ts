@@ -35,7 +35,7 @@ const TOPICS: Array<[string, RegExp]> = [
   ["Matériel et infrastructures", /machine|[ée]quipement|balance|infrastructure|panne|moteur|fumage/i],
   ["Demandes d'aide", /aide|appel/i]
 ];
-export function topicOf(i: GuichetItem) {
+function topicOf(i: GuichetItem) {
   const text = `${i.type} ${i.title} ${i.said ?? ""}`;
   return TOPICS.find(([, re]) => re.test(text))?.[0] ?? "Autres sujets";
 }

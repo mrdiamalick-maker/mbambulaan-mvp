@@ -125,12 +125,6 @@ export function campaigns(state: ProductState) {
   });
 }
 
-export function audience(state: ProductState) {
-  const byRole = new Map<string, number>();
-  state.actors.forEach((a) => byRole.set(a.role, (byRole.get(a.role) ?? 0) + 1));
-  return { total: state.actors.length, byRole: Object.fromEntries(byRole), territories: state.territories.map((t) => ({ id: t.id, name: t.name })) };
-}
-
 export const QUESTION_TYPES = [
   "Où faire la démarche, et avec quels papiers ?",
   "Quel est le coût, et qui peut en bénéficier ?",

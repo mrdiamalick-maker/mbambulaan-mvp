@@ -26,15 +26,11 @@ export function declarationSpecies(state: ProductState) {
     .map((s) => ({ id: s.id, label: s.localNames[0] ? `${s.nameFr} (${s.localNames[0]})` : s.nameFr }));
 }
 
-export function bandLabel(band?: QuaiQuantityBand) {
+function bandLabel(band?: QuaiQuantityBand) {
   return QUANTITY_BANDS.find((b) => b.band === band)?.label ?? "";
 }
 
-export function kindLabel(kind: QuaiDeclarationKind) {
-  return DECLARATION_KINDS.find((k) => k.kind === kind)?.label ?? kind;
-}
-
-export function speciesNames(state: ProductState, ids?: string[]) {
+function speciesNames(state: ProductState, ids?: string[]) {
   return (ids ?? []).map((sid) => state.species.find((s) => s.id === sid)?.nameFr).filter(Boolean).join(", ");
 }
 
