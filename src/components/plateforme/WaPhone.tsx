@@ -87,6 +87,8 @@ export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick
   const bodyRef = useRef<HTMLDivElement>(null);
   const recRef = useRef<Recognition | null>(null);
   const heard = useRef("");
+  const finishedRef = useRef(true);
+  const capRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight, behavior: "smooth" });
@@ -99,7 +101,8 @@ export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick
     return () => window.clearInterval(timer);
   }, [recording]);
 
-  // Les boutons restent actifs sur les derniers messages reçus, jusqu'à la réponse.
+  // Comme sur WhatsApp, seuls les boutons des derniers messages reçus servent :
+  // dès qu'on a répondu, ils disparaissent.
   const lastMine = messages.map((m) => m.from).lastIndexOf("me");
   const live = new Set(messages.slice(lastMine + 1).map((m) => m.id));
 
@@ -107,36 +110,55 @@ export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick
     const value = text.trim();
     if (!value || busy) return;
     setText("");
+    setHint(null);
     onSend(value);
   }
 
+  // Le message vocal marche partout : si le navigateur sait transcrire la
+  // voix, on envoie ce qui a été dit ; sinon (ou si rien n'a été capté), on
+  // envoie un exemple de message vocal, comme dans une démonstration.
+  function finishVoice() {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
+    window.clearTimeout(capRef.current);
+    setRecording(false);
+    try { recRef.current?.abort(); } catch { /* déjà arrêté */ }
+    recRef.current = null;
+    const said = heard.current.trim();
+    if (said) { setHint(null); onSend(said, true); return; }
+    if (voiceSample) { onSend(voiceSample, true); setHint("Démo : votre voix n'a pas été captée, voici un exemple de message vocal."); }
+    else setHint("Votre voix n'a pas été captée. Écrivez votre message.");
+  }
+
   function startVoice() {
+    if (busy) return;
     setHint(null);
+    heard.current = "";
+    finishedRef.current = false;
+    setRecording(true);
+    capRef.current = window.setTimeout(finishVoice, 20_000);
     const Ctor = (window as unknown as { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition }).SpeechRecognition
       ?? (window as unknown as { webkitSpeechRecognition?: new () => Recognition }).webkitSpeechRecognition;
-    if (!Ctor) {
-      if (voiceSample) { onSend(voiceSample, true); setHint("Ce navigateur ne transcrit pas la voix : voici un exemple de message vocal."); }
-      else setHint("Le message vocal marche sur Chrome. Sinon, écrivez.");
-      return;
+    if (!Ctor) return;
+    try {
+      const rec = new Ctor();
+      rec.lang = "fr-FR";
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      rec.onresult = (e) => { heard.current = Array.from(e.results).map((r) => r[0]?.transcript ?? "").join(" ").trim(); };
+      rec.onerror = () => { recRef.current = null; };
+      // Le navigateur s'arrête seul après un silence : si on a entendu quelque chose, on l'envoie.
+      rec.onend = () => { if (heard.current.trim()) finishVoice(); };
+      recRef.current = rec;
+      rec.start();
+    } catch {
+      recRef.current = null;
     }
-    const rec = new Ctor();
-    rec.lang = "fr-FR";
-    rec.interimResults = false;
-    rec.maxAlternatives = 1;
-    heard.current = "";
-    rec.onresult = (e) => { heard.current = Array.from(e.results).map((r) => r[0]?.transcript ?? "").join(" ").trim(); };
-    rec.onerror = () => { setRecording(false); setHint(voiceSample ? "Micro indisponible : voici un exemple de message vocal." : "Micro indisponible. Écrivez votre message."); if (voiceSample) onSend(voiceSample, true); };
-    rec.onend = () => {
-      setRecording(false);
-      if (heard.current) onSend(heard.current, true);
-    };
-    recRef.current = rec;
-    setRecording(true);
-    try { rec.start(); } catch { setRecording(false); }
   }
 
   function stopVoice() {
-    recRef.current?.stop();
+    try { recRef.current?.stop(); } catch { /* déjà arrêté */ }
+    window.setTimeout(finishVoice, recRef.current ? 900 : 0);
   }
 
   return (
@@ -173,10 +195,10 @@ export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick
                 <span className={w.meta}>{hhmm(m.at)}{m.from === "me" && <CheckCheck size={15} className={w.ticks} />}</span>
                 {listen && m.from === "them" && <div><Listen text={m.text} /></div>}
               </div>
-              {m.buttons && m.buttons.length > 0 && (
+              {m.buttons && m.buttons.length > 0 && live.has(m.id) && (
                 <div className={w.btns}>
                   {m.buttons.map((b) => (
-                    <button key={b} type="button" className={w.btn} disabled={busy || !live.has(m.id)} onClick={() => onSend(b)}>
+                    <button key={b} type="button" className={w.btn} disabled={busy} onClick={() => onSend(b)}>
                       <Reply size={16} /> {b}
                     </button>
                   ))}
@@ -195,7 +217,7 @@ export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick
         {hint && <div className={w.hint}>{hint}</div>}
         <form className={w.bar} onSubmit={(e) => { e.preventDefault(); sendText(); }}>
           {recording ? (
-            <span className={w.recording}><span className={w.recDot} /> 0:{String(seconds).padStart(2, "0")} · Parlez, puis touchez ■</span>
+            <span className={w.recording}><span className={w.recDot} /> 0:{String(seconds).padStart(2, "0")} · Parlez, puis touchez ■ pour envoyer</span>
           ) : (
             <span className={w.field}>
               <Smile size={22} aria-hidden="true" />

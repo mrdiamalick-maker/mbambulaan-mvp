@@ -32,7 +32,12 @@ const VOICE: Record<string, string> = {
 
 let seq = 0;
 const id = () => `wa-${Date.now()}-${seq++}`;
-const fromOut = (out: WaOut): WaMessage => ({ id: id(), from: "them", text: out.text, buttons: out.buttons, at: new Date().toISOString() });
+const fromOut = (out: WaOut): WaMessage => ({ id: id(), from: "them", text: out.text, buttons: out.buttons?.filter((b) => b !== "Menu"), at: new Date().toISOString() });
+// Moins de boutons à l'écran : « Menu » et « Aide » sont toujours en bas du
+// téléphone, on ne les répète pas sous chaque message.
+const SIDE_NOTES = new Set(["Besoin d'aide ?", "Pas maintenant ?"]);
+const toMessages = (outs: WaOut[]) => outs.filter((o) => !SIDE_NOTES.has(o.text)).map(fromOut);
+const QUICK = ["Menu", "Appeler l'équipe"];
 
 export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, onEvent }: { quais: Array<{ id: string; name: string }>; initialQuai: string; fixedQuai?: string; compact?: boolean; onEvent?: (text: string) => void }) {
   const [chosen, setQuai] = useState(initialQuai);
@@ -60,7 +65,7 @@ export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, on
       setCount(payload.count ?? null);
       seenRef.current = new Set(payload.newest ? [payload.newest.key] : []);
       decidedRef.current = new Set(((payload.decided ?? []) as Array<{ key: string }>).map((d) => d.key));
-      setMessages([{ id: id(), from: "them", text: "🔔 Nouveau au Guichet.", at: new Date().toISOString() }, ...(payload.replies as WaOut[]).map(fromOut)]);
+      setMessages([{ id: id(), from: "them", text: "🔔 Nouveau au Guichet.", at: new Date().toISOString() }, ...toMessages(payload.replies as WaOut[])]);
     } catch (error) {
       setMessages([{ id: id(), from: "them", text: `⚠️ ${error instanceof Error ? error.message : "Indisponible."}` }]);
     } finally {
@@ -131,7 +136,7 @@ export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, on
         }
       }
       if (payload.action && ACTION_DONE[payload.action]) { setDone((d) => [ACTION_DONE[payload.action], ...d].slice(0, 4)); onEvent?.(ACTION_DONE[payload.action]); }
-      setMessages((m) => [...m, ...(payload.replies as WaOut[]).map(fromOut)]);
+      setMessages((m) => [...m, ...toMessages(payload.replies as WaOut[])]);
     } catch (error) {
       setMessages((m) => [...m, { id: id(), from: "them", text: `⚠️ ${error instanceof Error ? error.message : "Envoi impossible."}` }]);
     } finally {
@@ -151,6 +156,7 @@ export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, on
       onSend={send}
       busy={busy}
       listen
+      quick={QUICK}
       voiceSample={VOICE[ctx.step] ?? "Voir la suivante"}
     />
   );
@@ -173,6 +179,7 @@ export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, on
           onSend={send}
           busy={busy}
           listen
+          quick={QUICK}
           voiceSample={VOICE[ctx.step] ?? "Voir la suivante"}
         />
       </div>

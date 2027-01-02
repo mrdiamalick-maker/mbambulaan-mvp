@@ -18,6 +18,10 @@
 .screenLink { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 14px; border: 1.5px solid #dce3ea; background: #fff; color: #004c93; font: 600 15px var(--font-ui, Inter), sans-serif; text-decoration: none; }
 
 .switch { display: none; }
+.resetBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; margin-bottom: 12px; color: #042442; font: 500 14px var(--font-ui, Inter), sans-serif; }
+.resetBtn, .resetYes, .resetNo { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; font: 600 14px var(--font-ui, Inter), sans-serif; cursor: pointer; }
+.resetBtn, .resetNo { border: 1.5px solid #dce3ea; background: #fff; color: #042442; }
+.resetYes { border: 1.5px solid #004c93; background: #004c93; color: #fff; }
 .tab { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 14px; border: 1.5px solid #dce3ea; background: #fff; color: #042442; font: 700 16px var(--font-display, Poppins), sans-serif; cursor: pointer; position: relative; }
 .tabOn { background: #042442; border-color: #042442; color: #fff; }
 .dot { width: 10px; height: 10px; border-radius: 50%; background: #25d366; display: inline-block; }

@@ -223,7 +223,7 @@ export function relaisTurn(items: GuichetItem[], quaiName: string, input: string
   }
   // En pleine déclaration, un chiffre est une réponse ; « 0 » reste le menu, sauf quand on compte des pirogues.
   const countingZero = said === "0" && (ctx.step === "decl_sorties" || ctx.step === "decl_deb_pirogues");
-  if (SAYS.menu.test(said) && ctx.step !== "signaler" && !(declaring && /^\d/.test(said) && (said !== "0" || countingZero))) return menu();
+  if (SAYS.menu.test(said) && (ctx.step !== "signaler" || said === "menu") && !(declaring && /^\d/.test(said) && (said !== "0" || countingZero))) return menu();
 
   // Les déclarations du jour.
   const declared = declarationTurn(text, said, ctx, quaiName, species);

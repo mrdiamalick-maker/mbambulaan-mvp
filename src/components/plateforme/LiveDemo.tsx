@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useState } from "react";
-import { ArrowRight, Landmark, MessageCircle, UserRound } from "lucide-react";
+import { ArrowRight, Landmark, MessageCircle, RotateCcw, UserRound } from "lucide-react";
 import d from "./livedemo.module.css";
 import { PROFILES, TerrainPhone } from "./TerrainPhone";
 import { RelaisPhone } from "./RelaisPhone";
@@ -21,6 +21,23 @@ export function LiveDemo({ quais }: { quais: Array<{ id: string; name: string }>
   // Sur téléphone, un seul écran à la fois : un bandeau dit quand le message
   // arrive de l'autre côté, et y mène d'un geste.
   const [toast, setToast] = useState<{ to: "pecheur" | "relais"; text: string } | null>(null);
+  // « Reprendre à zéro » : le jeu de démonstration revient au premier jour et
+  // les deux téléphones repartent d'une conversation vide.
+  const [round, setRound] = useState(0);
+  const [resetting, setResetting] = useState<"idle" | "confirm" | "busy" | "done" | "error">("idle");
+  async function restart() {
+    setResetting("busy");
+    try {
+      const response = await fetch("/api/plateforme/demo-reset", { method: "POST" });
+      if (!response.ok && response.status !== 429) throw new Error();
+      setEvents([]); setToast(null); setUnseen(null); setSide("pecheur"); setProfile(PROFILES[4]);
+      setRound((r) => r + 1);
+      setResetting("done");
+      window.setTimeout(() => setResetting("idle"), 4000);
+    } catch {
+      setResetting("error");
+    }
+  }
   const quai = QUAI_OF[profile.hint[2]] ?? "joal";
   const quaiName = quais.find((q) => q.id === quai)?.name ?? profile.hint[2];
 
@@ -40,6 +57,23 @@ export function LiveDemo({ quais }: { quais: Array<{ id: string; name: string }>
           <button type="button" onClick={() => go(toast.to)}>{toast.to === "relais" ? "Voir chez le relais" : "Voir chez le pêcheur"}</button>
         </div>
       )}
+      <div className={d.resetBar}>
+        {resetting === "confirm" ? (
+          <>
+            <span>Effacer les deux conversations et repartir du début ?</span>
+            <button type="button" className={d.resetYes} onClick={restart}>Oui, reprendre à zéro</button>
+            <button type="button" className={d.resetNo} onClick={() => setResetting("idle")}>Non</button>
+          </>
+        ) : resetting === "busy" ? (
+          <span>Remise à zéro…</span>
+        ) : (
+          <>
+            {resetting === "done" && <span role="status">✅ La démo repart de zéro.</span>}
+            {resetting === "error" && <span role="status">La remise à zéro n&apos;a pas marché. Réessayez.</span>}
+            <button type="button" className={d.resetBtn} onClick={() => setResetting("confirm")}><RotateCcw size={16} /> Reprendre à zéro</button>
+          </>
+        )}
+      </div>
       <div className={d.switch} role="tablist" aria-label="Quel téléphone voir">
         <button type="button" role="tab" aria-selected={side === "pecheur"} className={`${d.tab} ${side === "pecheur" ? d.tabOn : ""}`} onClick={() => { setSide("pecheur"); setToast(null); if (unseen === "pecheur") setUnseen(null); }}>
           <UserRound size={18} /> Le pêcheur
@@ -55,7 +89,7 @@ export function LiveDemo({ quais }: { quais: Array<{ id: string; name: string }>
             <span className={d.step}>1</span>
             <span><strong>Le pêcheur écrit</strong><br />sur son WhatsApp, comme d&apos;habitude</span>
           </header>
-          <TerrainPhone compact autoRegister initial={4} onProfile={(p) => { setProfile(p); setEvents([]); }} onSent={(text) => setEvents((e) => [`Le pêcheur envoie : « ${text.length > 60 ? `${text.slice(0, 57)}…` : text} »`, ...e].slice(0, 5))} />
+          <TerrainPhone key={`p-${round}`} compact autoRegister initial={4} onProfile={(p) => { setProfile(p); setEvents([]); }} onSent={(text) => setEvents((e) => [`Le pêcheur envoie : « ${text.length > 60 ? `${text.slice(0, 57)}…` : text} »`, ...e].slice(0, 5))} />
         </section>
 
         <aside className={d.middle} aria-live="polite">
@@ -80,7 +114,7 @@ export function LiveDemo({ quais }: { quais: Array<{ id: string; name: string }>
             <span><strong>Le relais du quai répond</strong><br />sur son WhatsApp, sans ouvrir de site</span>
           </header>
           <div className={d.quaiBox}><strong>Relais de {quaiName}</strong>Il reçoit tout ce qui arrive sur ce quai.</div>
-          <RelaisPhone quais={quais} initialQuai={quai} fixedQuai={quai} compact onEvent={onRelais} />
+          <RelaisPhone key={`r-${round}`} quais={quais} initialQuai={quai} fixedQuai={quai} compact onEvent={onRelais} />
         </section>
       </div>
     </div>
