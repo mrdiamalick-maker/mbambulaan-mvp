@@ -38,6 +38,10 @@ function readDecl(raw: unknown): RelaisContext["decl"] {
   };
 }
 
+// Le même message garde la même signature quand il devient une situation
+// (envoyé à l'État, réglé) : le relais n'est pas prévenu deux fois.
+const sigOf = (i: { actor: string; said?: string; title: string }) => `sig:${i.actor}|${i.said ?? i.title}`;
+
 async function quaiItems(quai: string) {
   const state = await getState();
   const territory = state.territories.find((t) => t.id === quai);
@@ -54,7 +58,7 @@ export async function GET(request: NextRequest) {
       replies: [relaisMenu(items, territory.name), HELP_OUT],
       ctx: START,
       count: items.length,
-      newest: newest ? { key: newest.key, at: newest.at, card: relaisCard(newest) } : null,
+      newest: newest ? { key: newest.key, sig: sigOf(newest), at: newest.at, card: relaisCard(newest) } : null,
       // Les décisions de l'État sur ce quai : le relais en est prévenu sur WhatsApp.
       decided: items.filter((i) => i.decided).map((i) => ({ key: i.key, title: i.title, decided: i.decided }))
     });
@@ -74,9 +78,14 @@ export async function POST(request: NextRequest) {
     const turn = relaisTurn(items, territory.name, text, readContext(body.ctx), species);
     let replies: WaOut[] = turn.replies;
     const action = turn.action;
+    let ctx = turn.ctx;
     try {
       if (action?.kind === "reply") await guichetReply(session, action.key, action.text);
-      if (action?.kind === "transmit") await guichetTransmit(session, action.key, action.text, action.territoryId);
+      if (action?.kind === "transmit") {
+        // Le message devient une situation suivie : le relais continue sur la même carte.
+        const situationId = await guichetTransmit(session, action.key, action.text, action.territoryId);
+        if (ctx.key === action.key) ctx = { ...ctx, key: `situation:${situationId}` };
+      }
       if (action?.kind === "settle") await guichetSettle(session, action.key, action.text, action.informedBy, action.territoryId);
       if (action?.kind === "inform") await markActorInformed(session, action.situationId, action.informedBy);
       if (action?.kind === "help") await guichetHelp(session, territory.id, "Demande envoyée par WhatsApp.");
@@ -99,7 +108,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ replies, ctx: { ...turn.ctx, step: "menu" }, action: null });
     }
     const after = await quaiItems(territory.id);
-    return NextResponse.json({ replies, ctx: turn.ctx, action: action?.kind ?? null, count: after.items.length });
+    return NextResponse.json({ replies, ctx, action: action?.kind ?? null, count: after.items.length });
   } catch (error) {
     if (error instanceof SpaceAccessError) return NextResponse.json({ error: "Accès refusé." }, { status: 403 });
     if (error instanceof ActionError) return NextResponse.json({ error: error.message }, { status: 400 });

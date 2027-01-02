@@ -107,7 +107,7 @@ async function ensureSchema() {
 // réelles. Elle est réinitialisée quand la version du jeu de démonstration
 // change ou au bout de SIMULATION_TTL_DAYS jours. En cas d'erreur de base,
 // on retombe sur la mémoire : la démonstration ne casse jamais.
-const SIMULATION_SEED_VERSION = "2027-01-02-clpa";
+const SIMULATION_SEED_VERSION = "2027-01-02-flux";
 const SIMULATION_TTL_DAYS = 7;
 let simSql: ReturnType<typeof postgres> | undefined;
 let simSchemaReady = false;

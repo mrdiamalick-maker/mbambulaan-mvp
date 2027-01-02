@@ -31,6 +31,9 @@ export interface RelaisContext {
 export interface WaOut {
   text: string;
   buttons?: string[]; // 3 au plus, comme les boutons de réponse WhatsApp
+  // Un choix dans une liste (le « message liste » de WhatsApp, 10 lignes au
+  // plus) : on touche une ligne, ou on écrit son chiffre.
+  choices?: string[];
 }
 
 export type RelaisAction =
@@ -63,14 +66,11 @@ const AFTER_BUTTONS = ["Voir la suivante", "Menu"];
 const norm = (text: string) =>
   text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 
-function numbered(lines: string[]) {
-  return lines.map((line, i) => `${i + 1}. ${line}`).join("\n");
-}
 
 function pick(text: string, options: string[]) {
   const n = Number(norm(text));
   if (Number.isInteger(n) && n >= 1 && n <= options.length) return options[n - 1];
-  return undefined;
+  return options.find((o) => norm(o) === norm(text));
 }
 
 export function relaisMenu(items: GuichetItem[], quaiName: string): WaOut {
@@ -97,14 +97,40 @@ export function relaisCard(item: GuichetItem): WaOut {
   const boat = !pir
     ? ""
     : pir.recognized
-      ? `\n\n🚤 *Pirogue reconnue* : ${pir.list.map(pirogueLine).join(" ; ")}`
+      ? `\n\n🚤 *Pirogue reconnue* : ${pir.list.slice(0, 2).map(shortPirogue).join(" ; ")}`
       : pir.list.length
-        ? `\n\n🚤 Pirogues de ce quai encore en mer : ${pir.list.map(pirogueLine).join(" ; ")}\nDemandez le nom ou le numéro de la pirogue.`
+        ? `\n\n🚤 Encore en mer : ${pir.list.slice(0, 2).map(shortPirogue).join(" ; ")}${pir.list.length > 2 ? ` (+${pir.list.length - 2})` : ""}\nDemandez le nom ou le numéro de la pirogue.`
         : "\n\n🚤 Demandez le nom ou le numéro de la pirogue.";
   return {
     text: `${head}*${item.title}*\n📍 ${who}${said}${boat}${state}\n\nQue faites-vous ?`,
     buttons: ["Répondre", "Envoyer à l'État", "C'est réglé"]
   };
+}
+
+// Sur un téléphone, l'essentiel : le nom, les personnes à bord, le retard.
+function shortPirogue(p: Parameters<typeof pirogueLine>[0]) {
+  return [p.name, p.crew ? `${p.crew} à bord` : "", p.atSea && p.late ? "retour dépassé" : !p.atSea ? "rentrée" : ""].filter(Boolean).join(" · ");
+}
+
+const SEA = /securite en mer|naufrage|disparu|pas rentre|homme a la mer/;
+const isSea = (item: GuichetItem) => SEA.test(norm(`${item.title} ${item.type} ${item.said ?? ""}`));
+
+// Les réponses toutes prêtes qui ont du sens pour CE message.
+export function repliesFor(item: GuichetItem): string[] {
+  if (isSea(item)) {
+    const base = ["Bien reçu. Nous prévenons tout de suite les services de l'État.", "Restez joignable : nous vous rappelons dans quelques minutes."];
+    return item.pirogues && !item.pirogues.recognized ? [PIROGUE_QUESTION, ...base] : base;
+  }
+  if (/Besoin|Offre/.test(item.type)) return ["Bien reçu. Nous cherchons et revenons vers vous.", "Merci. Nous vous rappelons aujourd'hui.", "Pouvez-vous préciser la quantité et le délai ?"];
+  return GUICHET_REPLIES;
+}
+
+function resultsOf(item: GuichetItem): string[] {
+  return isSea(item) ? ["La pirogue est rentrée, tout le monde va bien.", "Les services de l'État ont pris le relais.", "Le problème est résolu."] : resultsFor(item);
+}
+
+function stateReasonsFor(item: GuichetItem): string[] {
+  return isSea(item) ? ["C'est une urgence pour la sécurité en mer.", ...GUICHET_STATE_REASONS.filter((r) => !/sécurité en mer/.test(r))] : GUICHET_STATE_REASONS;
 }
 
 function nextItem(items: GuichetItem[], seen: string[]) {
@@ -230,26 +256,27 @@ export function relaisTurn(items: GuichetItem[], quaiName: string, input: string
   if (declared) return declared;
 
   // Une réponse attendue (phrase toute prête ou texte libre).
-  const replies = item?.pirogues && !item.pirogues.recognized ? [PIROGUE_QUESTION, ...GUICHET_REPLIES] : GUICHET_REPLIES;
+  const replies = item ? repliesFor(item) : GUICHET_REPLIES;
+  const reasons = item ? stateReasonsFor(item) : GUICHET_STATE_REASONS;
   if (ctx.step === "repondre" && item) {
     const answer = pick(text, replies) ?? text;
     if (!answer) return { replies: [{ text: "Écrivez la réponse, ou touchez un chiffre." }], ctx };
     return {
-      replies: [{ text: `✅ Réponse envoyée à ${item.actor || "la personne"} sur WhatsApp.`, buttons: ["C'est réglé", "Voir la suivante", "Menu"] }],
+      replies: [{ text: `✅ Réponse envoyée à ${item.actor || "la personne"} sur WhatsApp.\nEt maintenant ?`, buttons: item.transmitted ? ["C'est réglé", "Voir la suivante"] : ["Envoyer à l'État", "C'est réglé", "Voir la suivante"] }],
       ctx: { ...ctx, step: "item" },
       action: { kind: "reply", key: item.key, text: answer, actor: item.actor }
     };
   }
   if (ctx.step === "etat" && item) {
-    const reason = pick(text, GUICHET_STATE_REASONS) ?? text;
+    const reason = pick(text, reasons) ?? text;
     return {
-      replies: [{ text: "🏛️ Envoyé à l'État. Vous serez prévenu de sa décision ici.", buttons: AFTER_BUTTONS }],
-      ctx: { ...ctx, step: "menu", key: undefined },
+      replies: [{ text: `🏛️ Envoyé à l'État. ${item.replyTo ? `${item.actor || "La personne"} reçoit un message sur WhatsApp. ` : ""}Vous recevrez la décision ici.\nQuand c'est fini, touchez « C'est réglé ».`, buttons: ["C'est réglé", "Voir la suivante"] }],
+      ctx: { ...ctx, step: "item" },
       action: { kind: "transmit", key: item.key, text: reason, territoryId: item.territoryId }
     };
   }
   if (ctx.step === "regle" && item) {
-    const result = pick(text, resultsFor(item)) ?? text;
+    const result = pick(text, resultsOf(item)) ?? text;
     if (item.replyTo) {
       return {
         replies: [{ text: `✅ C'est noté. ${item.actor || "La personne"} reçoit le résultat sur WhatsApp.`, buttons: AFTER_BUTTONS }],
@@ -287,16 +314,16 @@ export function relaisTurn(items: GuichetItem[], quaiName: string, input: string
   if (item && (ctx.step === "item" || ctx.step === "menu")) {
     if (SAYS.reply.test(said) || (ctx.step === "item" && said === "1")) {
       if (!item.replyTo) return { replies: [{ text: "📞 Cette personne n'a pas WhatsApp. Appelez-la, puis touchez « C'est réglé ».", buttons: ["C'est réglé", "Voir la suivante", "Menu"] }], ctx: { ...ctx, step: "item" } };
-      return { replies: [{ text: `Quelle réponse envoyer à ${item.actor || "la personne"} ?\n\n${numbered(replies)}\n\n_Touchez un chiffre, écrivez autre chose, ou envoyez un vocal._` }], ctx: { ...ctx, step: "repondre" } };
+      return { replies: [{ text: `Quelle réponse envoyer à ${item.actor || "la personne"} ?\n_Touchez une réponse, ou écrivez la vôtre, ou envoyez un vocal._`, choices: replies }], ctx: { ...ctx, step: "repondre" } };
     }
     if (SAYS.state.test(said) || (ctx.step === "item" && said === "2")) {
       if (item.transmitted || item.stage === "regle") return { replies: [{ text: item.stage === "regle" ? "C'est déjà réglé." : "🏛️ C'est déjà chez l'État.", buttons: AFTER_BUTTONS }], ctx: { ...ctx, step: "item" } };
-      return { replies: [{ text: `Pourquoi l'État doit-il décider ?\n\n${numbered(GUICHET_STATE_REASONS)}\n\n_Touchez un chiffre, ou dites-le autrement._` }], ctx: { ...ctx, step: "etat" } };
+      return { replies: [{ text: "Pourquoi l'État doit-il s'en occuper ?\n_Touchez une raison, ou dites-le autrement._", choices: reasons }], ctx: { ...ctx, step: "etat" } };
     }
     if (SAYS.settle.test(said) || (ctx.step === "item" && said === "3")) {
       if (item.toInform) return { replies: [{ text: "Comment la personne a-t-elle été prévenue ?", buttons: ["Je l'ai appelée", "Vue au quai", "Pas encore"] }], ctx: { ...ctx, step: "regle_comment" } };
       if (item.stage === "regle") return { replies: [{ text: "C'est déjà réglé. Merci !", buttons: AFTER_BUTTONS }], ctx: { ...ctx, step: "menu", key: undefined } };
-      return { replies: [{ text: `Qu'est-ce qui a été fait ?\n\n${numbered(resultsFor(item))}\n\n_Touchez un chiffre, ou dites-le autrement._` }], ctx: { ...ctx, step: "regle" } };
+      return { replies: [{ text: "Qu'est-ce qui a été fait ?\n_Touchez une ligne, ou dites-le autrement. La personne le recevra._", choices: resultsOf(item) }], ctx: { ...ctx, step: "regle" } };
     }
   }
 

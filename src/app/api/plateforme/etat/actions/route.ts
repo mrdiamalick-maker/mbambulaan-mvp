@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
       if (situation && body.decisionType !== "cloturer_sans_action") {
         await notifyMessageAuthors(
           situation.id,
-          `Mbàmbulaan : l'État a pris une décision sur ce que vous avez signalé (${situation.title}) : ${decisionLabel(body.decisionType as DecisionType).toLowerCase()}. Le Guichet vous tiendra informé.`,
+          `🏛️ Décision des services de l'État sur votre message (${situation.title}) : ${decisionLabel(body.decisionType as DecisionType).toLowerCase()}.\nLe relais du quai vous tient au courant ici.`,
           `etat:${situation.id}:${Date.now()}`
         );
       }

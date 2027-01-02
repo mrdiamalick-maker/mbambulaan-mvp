@@ -124,6 +124,9 @@ export type ReplyIntent =
   | { kind: "ask_role" }
   | { kind: "ask_site" }
   | { kind: "ack" }
+  // welcome — juste après la dernière question d'inscription : on dit à la
+  // personne à quoi sert le Guichet, au lieu d'un simple accusé de réception.
+  | { kind: "welcome"; firstName?: string; territoryLabel?: string }
   | { kind: "confirm_interpretation"; intentLabel: string; subject?: string; territoryLabel?: string }
   // confirmed / ask_clarification (Sprint T04, mandat §7) — construits
   // directement par le pont webhook (jamais par determineReplyIntent

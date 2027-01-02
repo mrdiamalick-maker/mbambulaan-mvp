@@ -41,6 +41,12 @@
 
 .btns { display: flex; flex-direction: column; gap: 3px; margin-top: 3px; width: 100%; }
 .btn { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 44px; background: #fff; border: 0; border-radius: 8px; color: #027eb5; font: 500 15px var(--font-ui, Inter), sans-serif; box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13); cursor: pointer; padding: 8px 12px; }
+.choices { display: flex; flex-direction: column; margin-top: 3px; width: 100%; background: #fff; border-radius: 8px; box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13); overflow: hidden; }
+.choice { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 10px 14px; background: #fff; border: 0; border-top: 1px solid #e9edef; color: #111b21; font: 400 15px/1.35 var(--font-ui, Inter), sans-serif; text-align: left; cursor: pointer; }
+.choice:first-child { border-top: 0; }
+.choice:not(:disabled):active { background: #f5f6f6; }
+.choice:disabled { color: #8696a0; cursor: default; }
+.choiceDot { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #8696a0; }
 .btn:disabled { color: #8696a0; cursor: default; }
 .btn:not(:disabled):active { background: #f5f6f6; }
 

@@ -31,22 +31,34 @@ export function renderReplyText(intent: ReplyIntent, territories: Territory[]): 
     const choices = territoryChoicesList(territories).map((choice) => `${choice.index}. ${choice.name}`).join("\n");
     return `Sur quel quai ou localité travaillez-vous principalement ?\n${choices}\nRépondez avec le numéro ou le nom exact.`;
   }
+  if (intent.kind === "welcome") {
+    const who = intent.firstName ? `Merci ${intent.firstName}, vous` : "Merci, vous";
+    const where = intent.territoryLabel ? ` du quai de ${intent.territoryLabel}` : "";
+    return `${who} êtes inscrit au Guichet${where}.\n\nQuand vous avez un problème, un besoin ou une information, écrivez-le ici ou envoyez un vocal. Le relais du quai le lit et vous répond ici. Rien ne se perd.\n\nÉcrivez MENU pour voir tout ce que vous pouvez faire.`;
+  }
   if (intent.kind === "confirm_interpretation") {
-    const parts = [`J'ai compris : ${intent.intentLabel.toLowerCase()}`];
-    if (intent.subject) parts.push(`concernant ${intent.subject}`);
-    if (intent.territoryLabel) parts.push(`à ${intent.territoryLabel}`);
-    return `${parts.join(" ")}. C'est bien cela ? Répondez Oui ou Non.`;
+    const where = intent.territoryLabel ? ` de ${intent.territoryLabel}` : "";
+    const topic = (intent.subject ?? intent.intentLabel).trim();
+    const sea = /s[ée]curit[ée] en mer|naufrage|disparu|pas rentr/i.test(`${intent.subject ?? ""} ${intent.intentLabel}`);
+    const lines = [
+      `✅ Bien reçu. Votre message est arrivé au Guichet${where}.`,
+      `Sujet : ${topic.charAt(0).toUpperCase()}${topic.slice(1)}.`,
+      "Le relais du quai vous répond ici."
+    ];
+    if (sea) lines.push("", "En cas de danger immédiat, appelez aussi les secours en mer.");
+    lines.push("", "Ce n'est pas le bon sujet ? Répondez NON.");
+    return lines.join("\n");
   }
   // confirmed / ask_clarification (Sprint T04, mandat §7) — réponses à la
   // confirmation ci-dessus, gabarits déterministes courts, même discipline
   // que le reste de ce fichier (jamais un texte généré).
   if (intent.kind === "confirmed") {
-    return "Merci, c'est confirmé.";
+    return "Merci. Le relais du quai vous répond ici.";
   }
   if (intent.kind === "ask_clarification") {
-    return "D'accord. Pouvez-vous préciser votre message en quelques mots ?";
+    return "D'accord. Dites en quelques mots ce qui se passe : le relais du quai le lira.";
   }
-  return "Message bien reçu. Merci.";
+  return "✅ Bien reçu. Votre message est arrivé au Guichet. Le relais du quai vous répond ici.";
 }
 
 // Gabarits de coordination — mandat T03 §8, mêmes exemples que le mandat,

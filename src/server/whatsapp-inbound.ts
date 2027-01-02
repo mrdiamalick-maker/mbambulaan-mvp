@@ -81,6 +81,13 @@ async function runIntelligencePipeline(message: InboundChannelMessage, territori
   throw new Error(`Type de message "${message.messageType}" non pris en charge par le pipeline d'interprétation T02.`);
 }
 
+function welcomeIntent(state: ProductState, conversation: { actorId?: string; pendingName?: string }): ReplyIntent {
+  const actor = conversation.actorId ? state.actors.find((a) => a.id === conversation.actorId) : undefined;
+  const territory = actor?.territoryIds?.[0] ? state.territories.find((t) => t.id === actor.territoryIds[0]) : undefined;
+  const firstName = (actor?.name ?? conversation.pendingName ?? "").trim().split(/\s+/)[0] || undefined;
+  return { kind: "welcome", firstName, territoryLabel: territory?.name };
+}
+
 async function findInteraction(state: ProductState, externalMessageId: string) {
   return state.terrainInteractions.find((item) => item.externalMessageId === externalMessageId);
 }
@@ -164,7 +171,9 @@ export async function processInboundWhatsappMessage(message: InboundChannelMessa
       ? { kind: "confirmed" }
       : confirmationAnswer === "non"
         ? { kind: "ask_clarification" }
-        : determineReplyIntent(conversation, interaction, state.territories);
+        : conversationBefore?.onboardingStage === "site_demande" && conversation.onboardingStage === "complet"
+          ? welcomeIntent(state, conversation)
+          : determineReplyIntent(conversation, interaction, state.territories);
   const replyText = menuKey ? await menuText(menuKey, state, conversation) : renderReplyText(intent, state.territories);
 
   if (!transmit) {

@@ -181,7 +181,7 @@ async function informMessageAuthors(session: Session, situationId: string, resul
         type: "send_channel_message",
         channel: "whatsapp",
         channelAddress: address,
-        body: `Mbàmbulaan : votre message (${situation.title}) est réglé. ${result} Merci de nous avoir écrit.`,
+        body: `✅ C'est réglé : ${situation.title}.\n${result}\n\nMerci de nous avoir écrit. Le Guichet reste ouvert si besoin.`,
         sentAt: new Date().toISOString()
       },
       `pf-action:inform:${situationId}:${address}`
@@ -339,7 +339,7 @@ export async function guichetReply(session: Session, key: string, message: strin
   if (!text) throw new ActionError("Écrivez la réponse.");
   if (text.length > 1000) throw new ActionError("La réponse est trop longue (1 000 caractères au plus).");
   const target = parseGuichetKey(key);
-  const body = `Mbàmbulaan : ${text}`;
+  const body = `💬 Le relais du quai vous répond :\n« ${text} »`;
   if (target.kind === "situation") {
     const sent = await notifyMessageAuthors(target.id, body, `reply:${crypto.randomUUID()}`);
     if (!sent) throw new ActionError("Cette personne n'a pas écrit par WhatsApp : répondez-lui par appel.");
@@ -359,6 +359,8 @@ export async function guichetTransmit(session: Session, key: string, rationale: 
   if (!rationale.trim()) throw new ActionError("Dites en une phrase pourquoi l'État doit décider.");
   const situationId = await ensureSituation(session, parseGuichetKey(key), territoryId);
   await recordDecision(session, situationId, "escalader", rationale);
+  // La personne sait où en est son message : rien ne se perd.
+  await notifyMessageAuthors(situationId, "🏛️ Votre message est transmis aux services de l'État. Le relais du quai vous tient au courant ici.", `transmit:${situationId}`);
   return situationId;
 }
 

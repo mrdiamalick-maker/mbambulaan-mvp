@@ -119,7 +119,10 @@ export function TerrainPhone({ compact = false, onProfile, onSent, initial = 0, 
   const welcome = autoRegister ? messages.findLastIndex((m) => m.direction === "inbound" && m.body.trim().toLowerCase() === profile.hint[2].toLowerCase()) : -1;
   const stage = snapshot?.conversation?.onboardingStage;
   const shown = welcome >= 0 ? messages.slice(welcome + 1) : autoRegister && (stage === undefined || ["non_demarre", "prenom_demande", "role_demande", "site_demande"].includes(stage)) ? [] : messages;
-  const chips = suggestions(stage, profile.hint);
+  // Peu de choix à l'écran : l'exemple de message tant qu'on n'a rien écrit,
+  // puis « Suivi » (où en est mon message) et « Menu ».
+  const wrote = shown.some((m) => m.direction === "inbound");
+  const chips = stage === "complet" || autoRegister ? (wrote ? ["Suivi", "Menu"] : [profile.hint[3]]) : suggestions(stage, profile.hint);
 
   if (compact) {
     return (

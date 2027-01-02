@@ -16,6 +16,8 @@ export interface WaMessage {
   at?: string;
   voice?: boolean;
   buttons?: string[];
+  // Message « liste » de WhatsApp : des lignes à toucher.
+  choices?: string[];
 }
 
 interface Props {
@@ -195,6 +197,15 @@ export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick
                 <span className={w.meta}>{hhmm(m.at)}{m.from === "me" && <CheckCheck size={15} className={w.ticks} />}</span>
                 {listen && m.from === "them" && <div><Listen text={m.text} /></div>}
               </div>
+              {m.choices && m.choices.length > 0 && live.has(m.id) && (
+                <div className={w.choices} role="list">
+                  {m.choices.map((c) => (
+                    <button key={c} type="button" role="listitem" className={w.choice} disabled={busy} onClick={() => onSend(c)}>
+                      <span>{c}</span><span className={w.choiceDot} aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
+              )}
               {m.buttons && m.buttons.length > 0 && live.has(m.id) && (
                 <div className={w.btns}>
                   {m.buttons.map((b) => (
