@@ -179,6 +179,12 @@ export async function processInboundWhatsappMessage(message: InboundChannelMessa
   const home = conversation.actorId ? state.actors.find((a) => a.id === conversation.actorId)?.territoryIds?.[0] : undefined;
   const homeName = home ? state.territories.find((t) => t.id === home)?.name : undefined;
   const territoryName = voiceReceipt ? ((intent.kind === "confirm_interpretation" && intent.territoryLabel) || homeName ? ` de ${(intent.kind === "confirm_interpretation" && intent.territoryLabel) || homeName}` : "") : "";
+  // L'accusé de réception dit toujours de quel Guichet il s'agit.
+  if (intent.kind === "confirm_interpretation" && !intent.territoryLabel) {
+    const homeId = conversation.actorId ? state.actors.find((a) => a.id === conversation.actorId)?.territoryIds?.[0] : undefined;
+    const homeLabel = homeId ? state.territories.find((t) => t.id === homeId)?.name : undefined;
+    if (homeLabel) Object.assign(intent, { territoryLabel: homeLabel });
+  }
   const replyText = menuKey
     ? await menuText(menuKey, state, conversation)
     : voiceReceipt

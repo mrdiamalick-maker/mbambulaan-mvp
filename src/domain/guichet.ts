@@ -79,7 +79,8 @@ const CHANNEL_WORD: Record<string, string> = {
   whatsapp: "WhatsApp", whatsapp_structure: "WhatsApp", telephone: "appel", terrain: "relais", poste_quai: "poste de quai", espace_public: "site", sms: "SMS"
 };
 const OLD_DAYS = 7;
-const SAFETY = /pirogue|sans nouvelles|disparu|chavir|s[ée]curit[ée] en mer|pas rentr/i;
+// La pirogue seule ne suffit pas (« le moteur de ma pirogue ») : il faut un danger.
+const SAFETY = /sans nouvelles|pas de nouvelles|disparu|chavir|naufrage|homme a la mer|homme à la mer|s[ée]curit[ée] en mer|pas rentr/i;
 const TECHNICAL = /conversationnel|ambigu|aucune intention|non class/i;
 // Un message que Mbàmbulaan n'a pas compris garde les mots de la personne.
 // Un vocal sans transcription s'appelle simplement « Message vocal ».

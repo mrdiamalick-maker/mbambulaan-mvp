@@ -1,7 +1,7 @@
 // Le menu WhatsApp de Mbàmbulaan : quelques mots simples, pour ceux qui
 // ne sont pas à l'aise avec le numérique. Écrire ce qui se passe reste
 // toujours possible ; ces mots servent seulement à s'orienter.
-export type MenuKey = "menu" | "suivi" | "services" | "etat";
+export type MenuKey = "menu" | "bonjour" | "suivi" | "services" | "etat";
 
 // Marque l'interaction d'un mot du menu : elle n'est pas un signal métier.
 export const MENU_SUBJECT = "menu_whatsapp";
@@ -11,7 +11,11 @@ function norm(text: string) {
 }
 
 const WORDS: Record<string, MenuKey> = {
-  menu: "menu", aide: "menu", "0": "menu", bonjour: "menu",
+  menu: "menu", aide: "menu", "0": "menu",
+  // Une simple salutation n'est pas une demande : on répond, rien ne part au relais.
+  bonjour: "bonjour", salut: "bonjour", bonsoir: "bonjour", hello: "bonjour", coucou: "bonjour", salam: "bonjour",
+  "salamalekum": "bonjour", "salamaleykoum": "bonjour", "asalamalekum": "bonjour", "assalamou alaykoum": "bonjour", "salam alaykoum": "bonjour",
+  "nanga def": "bonjour", "na nga def": "bonjour", "bonjour mbambulaan": "bonjour", "bonjour a vous": "bonjour",
   suivi: "suivi", "mon suivi": "suivi", "mes demandes": "suivi",
   services: "services", service: "services",
   etat: "etat", "ce que l etat propose": "etat", dispositifs: "etat"
@@ -30,6 +34,15 @@ export interface MenuContext {
 
 export function menuReply(key: MenuKey, ctx: MenuContext): string {
   const hello = ctx.name ? `${ctx.name}, ` : "";
+  if (key === "bonjour") {
+    const first = ctx.name?.trim().split(/\s+/)[0];
+    return [
+      `Bonjour${first ? ` ${first}` : ""} 👋 Ici le Guichet Mbàmbulaan de votre quai.`,
+      "Dites ou écrivez ce qui se passe : une panne, un besoin, une alerte, une information. Un message vocal suffit. Le relais du quai vous répond ici.",
+      "",
+      "Écrivez MENU pour voir tout ce que vous pouvez faire."
+    ].join("\n");
+  }
   if (key === "menu") {
     return [
       `${hello}que voulez-vous faire ?`,

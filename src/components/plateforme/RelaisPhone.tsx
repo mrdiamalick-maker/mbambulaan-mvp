@@ -44,6 +44,28 @@ export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, on
   const quai = fixedQuai ?? chosen;
   const decidedRef = useRef<Set<string>>(new Set());
   const seenRef = useRef<Set<string>>(new Set());
+  const sinceRef = useRef<string | undefined>(undefined);
+  const sinceQuery = () => (sinceRef.current ? `&since=${encodeURIComponent(sinceRef.current)}` : "");
+  // Les messages du quai arrivés pendant que le relais traitait autre chose.
+  const pendingRef = useRef<Array<{ key: string; said?: string; card: WaOut }>>([]);
+  // Le relais a déjà agi sur la carte ouverte (réponse, envoi à l'État) : on ne la remplace pas.
+  const actedRef = useRef(false);
+  const deliverNext = useCallback(() => {
+    const next = pendingRef.current.shift();
+    if (!next) return false;
+    actedRef.current = false;
+    setCtx((c) => ({ step: "item", key: next.key, seen: [...c.seen, next.key] }));
+    setMessages((m) => {
+      const card = fromOut(next.card);
+      // Un vocal du pêcheur arrive comme un vocal, que le relais peut écouter.
+      const said = String(next.said ?? "");
+      const voice: WaMessage[] = said.startsWith("🎤 ") ? [{ id: id(), from: "them", text: said, at: new Date().toISOString() }] : [];
+      // Les boutons des messages précédents ne servent plus : on les retire.
+      const before = m.map((x) => (x.buttons || x.choices ? { ...x, buttons: undefined, choices: undefined } : x));
+      return [...before, ...voice, { ...card, text: `🔔 *Nouveau message du quai*\n\n${card.text}` }];
+    });
+    return true;
+  }, []);
   const busyRef = useRef(false);
   const [messages, setMessages] = useState<WaMessage[]>([]);
   const [ctx, setCtx] = useState<RelaisContext>({ step: "menu", seen: [] });
@@ -62,7 +84,8 @@ export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, on
     setDone([]);
     setBusy(true);
     try {
-      const response = await fetch(`/api/plateforme/guichet-whatsapp?quai=${encodeURIComponent(q)}`, { cache: "no-store" });
+      if (compactRef.current) sinceRef.current = new Date(Date.now() - 5000).toISOString();
+      const response = await fetch(`/api/plateforme/guichet-whatsapp?quai=${encodeURIComponent(q)}${sinceQuery()}`, { cache: "no-store" });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error ?? "Indisponible.");
       setCtx(payload.ctx);
@@ -90,7 +113,7 @@ export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, on
     const timer = window.setInterval(async () => {
       if (busyRef.current) return;
       try {
-        const response = await fetch(`/api/plateforme/guichet-whatsapp?quai=${encodeURIComponent(quai)}`, { cache: "no-store" });
+        const response = await fetch(`/api/plateforme/guichet-whatsapp?quai=${encodeURIComponent(quai)}${sinceQuery()}`, { cache: "no-store" });
         const payload = await response.json();
         if (!response.ok) return;
         for (const d of (payload.decided ?? []) as Array<{ key: string; title: string; decided: string }>) {
@@ -99,38 +122,38 @@ export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, on
           setMessages((m) => [...m, { id: id(), from: "them", text: `🏛️ *L'État a décidé*\n« ${d.title} »\n\n${d.decided}\n\nLa personne a été prévenue sur WhatsApp.`, at: new Date().toISOString() }]);
           onEvent?.("La décision de l'État arrive chez le relais.");
         }
-        if (!payload.newest || seenRef.current.has(payload.newest.key) || (payload.newest.sig && seenRef.current.has(payload.newest.sig))) {
-          if (payload.newest) seenRef.current.add(payload.newest.key);
-          return;
-        }
-        seenRef.current.add(payload.newest.key);
-        if (payload.newest.sig) seenRef.current.add(payload.newest.sig);
+        type Arrival = { key: string; sig?: string; at: string; said?: string; card: WaOut };
+        const list = ((payload.recent ?? (payload.newest ? [payload.newest] : [])) as Arrival[]).slice().reverse();
+        const fresh = list.filter((a) => !seenRef.current.has(a.key) && !(a.sig && seenRef.current.has(a.sig)));
+        for (const a of list) { seenRef.current.add(a.key); if (a.sig) seenRef.current.add(a.sig); }
+        if (fresh.length === 0) return;
         setCount(payload.count ?? null);
-        // Le relais est en train de répondre ou de régler : on ne l'interrompt
-        // pas. Le nouveau message l'attend, il le verra avec « Voir la suivante ».
-        if (ctxRef.current.step !== "menu") {
-          setMessages((m) => [...m, { id: id(), from: "them", text: "🔔 Un nouveau message vient d'arriver au Guichet. Vous le verrez juste après.", at: new Date().toISOString() }]);
-          onEvent?.("Le relais reçoit le message sur WhatsApp.");
+        pendingRef.current.push(...fresh);
+        onEvent?.("Le relais reçoit le message sur WhatsApp.");
+        // Le relais est en train de traiter un message : on ne l'interrompt
+        // pas. Le nouveau l'attend, il arrive dès qu'il touche « Voir la suivante ».
+        // Il lit seulement une carte : le nouveau message arrive tout de suite.
+        // Il est en train de la traiter : le message l'attend.
+        const reading = ctxRef.current.step === "menu" || (ctxRef.current.step === "item" && !actedRef.current);
+        if (!reading) {
+          setMessages((m) => [...m, { id: id(), from: "them", text: `🔔 ${fresh.length > 1 ? `${fresh.length} nouveaux messages sont arrivés` : "Un nouveau message est arrivé"} au Guichet. Touchez « Voir la suivante » quand vous avez fini.`, at: new Date().toISOString() }]);
           return;
         }
-        setCtx((c) => ({ step: "item", key: payload.newest.key, seen: [...c.seen, payload.newest.key] }));
-        setMessages((m) => {
-          const card = fromOut(payload.newest.card as WaOut);
-          // Un vocal du pêcheur arrive comme un vocal, que le relais peut écouter.
-          const said = String(payload.newest.said ?? "");
-          const voice: WaMessage[] = said.startsWith("🎤 ") ? [{ id: id(), from: "them", text: said, at: new Date().toISOString() }] : [];
-          return [...m, ...voice, { ...card, text: `🔔 *Nouveau message du quai*\n\n${card.text}` }];
-        });
-        onEvent?.("Le relais reçoit le message sur WhatsApp.");
+        deliverNext();
       } catch {
         // on réessaie au prochain tour
       }
     }, 3000);
     return () => window.clearInterval(timer);
-  }, [compact, quai, onEvent]);
+  }, [compact, quai, onEvent, deliverNext]);
 
   async function send(text: string, voice?: boolean) {
     if (busy) return;
+    if (pendingRef.current.length && /^(voir la suivante|suivante|suivant)$/i.test(text.trim())) {
+      setMessages((m) => [...m, { id: id(), from: "me", text, at: new Date().toISOString() }]);
+      deliverNext();
+      return;
+    }
     busyRef.current = true;
     setMessages((m) => [...m, { id: id(), from: "me", text, voice, at: new Date().toISOString() }]);
     setBusy(true);
@@ -138,7 +161,7 @@ export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, on
       const response = await fetch("/api/plateforme/guichet-whatsapp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ quai, text, ctx, voice: Boolean(voice) })
+        body: JSON.stringify({ quai, text, ctx, voice: Boolean(voice), since: sinceRef.current })
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error ?? "Envoi impossible.");
@@ -147,9 +170,9 @@ export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, on
       if (typeof payload.count === "number") setCount(payload.count);
       // Ce que le relais vient de créer lui-même ne doit pas lui revenir comme « nouveau ».
       // (un signal, un appel à l'aide, ou un message devenu situation en l'envoyant à l'État).
-      if (payload.action) {
+      if (payload.action === "signal" || payload.action === "help") {
         try {
-          const own = await (await fetch(`/api/plateforme/guichet-whatsapp?quai=${encodeURIComponent(quai)}`, { cache: "no-store" })).json();
+          const own = await (await fetch(`/api/plateforme/guichet-whatsapp?quai=${encodeURIComponent(quai)}${sinceQuery()}`, { cache: "no-store" })).json();
           if (own.newest?.key) seenRef.current.add(own.newest.key);
           if (own.newest?.sig) seenRef.current.add(own.newest.sig);
         } catch {
@@ -158,6 +181,9 @@ export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, on
       }
       if (payload.action && ACTION_DONE[payload.action]) { setDone((d) => [ACTION_DONE[payload.action], ...d].slice(0, 4)); onEvent?.(ACTION_DONE[payload.action]); }
       setMessages((m) => [...m, ...toMessages(payload.replies as WaOut[])]);
+      // Fini avec ce message : le suivant du quai arrive tout seul.
+      if (payload.action) actedRef.current = true;
+      if (payload.ctx?.step === "menu" && pendingRef.current.length) window.setTimeout(deliverNext, 900);
     } catch (error) {
       setMessages((m) => [...m, { id: id(), from: "them", text: `⚠️ ${error instanceof Error ? error.message : "Envoi impossible."}` }]);
     } finally {
