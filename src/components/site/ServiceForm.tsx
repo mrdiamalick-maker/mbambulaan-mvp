@@ -59,7 +59,7 @@ export function ServiceForm({ def, initial, initialMessage, eventId }: { def: Se
         <p className={s.text}>Le Guichet Mbàmbulaan vous recontacte pour la confirmer. Gardez votre référence : <strong style={{ color: "#042442" }}>{reference}</strong></p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
           <Link href={`/suivi?ref=${reference}`} className={`${s.btn} ${s.btnBlue}`}>Suivre ma demande</Link>
-          <Link href="/soutenir" className={`${s.btn} ${s.btnGhost}`}>Voir tout ce qui est proposé</Link>
+          <Link href="/soutenir" className={`${s.btn} ${s.btnGhost}`}>Agir autrement pour un quai</Link>
         </div>
       </div>
     );

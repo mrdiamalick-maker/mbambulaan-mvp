@@ -115,6 +115,7 @@ const transitions: Record<
     | "convert_post"
     | "record_quai_declaration"
     | "record_appui"
+    | "verify_quai_declaration"
     | "flag_price"
     | "create_decision"
     | "record_evidence"
@@ -1259,6 +1260,14 @@ export function applyCommand(state: ProductState, command: Command): ProductStat
   }
   if (command.type === "record_appui") {
     return applyAppui(state, command);
+  }
+  if (command.type === "verify_quai_declaration") {
+    const list = state.quaiDeclarations ?? [];
+    const target = list.find((d) => d.id === command.declarationId);
+    if (!target) throw new Error("Déclaration introuvable.");
+    if (target.trust === "verifiee_clpa") return state;
+    const at = timestamp();
+    return { ...state, quaiDeclarations: list.map((d) => (d.id === target.id ? { ...d, trust: "verifiee_clpa" as const, verifiedAt: at, verifiedBy: command.actorId } : d)) };
   }
   if (command.type === "flag_price") {
     const price = state.priceObservations.find((item) => item.id === command.priceId);

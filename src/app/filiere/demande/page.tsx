@@ -10,8 +10,8 @@ export const metadata: Metadata = { title: "Mbàmbulaan — Demande de service" 
 
 const THEMES: Record<string, string> = { atelier: "Sécurité en mer", "evt-hygiene-yoff": "Hygiène et conservation", "evt-caisse-joal": "Gestion et ventes", "evt-diaspora-ligne": "Rencontre en ligne" };
 
-export default async function DemandeServicePage({ searchParams }: { searchParams: Promise<{ service?: string; evenement?: string }> }) {
-  const { service, evenement } = await searchParams;
+export default async function DemandeServicePage({ searchParams }: { searchParams: Promise<{ service?: string; evenement?: string; produit?: string }> }) {
+  const { service, evenement, produit } = await searchParams;
   const def = serviceDef(service ?? "");
   if (!def) redirect("/soutenir");
   // Réserver une sortie ou un atelier précis : le formulaire est pré-rempli.
@@ -23,6 +23,8 @@ export default async function DemandeServicePage({ searchParams }: { searchParam
     if (event.publicType) initial.public = event.publicType;
     if (def.key === "atelier") initial.theme = THEMES[event.id] ?? THEMES[event.kind] ?? "Autre thème";
   }
+  const produitField = def.fields.find((f) => f.key === "produit");
+  if (produit && produitField?.options?.includes(produit)) initial.produit = produit;
   const dayFmt = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" });
   return (
     <SitePage>

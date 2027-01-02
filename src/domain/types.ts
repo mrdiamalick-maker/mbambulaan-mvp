@@ -233,7 +233,11 @@ export interface QuaiDeclaration {
   authorActorId: string;
   channel: "whatsapp" | "guichet";
   createdAt: string;
-  trust: "declaree";
+  // Déclaré par le relais, puis vérifié avec le CLPA du quai : c'est ce
+  // qui rend l'information sérieuse pour l'État.
+  trust: "declaree" | "verifiee_clpa";
+  verifiedAt?: string;
+  verifiedBy?: string;
 }
 
 export interface Species {
@@ -2287,6 +2291,7 @@ export type Command =
   | { type: "accept_opportunity"; opportunityId: string; actorId: string; onBehalfOfActorId?: string }
   | { type: "complete_logistics"; opportunityId: string; actorId: string; onBehalfOfActorId?: string }
   | { type: "create_community_post"; actorId: string; territoryId: string; category: CommunityPost["category"]; title: string; body: string }
+  | { type: "verify_quai_declaration"; actorId: string; declarationId: string }
   | {
       type: "record_appui";
       actorId: string;

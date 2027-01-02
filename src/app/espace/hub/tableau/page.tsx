@@ -11,6 +11,7 @@ import { guichetDashboard, hoursLabel, weeklySummary } from "@/domain/guichet-da
 import g from "@/components/plateforme/guichet.module.css";
 import d from "./tableau.module.css";
 import { Today, type TodayItem } from "@/components/plateforme/Today";
+import { VerifyDeclaration } from "@/components/plateforme/VerifyDeclaration";
 
 export const dynamic = "force-dynamic";
 
@@ -133,7 +134,7 @@ export default async function Tableau({ searchParams }: { searchParams: Promise<
         <section className={d.card}>
           <h2 className={d.h2}>Chiffres déclarés par {quai ? "le relais" : "les relais"}</h2>
           {dash.declared.length === 0 ? <p className={d.muted}>Pas encore de déclaration. Le relais déclare en touchant « Déclarer la journée » sur WhatsApp.</p> : (
-            <ul className={d.decl}>{dash.declared.map((x, i) => <li key={`${x.label}-${i}`}><span>{x.label}</span><b>{x.text}</b></li>)}</ul>
+            <ul className={d.decl}>{dash.declared.map((x) => <li key={x.id}><span>{x.label}</span><b>{x.text}</b><VerifyDeclaration id={x.id} verified={x.verified} /></li>)}</ul>
           )}
         </section>
 

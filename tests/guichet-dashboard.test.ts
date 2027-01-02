@@ -32,3 +32,18 @@ test("bilan de la semaine sur WhatsApp : court, en mots simples, sans chiffre in
   assert.equal(hoursLabel(0), "moins d'1 h");
   assert.equal(hoursLabel(72), "3 jours");
 });
+
+test("vérifié avec le CLPA : une déclaration passe de « déclaré » à « vérifié », une seule fois", async () => {
+  const { applyCommand } = await import("../src/domain/rules");
+  const state = createDemoState();
+  const pending = state.quaiDeclarations!.find((d) => d.trust === "declaree")!;
+  assert.ok(state.quaiDeclarations!.some((d) => d.trust === "verifiee_clpa"), "la démo montre déjà des chiffres vérifiés");
+  const next = applyCommand(state, { type: "verify_quai_declaration", actorId: "act-clpa-mbour", declarationId: pending.id });
+  const done = next.quaiDeclarations!.find((d) => d.id === pending.id)!;
+  assert.equal(done.trust, "verifiee_clpa");
+  assert.equal(done.verifiedBy, "act-clpa-mbour");
+  assert.equal(applyCommand(next, { type: "verify_quai_declaration", actorId: "x", declarationId: pending.id }).quaiDeclarations!.find((d) => d.id === pending.id)!.verifiedBy, "act-clpa-mbour");
+  assert.throws(() => applyCommand(state, { type: "verify_quai_declaration", actorId: "x", declarationId: "inconnue" }));
+  const dash = guichetDashboard(next, pending.territoryId, 3650);
+  assert.ok(dash.declared.some((x) => x.id === pending.id && x.verified));
+});

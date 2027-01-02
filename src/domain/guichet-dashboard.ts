@@ -20,7 +20,7 @@ export interface GuichetDashboard {
   handlingHours?: number; // délai moyen de prise en charge
   series: Array<{ day: string; received: number; settled: number }>;
   topics: Array<{ label: string; count: number }>;
-  declared: Array<{ label: string; text: string }>;
+  declared: Array<{ id: string; label: string; text: string; verified: boolean }>;
   quais: Array<{ id: string; name: string; received: number; settled: number; pending: number }>;
 }
 
@@ -72,7 +72,7 @@ export function guichetDashboard(state: ProductState, quai: string | undefined, 
   const declared = decl.flatMap((r) =>
     (["sorties", "debarquement", "prix", "sensibilisation"] as const)
       .filter((k) => r.row[k])
-      .map((k) => ({ label: quai ? ({ sorties: "Sorties", debarquement: "Débarquement", prix: "Prix du jour", sensibilisation: "Sensibilisation" } as const)[k] : r.territory, text: declarationText(state, r.row[k]!) }))
+      .map((k) => ({ id: r.row[k]!.id, verified: r.row[k]!.trust === "verifiee_clpa", label: quai ? ({ sorties: "Sorties", debarquement: "Débarquement", prix: "Prix du jour", sensibilisation: "Sensibilisation" } as const)[k] : r.territory, text: declarationText(state, r.row[k]!) }))
   ).slice(0, 8);
 
   const quais = quai

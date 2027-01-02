@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, FileText, TriangleAlert } from "lucide-react";
+import { FileText, TriangleAlert } from "lucide-react";
 import { Shell } from "@/components/plateforme/Shell";
 import { pf } from "@/components/plateforme/ui";
 import { AtlasPro } from "@/components/plateforme/AtlasPro";
@@ -12,6 +12,7 @@ import { SpaceChain } from "@/components/plateforme/SpaceChain";
 import { alertsWithNames, decisionQueue, territorySummaries } from "@/domain/plateforme";
 import v from "./vue.module.css";
 import { Today, type TodayItem } from "@/components/plateforme/Today";
+import { TrustBadge } from "@/components/plateforme/VerifyDeclaration";
 import { declarationText, quaiDeclarationBoard } from "@/domain/quai-declarations";
 
 export const dynamic = "force-dynamic";
@@ -64,7 +65,7 @@ export default async function EtatVueNationale() {
           <div>
             <span className={pf.over}>Les chiffres du jour, déclarés par les relais</span>
             <h2 className={pf.cardTitle} style={{ marginTop: 4 }}>Ce que déclarent les quais</h2>
-            <p className={pf.cardSub}>Envoyés par WhatsApp par le relais de chaque quai : des chiffres par quai, jamais par personne. Statut : déclaré, pas encore vérifié.</p>
+            <p className={pf.cardSub}>Envoyés par WhatsApp par le relais de chaque quai, puis vérifiés avec le CLPA : des chiffres par quai, jamais par personne.</p>
           </div>
           {declarations.length === 0 ? (
             <p className={pf.cardSub}>Aucune déclaration pour le moment.</p>
@@ -72,12 +73,13 @@ export default async function EtatVueNationale() {
             <div className={pf.tableBox}>
               <table className={pf.table}>
                 <thead>
-                  <tr><th>Quai</th><th>Sorties</th><th>Débarquement</th><th>Prix</th><th>Sensibilisation</th></tr>
+                  <tr><th>Quai</th><th>Statut</th><th>Sorties</th><th>Débarquement</th><th>Prix</th><th>Sensibilisation</th></tr>
                 </thead>
                 <tbody>
                   {declarations.map(({ territoryId, territory, row }) => (
                     <tr key={territoryId}>
                       <td style={{ fontWeight: 600, color: "#042442" }}>{territory}</td>
+                      <td><TrustBadge verified={Object.values(row).every((d) => !d || d.trust === "verifiee_clpa")} /></td>
                       <td>{row.sorties ? declarationText(state, row.sorties) : "—"}</td>
                       <td>{row.debarquement ? declarationText(state, row.debarquement) : "—"}</td>
                       <td>{row.prix ? declarationText(state, row.prix) : "—"}</td>

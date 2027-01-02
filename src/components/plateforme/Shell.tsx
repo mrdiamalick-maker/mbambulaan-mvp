@@ -83,7 +83,7 @@ export const NAV: Record<Space, NavItem[]> = {
         { key: "portefeuille", label: "À financer", href: "/espace/etat/portefeuille" },
         { key: "programmes", label: "Lancés", href: "/espace/etat/programmes" },
         { key: "impacts", label: "Effets attendus", href: "/espace/etat/impacts" },
-        { key: "accelerateur", label: "Pistes de développement", href: "/espace/etat/accelerateur" }
+        { key: "accelerateur", label: "Mbàmbulaan Intelligence", href: "/espace/etat/accelerateur" }
       ]
     }
   ],

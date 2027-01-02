@@ -49,6 +49,7 @@ export function atlasData(state: ProductState, now = Date.now()) {
           catch: debarquement ? declarationText(state, debarquement) : undefined,
           price: prix ? declarationText(state, prix) : undefined,
           sensitization: sensibilisation ? declarationText(state, sensibilisation) : undefined,
+          verified: Object.values(d.row).every((x) => !x || x.trust === "verifiee_clpa"),
           at: d.last
         };
       })()

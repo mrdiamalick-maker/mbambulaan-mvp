@@ -32,6 +32,7 @@ const all: Command["type"][] = [
   "convert_post",
   "record_quai_declaration",
   "record_appui",
+  "verify_quai_declaration",
   "flag_price",
   "create_initiative",
   // update_initiative_status (P2.5-A, mandat "Programme Lifecycle
@@ -173,7 +174,8 @@ const allowed: Record<Role, Command["type"][]> = {
     "record_observation",
     // Le relais déclare les chiffres du jour de son quai (jamais par personne).
     "record_quai_declaration",
-    "record_appui"
+    "record_appui",
+    "verify_quai_declaration"
   ],
   // log_communication ajouté au Lot 6 : le capitaine simule désormais
   // lui-même un appel/WhatsApp depuis /app/terrain (§11.1 du spec

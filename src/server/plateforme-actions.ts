@@ -233,6 +233,10 @@ export async function recordQuaiDeclaration(
   await run(session, { type: "record_quai_declaration", actorId: session.actorId, territoryId, channel, ...declaration });
 }
 
+export async function verifyQuaiDeclaration(session: Session, declarationId: string) {
+  await run(session, { type: "verify_quai_declaration", actorId: session.actorId, declarationId });
+}
+
 // ---------- Registre des infrastructures (réel) ----------
 const HUB_ROLES = new Set(["administrateur", "coordinateur", "operateur"]);
 const INFRA_KINDS = new Set(["fabrique_glace", "chambre_froide", "quai", "marche", "balance", "transport", "transformation"]);

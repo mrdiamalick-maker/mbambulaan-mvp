@@ -64,7 +64,7 @@ export default async function QuaiPage({ params }: { params: Promise<{ slug: str
           <div style={{ display: "grid", gap: 10 }}>
             <h3 className={s.h3}>À goûter, à commander</h3>
             <div className={m.chips}>{q.products.map((t) => <span key={t} className={m.chip}>{t}</span>)}</div>
-            <Link href="/filiere/demande?service=commande" className={`${s.btn} ${s.btnGhost}`} style={{ justifySelf: "start" }}>Commander les produits du quai</Link>
+            <Link href="/soutenir/produits" className={`${s.btn} ${s.btnGhost}`} style={{ justifySelf: "start" }}>Commander les produits du quai</Link>
           </div>
         </div>
       </section>
@@ -94,7 +94,7 @@ export default async function QuaiPage({ params }: { params: Promise<{ slug: str
             </div>
           )}
           {cagnotte && (
-            <Link href="/soutenir#cagnottes" className={m.event} style={{ textDecoration: "none", color: "inherit" }}>
+            <Link href="/soutenir/cagnottes" className={m.event} style={{ textDecoration: "none", color: "inherit" }}>
               <span className={m.eventKind}>{cagnotte.icon} La cagnotte du quai</span>
               <h3 className={m.eventTitle}>{cagnotte.title}</h3>
               <div className={m.bar} aria-hidden="true"><span style={{ width: `${percent(cagnotte)}%` }} /></div>

@@ -94,15 +94,16 @@ export default async function NotePage() {
             <section className={n.section}>
               <h2 className={n.h2}>Chiffres déclarés par les quais</h2>
               <p className={n.lead}>
-                {declared.length} quai{declared.length > 1 ? "s" : ""} {declared.length > 1 ? "ont" : "a"} déclaré leurs chiffres du jour par leur relais : {totalSorties} pirogues sorties et {totalRentrees} rentrées au total. Chiffres par quai, déclarés et non encore vérifiés.
+                {declared.length} quai{declared.length > 1 ? "s" : ""} {declared.length > 1 ? "ont" : "a"} déclaré leurs chiffres du jour par leur relais : {totalSorties} pirogues sorties et {totalRentrees} rentrées au total. Chiffres par quai, déclarés par le relais ; la colonne Statut dit s&apos;ils sont vérifiés avec le CLPA.
               </p>
               <div className={n.tableBox}>
                 <table className={n.table}>
-                  <thead><tr><th>Quai</th><th>Sorties</th><th>Débarquement</th><th>Prix du jour</th></tr></thead>
+                  <thead><tr><th>Quai</th><th>Statut</th><th>Sorties</th><th>Débarquement</th><th>Prix du jour</th></tr></thead>
                   <tbody>
                     {declared.map((r) => (
                       <tr key={r.territoryId}>
                         <td>{r.territory}</td>
+                        <td>{Object.values(r.row).every((d) => !d || d.trust === "verifiee_clpa") ? "Vérifié CLPA" : "Déclaré"}</td>
                         <td className={n.num}>{r.row.sorties?.pirogues ?? "—"}</td>
                         <td>{r.row.debarquement ? declarationText(state, r.row.debarquement) : "—"}</td>
                         <td>{r.row.prix ? declarationText(state, r.row.prix) : "—"}</td>

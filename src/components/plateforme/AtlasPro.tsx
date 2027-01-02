@@ -35,7 +35,7 @@ export interface AtlasPoint {
   themes: Array<{ label: string; value: number }>;
   latest: Array<{ id: string; at: string; kind: string; title: string }>;
   // Derniers chiffres déclarés par le relais du quai (par quai, jamais par personne).
-  declared?: { sorties?: number; rentrees?: number; catch?: string; price?: string; sensitization?: string; at: string };
+  declared?: { sorties?: number; rentrees?: number; catch?: string; price?: string; sensitization?: string; verified?: boolean; at: string };
 }
 
 type LayerKey = "etat" | "remontees" | "situations" | "infrastructures" | "debarquements";
@@ -324,7 +324,7 @@ export function AtlasPro({ points, totals }: { points: AtlasPoint[]; totals: { v
               </div>
               {current.declared && (
                 <div className={styles.block}>
-                  <span className={styles.blockTitle}>Déclaré par le relais · {fmtTime.format(new Date(current.declared.at))}</span>
+                  <span className={styles.blockTitle}>{current.declared.verified ? "Déclaré par le relais, vérifié avec le CLPA" : "Déclaré par le relais"} · {fmtTime.format(new Date(current.declared.at))}</span>
                   <span className={styles.small}>
                     {[
                       current.declared.sorties !== undefined ? `${current.declared.sorties} pirogues sorties` : "",

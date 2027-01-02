@@ -100,6 +100,21 @@ export default function MbambulaanPage() {
       </section>
 
 
+      <section id="intelligence" className={s.section}>
+        <div className={s.wrap}>
+          <div className={s.sectionHead}>
+            <span className={s.over}>Mbàmbulaan Intelligence</span>
+            <h2 className={s.h2}>Du terrain aux programmes, accompagnés jusqu’au résultat</h2>
+            <p className={s.text}>Ce que les quais font remonter, vérifié avec les CLPA, devient une connaissance : l’Atlas du littoral, les besoins récurrents, les projets à financer. Mbàmbulaan Intelligence accompagne ensuite l’État et ses partenaires dans la conduite des programmes et des projets : cadrage, pilotage, suivi, mesure des résultats.</p>
+          </div>
+          <div className={s.grid3}>
+            <div className={s.card}><h3 className={s.h3}>Voir</h3><p className={s.text}>L’Atlas du littoral : chaque quai, ses signaux, ses équipements, ses chiffres vérifiés.</p></div>
+            <div className={s.card}><h3 className={s.h3}>Décider</h3><p className={s.text}>Des problèmes répétés aux projets à financer, avec leurs preuves venues du terrain.</p></div>
+            <div className={s.card}><h3 className={s.h3}>Conduire</h3><p className={s.text}>La gestion de programmes et de projets, du lancement au résultat, au service de l’État.</p></div>
+          </div>
+        </div>
+      </section>
+
       <section id="financement" className={`${s.section} ${s.sectionAlt}`}>
         <div className={s.wrap}>
           <div className={s.sectionHead}>

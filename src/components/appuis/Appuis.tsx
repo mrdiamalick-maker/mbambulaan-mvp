@@ -161,25 +161,27 @@ function Propose({ onAdd }: { onAdd: (p: { title: string; quai: string; goal: nu
   );
 }
 
-export function Appuis({ mode, initial }: { mode: "public" | "guichet"; initial: Data }) {
+export function Appuis({ mode, initial, only }: { mode: "public" | "guichet"; initial: Data; only?: "activites" | "cagnottes" }) {
+  const show = (part: "activites" | "cagnottes") => !only || only === part;
   const [cagnottes, setCagnottes] = useState(initial.cagnottes);
   const [events, setEvents] = useState(initial.events);
   const apply = (d: Data) => { setCagnottes(d.cagnottes); setEvents(d.events); };
   const give = async (id: string, amount: number) => apply(await post({ action: "give", cagnotteId: id, amount }));
   const propose = async (p: { title: string; quai: string; goal: number }) => apply(await post({ action: "propose", ...p }));
+  const others = OTHER_WAYS.filter((w) => (only === "activites" ? w.key === "recit" : only === "cagnottes" ? w.key === "parrainage" || w.key === "jumelage" : false));
   const agenda = [...events].sort((x, y) => x.date.localeCompare(y.date));
   const collected = cagnottes.reduce((n, c) => n + c.collected, 0);
   const booked = events.reduce((n, e) => n + e.booked, 0);
   return (
     <div className={a.root}>
       <div className={a.kpis}>
-        <div><b>{cagnottes.length}</b><span>cagnottes de matériel</span></div>
-        <div><b>{fcfa(collected)}</b><span>réunis</span></div>
-        <div><b>{events.length}</b><span>activités et événements</span></div>
-        <div><b>{booked}</b><span>places réservées</span></div>
+        {show("cagnottes") && <div><b>{cagnottes.length}</b><span>cagnottes de matériel</span></div>}
+        {show("cagnottes") && <div><b>{fcfa(collected)}</b><span>réunis</span></div>}
+        {show("activites") && <div><b>{events.length}</b><span>activités et événements</span></div>}
+        {show("activites") && <div><b>{booked}</b><span>places réservées</span></div>}
       </div>
 
-      <section className={a.section} id="activites">
+      {show("activites") && <section className={a.section} id="activites">
         <div className={a.sectionHead}>
           <div>
             <h2 className={a.h2}>Activités et événements</h2>
@@ -187,9 +189,9 @@ export function Appuis({ mode, initial }: { mode: "public" | "guichet"; initial:
           </div>
         </div>
         <div className={a.grid}>{agenda.map((e) => <EventCard key={e.id} e={e} mode={mode} />)}</div>
-      </section>
+      </section>}
 
-      <section className={a.section} id="cagnottes">
+      {show("cagnottes") && <section className={a.section} id="cagnottes">
         <div className={a.sectionHead}>
           <div>
             <h2 className={a.h2}>Cagnottes de matériel</h2>
@@ -198,18 +200,18 @@ export function Appuis({ mode, initial }: { mode: "public" | "guichet"; initial:
           {mode === "guichet" && <Propose onAdd={propose} />}
         </div>
         <div className={a.grid}>{cagnottes.map((c) => <CagnotteCard key={c.id} c={c} mode={mode} onGive={give} />)}</div>
-      </section>
+      </section>}
 
-      {mode === "public" && (
+      {mode === "public" && others.length > 0 && (
         <section className={a.section} id="autres">
           <div className={a.sectionHead}>
             <div>
-              <h2 className={a.h2}>D&apos;autres façons d&apos;agir</h2>
+              <h2 className={a.h2}>{only === "activites" ? "Raconter la filière" : "D'autres façons de soutenir"}</h2>
               <p className={a.text}>Une demande, et le Guichet vous recontacte pour l&apos;organiser avec le quai.</p>
             </div>
           </div>
           <div className={a.grid}>
-            {OTHER_WAYS.map((w) => (
+            {others.map((w) => (
               <article key={w.key} className={a.card}>
                 <div className={a.cardHead}><span className={a.icon} aria-hidden="true">{w.icon}</span><div><h3 className={a.h3}>{w.title}</h3></div></div>
                 <p className={a.text}>{w.text}</p>

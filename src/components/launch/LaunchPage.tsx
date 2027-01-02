@@ -25,6 +25,11 @@ const UI = {
     servicesP: "Chaque service fait vivre le quai : une part revient aux gens du quai, le reste finance le programme, sans aucun endettement.",
     servicesAll: "Tous les services",
     supportLink: "Tout pour agir : services, cagnottes, ateliers",
+    doors: [
+      { href: "/soutenir/activites", icon: "🚣🏾", title: "Vivre le quai", text: "Activités et événements : découvrir un quai, venir en groupe, apprendre.", cta: "Voir les activités" },
+      { href: "/soutenir/cagnottes", icon: "🛠️", title: "Soutenir un quai", text: "Du matériel utile financé sans intérêt, un parrainage, un jumelage.", cta: "Voir les cagnottes" },
+      { href: "/soutenir/produits", icon: "🐟", title: "Acheter au quai", text: "Les produits des femmes transformatrices, au juste prix.", cta: "Voir les produits" }
+    ],
     museumOver: "Les quais", museumH2: "Le musée vivant des quais de pêche.", museumP: "Chaque quai a son histoire, ses métiers, ses couleurs. Venez les découvrir avec ceux qui y vivent.", museumCta: "Entrer dans le musée",
     services: [
       { key: "visite", icon: "🚣🏾", title: "Activités et événements", text: "Découvrir un quai, venir en groupe, partager un moment avec les gens du quai.", cta: "Voir les activités" },
@@ -81,6 +86,11 @@ const UI = {
     servicesP: "Every service keeps the landing site alive: a share goes to the people of the landing site, the rest funds the programme, with no debt at all.",
     servicesAll: "All services (in French)",
     supportLink: "All the ways to act (in French)",
+    doors: [
+      { href: "/soutenir/activites", icon: "🚣🏾", title: "Live the landing site", text: "Activities and events: discover a landing site, come as a group, learn.", cta: "See the activities (FR)" },
+      { href: "/soutenir/cagnottes", icon: "🛠️", title: "Support a landing site", text: "Useful equipment funded without interest, a sponsorship, a twinning.", cta: "See the funds (FR)" },
+      { href: "/soutenir/produits", icon: "🐟", title: "Buy from the landing site", text: "Products from women processors, at a fair price.", cta: "See the products (FR)" }
+    ],
     museumOver: "The landing sites", museumH2: "The living museum of fishing landing sites.", museumP: "Each landing site has its history, its trades, its colours. Come and discover them with the people who live there.", museumCta: "Enter the museum (FR)",
     services: [
       { key: "visite", icon: "🚣🏾", title: "Activities and events", text: "Discover a landing site, come as a group, share a moment with the people of the site.", cta: "See the activities" },
@@ -199,29 +209,6 @@ export function LaunchPage({ lang = "fr" }: { lang?: "fr" | "en" }) {
           </div>
         </section>
 
-        <section id="services" className={h.section} style={{ scrollMarginTop: 72, background: "#f6f6f6" }}>
-          <div className={s.wrap}>
-            <div className={h.head}>
-              <span className={s.over}>{T.servicesOver}</span>
-              <h2 className={h.h2}>{T.servicesH2}</h2>
-              <p className={h.p}>{T.servicesP}</p>
-            </div>
-            <div className={h.services}>
-              {T.services.map((svc) => (
-                <a key={svc.key} href={svc.key === "visite" || svc.key === "atelier" ? "/soutenir#activites" : "/soutenir#autres"} className={h.service}>
-                  <span className={h.serviceIco} aria-hidden="true">{svc.icon}</span>
-                  <h3 className={h.h3}>{svc.title}</h3>
-                  <p className={h.serviceText}>{svc.text}</p>
-                  <span className={h.serviceCta}>{svc.cta} <ArrowRight size={16} /></span>
-                </a>
-              ))}
-            </div>
-            <div style={{ marginTop: 24, display: "flex", flexWrap: "wrap", gap: 12 }}>
-              <Link href="/soutenir" className={h.secondary} style={{ display: "inline-flex" }}>{T.supportLink}</Link>
-            </div>
-          </div>
-        </section>
-
         <section id="quais" className={h.section} style={{ scrollMarginTop: 72 }}>
           <div className={s.wrap}>
             <div className={h.head}>
@@ -240,6 +227,27 @@ export function LaunchPage({ lang = "fr" }: { lang?: "fr" | "en" }) {
             <Link href="/quais" className={h.secondary} style={{ marginTop: 24, display: "inline-flex" }}>{T.museumCta}</Link>
           </div>
         </section>
+
+        <section id="services" className={h.section} style={{ scrollMarginTop: 72, background: "#f6f6f6" }}>
+          <div className={s.wrap}>
+            <div className={h.head}>
+              <span className={s.over}>{T.servicesOver}</span>
+              <h2 className={h.h2}>{T.servicesH2}</h2>
+              <p className={h.p}>{T.servicesP}</p>
+            </div>
+            <div className={h.services}>
+              {T.doors.map((d) => (
+                <a key={d.href} href={d.href} className={h.service}>
+                  <span className={h.serviceIco} aria-hidden="true">{d.icon}</span>
+                  <h3 className={h.h3}>{d.title}</h3>
+                  <p className={h.serviceText}>{d.text}</p>
+                  <span className={h.serviceCta}>{d.cta} <ArrowRight size={16} /></span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
 
         <section id="partenaires" className={`${h.section} ${h.dark}`} style={{ scrollMarginTop: 72 }}>
           <div className={s.wrap}>

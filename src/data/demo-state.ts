@@ -2569,7 +2569,8 @@ export function createDemoState(): ProductState {
       authorActorId: `act-relais-${territoryId as string}`,
       channel: "whatsapp" as const,
       createdAt: now,
-      trust: "declaree" as const
+      // Joal et Kayar : vérifié avec le CLPA ; les autres quais, pas encore.
+      ...(territoryId === "joal" || territoryId === "kayar" ? { trust: "verifiee_clpa" as const, verifiedAt: now, verifiedBy: `act-clpa-${territoryId as string}` } : { trust: "declaree" as const })
     })),
     communityPosts: [
       { id: "post-glace", authorId: "act-operateur", territoryId: "joal", community: "Infrastructures et services", category: "alerte", title: "Machine à glace arrêtée à Joal", body: "Le poste de quai confirme l’indisponibilité depuis 08:10.", createdAt: now, status: "transforme", convertedObjectId: "sit-glace", comments: [{ id: "comment-1", authorId: "act-prestataire", body: "Technicien mobilisable avant midi." }] },
