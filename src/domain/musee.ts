@@ -41,7 +41,7 @@ export const QUAIS_MUSEE: QuaiMusee[] = [
       { icon: "🚣🏾", title: "Le retour des pirogues", text: "Le matin, sur la plage de la Langue de Barbarie, quand les prises arrivent." },
       { icon: "🎨", title: "Les pirogues peintes", text: "Couleurs, noms, drapeaux : chaque pirogue raconte une famille." },
       { icon: "🐟", title: "Les sites de transformation", text: "Là où les femmes sèchent, salent et fument le poisson." },
-      { icon: "🏁", title: "Les régates", text: "Une grande fête populaire sur le fleuve, préparée des jours à l'avance." }
+      { icon: "🏁", title: "Les régates", text: "Un grand rendez-vous populaire sur le fleuve, préparé des jours à l'avance." }
     ],
     trades: ["Pêcheurs en mer et sur le fleuve", "Transformatrices", "Mareyeurs", "Charpentiers de pirogues", "Peintres de pirogues"],
     products: ["Poisson séché et salé", "Poisson fumé", "Produits des transformatrices de Guet Ndar"],

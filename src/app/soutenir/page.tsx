@@ -16,7 +16,7 @@ export default async function SoutenirPage() {
       <SiteHero
         over="Agir pour un quai"
         title="Découvrir, apprendre, soutenir un quai."
-        lead="Des sorties au quai pour les familles, les écoles et les universités, des ateliers, et du matériel utile financé sans intérêt. Choisissez, puis réservez : le Guichet vous recontacte."
+        lead="Des activités et des événements au quai, et du matériel utile financé sans intérêt. Choisissez, puis réservez : le Guichet vous recontacte."
       />
       <AgirTabs on="soutenir" />
       <section className={s.section} style={{ paddingTop: 0 }}>

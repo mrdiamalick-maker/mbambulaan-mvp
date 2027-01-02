@@ -26,7 +26,7 @@ export default async function DemandeServicePage({ searchParams }: { searchParam
   const dayFmt = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" });
   return (
     <SitePage>
-      <SiteHero over="Agir pour un quai" title={event ? (event.kind === "scolaire" ? "Réserver une sortie pour une classe" : event.kind === "etudes" ? "Réserver une visite d'étude" : "Réserver ma place") : def.title} lead={<>{def.text}<br /><span style={{ fontSize: "0.85em", opacity: 0.85 }}>{def.who}</span></>} />
+      <SiteHero over="Agir pour un quai" title={event ? "Réserver une activité" : def.title} lead={<>{def.text}<br /><span style={{ fontSize: "0.85em", opacity: 0.85 }}>{def.who}</span></>} />
       <section className={s.section}>
         <div className={s.wrap} style={{ maxWidth: 860 }}>
           {event && (

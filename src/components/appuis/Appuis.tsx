@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CalendarDays, Check, Copy, MapPin, Plus, Users } from "lucide-react";
-import { AMOUNTS, CAGNOTTE_STEPS, EVENT_KIND, GOALS, OUTING_KINDS, QUAIS, eventFormHref, cagnotteMessage, eventReminder, fcfa, percent, stepIndex, type Cagnotte, type QuaiEvent } from "@/domain/appuis";
+import { AMOUNTS, CAGNOTTE_STEPS, EVENT_KIND, GOALS, QUAIS, eventFormHref, cagnotteMessage, eventReminder, fcfa, percent, stepIndex, type Cagnotte, type QuaiEvent } from "@/domain/appuis";
 import a from "./appuis.module.css";
 
 // Cagnottes de matériel et ateliers, en démonstration. Côté public, on
@@ -110,7 +110,7 @@ function CagnotteCard({ c, mode, onGive }: { c: Cagnotte; mode: "public" | "guic
 function EventCard({ e, mode }: { e: QuaiEvent; mode: "public" | "guichet" }) {
   const left = e.seats - e.booked;
   const date = new Date(e.date);
-  const cta = e.kind === "scolaire" ? "Réserver pour ma classe" : e.kind === "etudes" ? "Réserver pour mon groupe" : "Réserver ma place";
+  const cta = e.kind === "groupe" ? "Réserver pour un groupe" : "Réserver ma place";
   return (
     <article className={a.card}>
       <div className={a.cardHead}>
@@ -167,8 +167,7 @@ export function Appuis({ mode, initial }: { mode: "public" | "guichet"; initial:
   const apply = (d: Data) => { setCagnottes(d.cagnottes); setEvents(d.events); };
   const give = async (id: string, amount: number) => apply(await post({ action: "give", cagnotteId: id, amount }));
   const propose = async (p: { title: string; quai: string; goal: number }) => apply(await post({ action: "propose", ...p }));
-  const outings = events.filter((e) => OUTING_KINDS.includes(e.kind));
-  const workshops = events.filter((e) => !OUTING_KINDS.includes(e.kind));
+  const agenda = [...events].sort((x, y) => x.date.localeCompare(y.date));
   const collected = cagnottes.reduce((n, c) => n + c.collected, 0);
   const booked = events.reduce((n, e) => n + e.booked, 0);
   return (
@@ -176,28 +175,18 @@ export function Appuis({ mode, initial }: { mode: "public" | "guichet"; initial:
       <div className={a.kpis}>
         <div><b>{cagnottes.length}</b><span>cagnottes de matériel</span></div>
         <div><b>{fcfa(collected)}</b><span>réunis</span></div>
-        <div><b>{events.length}</b><span>sorties et ateliers</span></div>
+        <div><b>{events.length}</b><span>activités et événements</span></div>
         <div><b>{booked}</b><span>places réservées</span></div>
       </div>
 
-      <section className={a.section} id="sorties">
+      <section className={a.section} id="activites">
         <div className={a.sectionHead}>
           <div>
-            <h2 className={a.h2}>Sorties et visites</h2>
-            <p className={a.text}>Découvrir le quai avec ceux qui y travaillent : une journée au quai, une sortie pour une classe, une visite d&apos;étude pour une université. Une part revient toujours au quai.</p>
+            <h2 className={a.h2}>Activités et événements</h2>
+            <p className={a.text}>Découvrir un quai, venir en groupe, partager un moment avec les gens du quai, apprendre : chaque activité fait vivre le quai, et une part lui revient toujours.</p>
           </div>
         </div>
-        <div className={a.grid}>{outings.map((e) => <EventCard key={e.id} e={e} mode={mode} />)}</div>
-      </section>
-
-      <section className={a.section} id="ateliers">
-        <div className={a.sectionHead}>
-          <div>
-            <h2 className={a.h2}>Ateliers et formations</h2>
-            <p className={a.text}>Des formations courtes, sur place ou en ligne, pour les gens du quai et pour ceux qui veulent les soutenir.</p>
-          </div>
-        </div>
-        <div className={a.grid}>{workshops.map((e) => <EventCard key={e.id} e={e} mode={mode} />)}</div>
+        <div className={a.grid}>{agenda.map((e) => <EventCard key={e.id} e={e} mode={mode} />)}</div>
       </section>
 
       <section className={a.section} id="cagnottes">

@@ -27,7 +27,7 @@ const UI = {
     supportLink: "Tout pour agir : services, cagnottes, ateliers",
     museumOver: "Les quais", museumH2: "Le musée vivant des quais de pêche.", museumP: "Chaque quai a son histoire, ses métiers, ses couleurs. Venez les découvrir avec ceux qui y vivent.", museumCta: "Entrer dans le musée",
     services: [
-      { key: "visite", icon: "🎒", title: "Visites et sorties scolaires", text: "Familles, écoles, universités : l\u2019arrivée des pirogues et les métiers du quai, guidés par des jeunes du quai.", cta: "Voir les sorties" },
+      { key: "visite", icon: "🚣🏾", title: "Activités et événements", text: "Découvrir un quai, venir en groupe, partager un moment avec les gens du quai.", cta: "Voir les activités" },
       { key: "commande", icon: "🐟", title: "Du quai à l\u2019assiette", text: "Les produits des femmes transformatrices, achetés au juste prix.", cta: "Commander" },
       { key: "parrainage", icon: "🤝🏾", title: "Parrainer un quai", text: "Pour la diaspora et les entreprises : du matériel utile, suivi jusqu\u2019au quai.", cta: "Parrainer" },
       { key: "jumelage", icon: "🔗", title: "Jumeler deux quais", text: "Deux quais, ou une ville et un quai, qui partagent leurs savoir-faire.", cta: "Proposer" },
@@ -83,7 +83,7 @@ const UI = {
     supportLink: "All the ways to act (in French)",
     museumOver: "The landing sites", museumH2: "The living museum of fishing landing sites.", museumP: "Each landing site has its history, its trades, its colours. Come and discover them with the people who live there.", museumCta: "Enter the museum (FR)",
     services: [
-      { key: "visite", icon: "🎒", title: "Visits and school trips", text: "Families, schools, universities: the pirogues coming in and the trades of the site, guided by young people from the site.", cta: "See the visits" },
+      { key: "visite", icon: "🚣🏾", title: "Activities and events", text: "Discover a landing site, come as a group, share a moment with the people of the site.", cta: "See the activities" },
       { key: "commande", icon: "🐟", title: "From the quay to the plate", text: "Products from women processors, bought at a fair price.", cta: "Order" },
       { key: "parrainage", icon: "🤝🏾", title: "Sponsor a landing site", text: "For the diaspora and companies: useful equipment, followed all the way to the site.", cta: "Sponsor" },
       { key: "jumelage", icon: "🔗", title: "Twin two landing sites", text: "Two sites, or a town and a site, sharing their know-how.", cta: "Propose" },
@@ -208,7 +208,7 @@ export function LaunchPage({ lang = "fr" }: { lang?: "fr" | "en" }) {
             </div>
             <div className={h.services}>
               {T.services.map((svc) => (
-                <a key={svc.key} href={svc.key === "visite" ? "/soutenir#sorties" : svc.key === "atelier" ? "/soutenir#ateliers" : "/soutenir#autres"} className={h.service}>
+                <a key={svc.key} href={svc.key === "visite" || svc.key === "atelier" ? "/soutenir#activites" : "/soutenir#autres"} className={h.service}>
                   <span className={h.serviceIco} aria-hidden="true">{svc.icon}</span>
                   <h3 className={h.h3}>{svc.title}</h3>
                   <p className={h.serviceText}>{svc.text}</p>

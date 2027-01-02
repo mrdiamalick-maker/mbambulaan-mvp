@@ -14,7 +14,7 @@ export default function QuaisPage() {
       <SiteHero
         over="Les quais"
         title="Le musée vivant des quais de pêche."
-        lead="Chaque quai a son histoire, ses métiers, ses couleurs. Venez les découvrir avec ceux qui y vivent : une sortie, une soirée, un atelier. Chaque visite fait vivre le quai."
+        lead="Chaque quai a son histoire, ses métiers, ses couleurs. Venez les découvrir avec ceux qui y vivent : une découverte, une rencontre, un atelier. Chaque visite fait vivre le quai."
       />
       <section className={s.section} style={{ paddingTop: 0 }}>
         <div className={s.wrap}>
