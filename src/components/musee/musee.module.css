@@ -1,0 +1,44 @@
+/* Le musée vivant des quais : de grandes images, peu de mots, des rendez-vous. */
+.coast { position: relative; display: grid; gap: 18px; }
+.room { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 0; background: #fff; border: 1px solid #dce3ea; border-radius: 24px; overflow: hidden; text-decoration: none; color: inherit; transition: border-color 0.15s, transform 0.15s; }
+.room:hover { border-color: #009bd1; transform: translateY(-2px); }
+.roomImg { min-height: 200px; background-size: cover; background-position: center; position: relative; }
+.roomNum { position: absolute; top: 14px; left: 14px; width: 38px; height: 38px; border-radius: 50%; background: #042442; color: #fff; display: grid; place-items: center; font: 700 16px var(--display, Poppins), sans-serif; }
+.roomBody { padding: 22px 24px; display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+.roomMeta { font: 600 13px var(--ui, Inter), sans-serif; color: #004c93; letter-spacing: 0.02em; }
+.roomName { margin: 0; font: 700 24px/1.2 var(--display, Poppins), sans-serif; color: #042442; }
+.roomTag { margin: 0; font-size: 16.5px; line-height: 1.5; color: #42505e; }
+.roomCta { font-weight: 700; color: #004c93; font-size: 15px; display: inline-flex; align-items: center; gap: 6px; }
+.soon { padding: 18px 22px; border-radius: 18px; border: 1.5px dashed #dce3ea; color: #5d6b78; font-size: 15px; }
+
+.heroImg { height: clamp(220px, 34vw, 380px); border-radius: 24px; background-size: cover; background-position: center; position: relative; overflow: hidden; }
+.heroImg span { position: absolute; right: 12px; bottom: 10px; font-size: 12px; color: #fff; background: rgba(4, 36, 66, 0.6); padding: 4px 8px; border-radius: 8px; }
+.unique { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.unique li { display: flex; gap: 12px; align-items: flex-start; font-size: 16.5px; line-height: 1.5; color: #042442; padding: 14px 16px; border-radius: 14px; background: #f6f8fa; }
+.unique li::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: #009bd1; margin-top: 8px; }
+.see { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.seeItem { background: #fff; border: 1px solid #dce3ea; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+.seeIco { font-size: 30px; line-height: 1; }
+.seeTitle { margin: 4px 0 0; font: 600 17px/1.3 var(--display, Poppins), sans-serif; color: #042442; }
+.seeText { margin: 0; font-size: 15px; line-height: 1.5; color: #42505e; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { padding: 8px 14px; border-radius: 999px; background: #e8f4fb; color: #042442; font-size: 14.5px; font-weight: 500; }
+.events { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.event { background: #fff; border: 1px solid #dce3ea; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+.eventKind { font: 600 13px var(--ui, Inter), sans-serif; color: #004c93; }
+.eventTitle { margin: 0; font: 600 18px/1.3 var(--display, Poppins), sans-serif; color: #042442; }
+.eventFacts { margin: 0; font-size: 14.5px; line-height: 1.6; color: #42505e; }
+.bar { height: 8px; border-radius: 4px; background: #eef2f6; overflow: hidden; }
+.bar span { display: block; height: 100%; background: #009bd1; }
+.come { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.comeItem { background: #042442; color: #fff; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 8px; }
+.comeItem p { margin: 0; color: #cfe3f1; font-size: 15.5px; line-height: 1.5; }
+.comeItem b { font: 700 22px var(--display, Poppins), sans-serif; }
+.sources { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.7; color: #5d6b78; }
+.sources a { color: #004c93; }
+.pager { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 900px) { .see { grid-template-columns: repeat(2, minmax(0, 1fr)); } .come { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .room { grid-template-columns: minmax(0, 1fr); } .roomImg { min-height: 160px; } .see { gap: 10px; } .seeItem { padding: 14px; } }
+.facts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; line-height: 1.5; color: #42505e; }
+.facts li { display: flex; align-items: center; gap: 8px; }
+.facts svg { flex: none; }

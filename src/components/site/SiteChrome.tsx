@@ -8,12 +8,12 @@ import { fontVars } from "./font-vars";
 import s from "./site.module.css";
 
 function isOn(pathname: string | null, href: string) {
-  return pathname === href || (href === "/soutenir" && Boolean(pathname?.startsWith("/filiere")));
+  return pathname === href || (href === "/soutenir" && Boolean(pathname?.startsWith("/filiere"))) || (href === "/quais" && Boolean(pathname?.startsWith("/quais/")));
 }
 
 const LINKS: Array<{ href: string; label: string }> = [
   { href: "/mbambulaan", label: "Le programme" },
-  { href: "/pour-vous", label: "Pour les gens du quai" },
+  { href: "/quais", label: "Les quais" },
   { href: "/soutenir", label: "Agir pour un quai" },
   { href: "/questions", label: "Questions" },
   { href: "/contact", label: "Contact" }
@@ -74,6 +74,7 @@ export function SiteFooter() {
               <span className={s.footerTitle}>Programme</span>
               <Link href="/mbambulaan" className={s.footerLink}>Le programme</Link>
               <Link href="/pour-vous" className={s.footerLink}>Pour les gens du quai</Link>
+              <Link href="/quais" className={s.footerLink}>Les quais</Link>
               <Link href="/soutenir" className={s.footerLink}>Agir pour un quai</Link>
               <Link href="/suivi" className={s.footerLink}>Suivre ma demande</Link>
               <Link href="/videos" className={s.footerLink}>Vidéos</Link>

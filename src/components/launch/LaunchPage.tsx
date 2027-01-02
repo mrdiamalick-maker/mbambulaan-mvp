@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { QUAIS_MUSEE } from "@/domain/musee";
 import { ArrowRight, ArrowUpRight, Inbox, Landmark, MessageCircle, PlayCircle, ShieldCheck } from "lucide-react";
 import s from "./launch.module.css";
 import { PARTNERS } from "./home-content";
@@ -24,6 +25,7 @@ const UI = {
     servicesP: "Chaque service fait vivre le quai : une part revient aux gens du quai, le reste finance le programme, sans aucun endettement.",
     servicesAll: "Tous les services",
     supportLink: "Tout pour agir : services, cagnottes, ateliers",
+    museumOver: "Les quais", museumH2: "Le musée vivant des quais de pêche.", museumP: "Chaque quai a son histoire, ses métiers, ses couleurs. Venez les découvrir avec ceux qui y vivent.", museumCta: "Entrer dans le musée",
     services: [
       { key: "visite", icon: "🎒", title: "Visites et sorties scolaires", text: "Familles, écoles, universités : l\u2019arrivée des pirogues et les métiers du quai, guidés par des jeunes du quai.", cta: "Voir les sorties" },
       { key: "commande", icon: "🐟", title: "Du quai à l\u2019assiette", text: "Les produits des femmes transformatrices, achetés au juste prix.", cta: "Commander" },
@@ -79,6 +81,7 @@ const UI = {
     servicesP: "Every service keeps the landing site alive: a share goes to the people of the landing site, the rest funds the programme, with no debt at all.",
     servicesAll: "All services (in French)",
     supportLink: "All the ways to act (in French)",
+    museumOver: "The landing sites", museumH2: "The living museum of fishing landing sites.", museumP: "Each landing site has its history, its trades, its colours. Come and discover them with the people who live there.", museumCta: "Enter the museum (FR)",
     services: [
       { key: "visite", icon: "🎒", title: "Visits and school trips", text: "Families, schools, universities: the pirogues coming in and the trades of the site, guided by young people from the site.", cta: "See the visits" },
       { key: "commande", icon: "🐟", title: "From the quay to the plate", text: "Products from women processors, bought at a fair price.", cta: "Order" },
@@ -216,6 +219,25 @@ export function LaunchPage({ lang = "fr" }: { lang?: "fr" | "en" }) {
             <div style={{ marginTop: 24, display: "flex", flexWrap: "wrap", gap: 12 }}>
               <Link href="/soutenir" className={h.secondary} style={{ display: "inline-flex" }}>{T.supportLink}</Link>
             </div>
+          </div>
+        </section>
+
+        <section id="quais" className={h.section} style={{ scrollMarginTop: 72 }}>
+          <div className={s.wrap}>
+            <div className={h.head}>
+              <span className={s.over}>{T.museumOver}</span>
+              <h2 className={h.h2}>{T.museumH2}</h2>
+              <p className={h.p}>{T.museumP}</p>
+            </div>
+            <div className={h.museum}>
+              {QUAIS_MUSEE.map((q) => (
+                <Link key={q.slug} href={`/quais/${q.slug}`} className={h.museumTile} style={{ backgroundImage: `linear-gradient(180deg, rgba(4,36,66,0) 35%, rgba(4,36,66,0.88) 100%), url('${q.photo}')` }}>
+                  <b>{q.name}</b>
+                  <span>{q.coast}</span>
+                </Link>
+              ))}
+            </div>
+            <Link href="/quais" className={h.secondary} style={{ marginTop: 24, display: "inline-flex" }}>{T.museumCta}</Link>
           </div>
         </section>
 

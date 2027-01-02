@@ -38,7 +38,7 @@ export const AMOUNTS = [5_000, 10_000, 25_000, 50_000];
 export const GOALS = [500_000, 1_000_000, 2_500_000, 5_000_000];
 export const QUAIS = ["Yoff", "Kayar", "Joal-Fadiouth", "Mbour", "Saint-Louis", "Hann"];
 
-export type EventKind = "atelier" | "formation" | "journee" | "scolaire" | "etudes" | "en-ligne";
+export type EventKind = "atelier" | "formation" | "journee" | "soiree" | "scolaire" | "etudes" | "en-ligne";
 
 export interface QuaiEvent {
   id: string;
@@ -60,6 +60,7 @@ export const EVENT_KIND: Record<EventKind, { label: string; icon: string }> = {
   atelier: { label: "Atelier", icon: "🛟" },
   formation: { label: "Formation", icon: "📘" },
   journee: { label: "Journée au quai", icon: "🚤" },
+  soiree: { label: "Soirée au quai", icon: "🎶" },
   scolaire: { label: "Sortie scolaire", icon: "🎒" },
   etudes: { label: "Visite d'étude", icon: "🎓" },
   "en-ligne": { label: "En ligne", icon: "💻" }
@@ -67,6 +68,9 @@ export const EVENT_KIND: Record<EventKind, { label: string; icon: string }> = {
 
 export const EVENTS: QuaiEvent[] = [
   { id: "evt-journee-yoff", kind: "journee", quai: "Yoff", title: "Journée du quai : l'arrivée des pirogues", text: "L'arrivée des pirogues, la transformation, la dégustation, guidées par des jeunes du quai. Une part revient au quai.", date: "2027-02-13T15:00:00Z", price: 15_000, seats: 40, booked: 31, forWho: "Visiteurs, familles, diaspora de passage", service: "visite", publicType: "Un groupe" },
+  { id: "evt-soiree-yoff", kind: "soiree", quai: "Yoff", title: "Soirée au quai : musique et poisson grillé", text: "Des artistes du quartier, le poisson du jour grillé par les femmes du quai, face à la mer. Une part de chaque entrée revient au quai.", date: "2027-02-20T18:30:00Z", price: 10_000, seats: 120, booked: 64, forWho: "Jeunes, familles, amis", service: "visite", publicType: "Un groupe" },
+  { id: "evt-guetndar-weekend", kind: "journee", quai: "Saint-Louis", title: "Week-end à Guet Ndar : pirogues, fleuve et océan", text: "Le retour des pirogues sur la Langue de Barbarie, les pirogues peintes, les sites de transformation, avec des guides du quartier.", date: "2027-03-13T09:00:00Z", price: 25_000, seats: 30, booked: 11, forWho: "Visiteurs, diaspora, groupes d'amis", service: "visite", publicType: "Un groupe" },
+  { id: "evt-joal-fadiouth", kind: "journee", quai: "Joal-Fadiouth", title: "Journée Joal-Fadiouth : le quai et l'île aux coquillages", text: "Le matin au quai de Joal, l'après-midi sur l'île de Fadiouth : le pont de bois, les greniers sur pilotis, la mangrove en pirogue.", date: "2027-02-27T09:00:00Z", price: 12_000, seats: 40, booked: 18, forWho: "Familles, visiteurs, groupes", service: "visite", publicType: "Un groupe" },
   { id: "evt-scolaire-yoff", kind: "scolaire", quai: "Yoff", title: "Sortie scolaire : d'où vient le poisson ?", text: "Une matinée au quai pour une classe : les pirogues, les métiers, la sécurité en mer, la conservation. Les élèves posent leurs questions aux pêcheurs et aux transformatrices.", date: "2027-02-18T09:00:00Z", price: 0, priceNote: "Gratuit pour les premières écoles partenaires", seats: 60, booked: 28, forWho: "Écoles primaires, collèges, lycées", service: "visite", publicType: "Une école ou une classe" },
   { id: "evt-etudes-kayar", kind: "etudes", quai: "Kayar", title: "Visite d'étude : la filière de la pêche artisanale", text: "Une journée pour comprendre la filière de l'intérieur : débarquement, mareyage, transformation, organisation du quai. Échanges avec le CLPA.", date: "2027-03-06T08:30:00Z", price: 2_000, priceNote: "2 000 FCFA par étudiant, reversés au quai", seats: 40, booked: 12, forWho: "Universités, écoles de formation, instituts", service: "visite", publicType: "Une université ou une école de formation" },
   { id: "evt-securite-kayar", kind: "atelier", quai: "Kayar", title: "Sécurité en mer : gilet, radio, signal", text: "Bien porter son gilet, prévenir avant de sortir, donner l'alerte au bon moment.", date: "2027-01-23T09:00:00Z", price: 0, priceNote: "Gratuit pour les pêcheurs", seats: 30, booked: 22, forWho: "Pêcheurs et capitaines", service: "atelier" },
@@ -75,7 +79,7 @@ export const EVENTS: QuaiEvent[] = [
   { id: "evt-diaspora-ligne", kind: "en-ligne", quai: "En ligne", title: "Soirée diaspora : un quai à soutenir", text: "Une heure pour découvrir un quai, ses besoins, et les cagnottes en cours.", date: "2027-02-27T19:00:00Z", price: 0, seats: 200, booked: 76, forWho: "Diaspora et entreprises", service: "atelier" }
 ];
 
-export const OUTING_KINDS: EventKind[] = ["journee", "scolaire", "etudes"];
+export const OUTING_KINDS: EventKind[] = ["journee", "soiree", "scolaire", "etudes"];
 
 // Le lien vers le formulaire, pré-rempli pour cette sortie ou cet atelier.
 export function eventFormHref(e: QuaiEvent) {

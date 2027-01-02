@@ -9,6 +9,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/mbambulaan`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${baseUrl}/pour-vous`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${baseUrl}/soutenir`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${baseUrl}/quais`, changeFrequency: "monthly", priority: 0.9 },
+    ...["saint-louis", "kayar", "yoff", "joal-fadiouth"].map((slug) => ({ url: `${baseUrl}/quais/${slug}`, changeFrequency: "monthly" as const, priority: 0.8 })),
     { url: `${baseUrl}/filiere`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${baseUrl}/videos`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${baseUrl}/suivi`, changeFrequency: "monthly", priority: 0.5 },

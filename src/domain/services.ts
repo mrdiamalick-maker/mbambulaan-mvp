@@ -38,7 +38,8 @@ export const SERVICES: ServiceDef[] = [
       { key: "quai", label: "Quai souhaité", kind: "select", options: QUAIS, required: true },
       { key: "date", label: "Date souhaitée", kind: "date", required: true },
       { key: "personnes", label: "Nombre de personnes", kind: "number", required: true },
-      { key: "public", label: "Vous êtes", kind: "select", options: ["Une famille", "Une école ou une classe", "Une université ou une école de formation", "Un groupe", "Un visiteur seul", "La diaspora en séjour"], required: true }
+      { key: "public", label: "Vous êtes", kind: "select", options: ["Une famille", "Une école ou une classe", "Une université ou une école de formation", "Un groupe", "Un visiteur seul", "La diaspora en séjour"], required: true },
+      { key: "transport", label: "Pour venir", kind: "select", options: ["Par mes propres moyens", "Navette Mbàmbulaan aller-retour depuis Dakar"] }
     ]
   },
   {
