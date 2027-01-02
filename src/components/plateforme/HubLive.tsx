@@ -1,9 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeftRight, ArrowRight, Check, Loader2, MessageCircle, RefreshCw, X } from "lucide-react";
+import { ArrowLeftRight, Check, Loader2, RefreshCw, X } from "lucide-react";
 import s from "./pf.module.css";
-import Link from "next/link";
 import type { HubLive as HubLiveData, RelationView } from "@/domain/plateforme-live";
 
 const POLL_MS = 4000;
@@ -86,44 +85,6 @@ export function HubCounters({ initial }: { initial: HubLiveData }) {
   );
 }
 
-export function HubFeed({ initial, limit = 12 }: { initial: HubLiveData; limit?: number }) {
-  const { data } = useHubLive(initial);
-  return (
-    <section className={`${s.card} ${s.cardNight}`}>
-      <div className={s.cardHead}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-          <h2 className={s.cardTitle}>Flux entrant</h2>
-          <p className={`${s.cardSub} ${s.cardSubDark}`}>WhatsApp, postes de quai, relais terrain et téléphone, du plus récent au plus ancien.</p>
-        </div>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 8, font: "600 12.5px var(--font-ui)", color: "#5CCB8F" }}>
-          <span style={{ width: 8, height: 8, borderRadius: 99, background: "#5CCB8F" }} /> Actualisé en continu
-        </span>
-      </div>
-      <div className={s.list} aria-live="polite">
-        {data.feed.slice(0, limit).map((item) => (
-          <div key={item.id} className={`${s.item} ${s.itemDark}`}>
-            <span className={s.iconBox} style={{ background: item.live ? "#009BD1" : "#0D3560", color: item.live ? "#042442" : "#9FD6F2" }}>
-              <MessageCircle size={18} />
-            </span>
-            <div className={s.itemBody}>
-              <span className={s.itemTitle}>{item.title}</span>
-              <span className={`${s.itemMeta} ${s.itemMetaDark}`}>
-                {item.kind} · {item.channel} · {item.territory} · {item.actor}
-              </span>
-              {item.live && <span className={`${s.itemMeta} ${s.itemMetaDark}`}>{item.detail}</span>}
-              {item.situationId ? (
-                <Link href={`/espace/hub/situations/${item.situationId}`} className={`${s.link} ${s.linkDark}`} style={{ fontSize: 13 }}>Voir la situation suivie</Link>
-              ) : (
-                <Link href={item.href} className={`${s.btn} ${s.btnSky}`} style={{ minHeight: 36, padding: "0 12px", fontSize: 13, alignSelf: "flex-start" }}>Traiter <ArrowRight size={14} /></Link>
-              )}
-            </div>
-            <span className={`${s.itemMeta} ${s.itemMetaDark}`} style={{ whiteSpace: "nowrap" }}>{time(item.at)}</span>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
 
 export function HubRelations({ initial, compact }: { initial: HubLiveData; compact?: boolean }) {
   const { data, busy, error, act } = useHubLive(initial);

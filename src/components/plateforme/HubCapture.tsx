@@ -197,36 +197,6 @@ export function HubCapture({ territories }: { territories: Territory[] }) {
   );
 }
 
-export function OpenSituationButton({ kind, id, compact }: { kind: "signal" | "interaction"; id: string; compact?: boolean }) {
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  return (
-    <span style={{ display: "inline-flex", flexDirection: "column", gap: 4 }}>
-      <button
-        type="button"
-        className={`${s.btn} ${compact ? s.btnSky : s.btnBlue}`}
-        style={compact ? { minHeight: 36, padding: "0 12px", fontSize: 13 } : undefined}
-        disabled={busy}
-        onClick={async () => {
-          setBusy(true);
-          setError(null);
-          try {
-            await post({ kind: kind === "signal" ? "open_from_signal" : "open_from_interaction", id, priority: "moyenne" });
-            router.refresh();
-          } catch (err) {
-            setError(err instanceof Error ? err.message : "Action impossible.");
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        {busy ? <Loader2 size={14} className="animate-spin" /> : null} Ouvrir une situation
-      </button>
-      {error && <span className={s.note} style={{ color: "#F48A80" }}>{error}</span>}
-    </span>
-  );
-}
 
 export function PublicTakenButton({ id, big }: { id: string; big?: boolean }) {
   const router = useRouter();
@@ -252,26 +222,3 @@ export function PublicTakenButton({ id, big }: { id: string; big?: boolean }) {
   );
 }
 
-export function InformButton({ situationId, channel, big, label = "Prévenu" }: { situationId: string; channel: string; big?: boolean; label?: string }) {
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  return (
-    <button
-      type="button"
-      className={`${s.btn} ${big ? s.btnBlue : s.btnLine}`}
-      style={big ? { flex: "none" } : { minHeight: 36, padding: "0 12px", fontSize: 13, flex: "none" }}
-      disabled={busy}
-      onClick={async () => {
-        setBusy(true);
-        try {
-          await post({ kind: "inform_actor", situationId, channel });
-          router.refresh();
-        } finally {
-          setBusy(false);
-        }
-      }}
-    >
-      {busy ? <Loader2 size={14} className="animate-spin" /> : null} {label}
-    </button>
-  );
-}

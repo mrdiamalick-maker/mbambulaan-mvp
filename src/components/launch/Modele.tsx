@@ -6,7 +6,7 @@ import { CYCLE_EN, GAINS_EN } from "./content-en";
 // acteur y gagne ; et d'où vient l'argent. Aucun partenaire n'est engagé :
 // ce sont des cibles. Le programme ne recourt pas à l'endettement.
 
-export const CYCLE = [
+const CYCLE = [
   { title: "Le terrain signale", text: "besoins et besoins en formation" },
   { title: "Le Guichet qualifie", text: "des données fiables" },
   { title: "L'État priorise", text: "et informe le terrain" },
@@ -15,7 +15,7 @@ export const CYCLE = [
   { title: "Les résultats sont mesurés", text: "et le quai est prévenu" }
 ];
 
-export const GAINS = [
+const GAINS = [
   { who: "L'État", text: "Des projets prêts à présenter à ses partenaires, des fonds extérieurs captés, des résultats prouvés, sans endettement." },
   { who: "Les partenaires de développement", text: "Des projets nés du terrain, alignés sur les priorités nationales, suivis et mesurés jusqu'au résultat." },
   { who: "Les entreprises", text: "Une RSE mesurable et visible, un ancrage local, et de nouveaux marchés : froid, équipements, services." },
@@ -23,7 +23,7 @@ export const GAINS = [
   { who: "Les communautés", text: "Des réponses à leurs signaux, l'accès aux dispositifs et aux formations de l'État, des emplois pour les jeunes et des revenus." }
 ];
 
-export const SOURCES = [
+const SOURCES = [
   { who: "L'État", role: "Le cadre", text: "Convention, comité de pilotage, contribution en nature et porte d'entrée vers ses partenaires." },
   { who: "Les partenaires de développement", role: "Le programme et les projets", text: "JICA, GIZ, Banque mondiale, Union européenne, AFD, fonds climat : ils financent déjà la filière et cherchent des projets prêts." },
   { who: "Les entreprises", role: "Quai partenaire", text: "Une entreprise soutient un quai (relais, équipement, suivi) et reçoit un rapport d'impact pour sa démarche RSE." },

@@ -3,7 +3,7 @@ import { SpaceAccessError, sessionForSpace } from "@/server/plateforme-access";
 import { ActionError, captureSignal, guichetHelp, guichetReply, guichetSettle, guichetTransmit, markActorInformed, recordQuaiDeclaration } from "@/server/plateforme-actions";
 import { getState } from "@/server/repository";
 import { guichetBoard } from "@/domain/guichet";
-import { HELP_OUT, RELAIS_STEPS, START, relaisCard, relaisItems, relaisMenu, relaisTurn, type RelaisContext, type RelaisStep, type WaOut } from "@/domain/guichet-whatsapp";
+import { RELAIS_STEPS, START, relaisCard, relaisItems, relaisMenu, relaisTurn, type RelaisContext, type RelaisStep, type WaOut } from "@/domain/guichet-whatsapp";
 import { declarationSpecies } from "@/domain/quai-declarations";
 
 // Le Guichet par WhatsApp, côté relais d'un quai. Dans la démonstration, les
@@ -76,7 +76,7 @@ export async function GET(request: NextRequest) {
     const newest = sorted[0];
     const state = await getState();
     return NextResponse.json({
-      replies: [relaisMenu(items, territory.name), HELP_OUT],
+      replies: [relaisMenu(items, territory.name)],
       ctx: START,
       count: items.length,
       newest: newest ? { key: newest.key, sig: sigOf(state, newest), at: newest.at, said: newest.said ?? "", card: relaisCard(newest) } : null,

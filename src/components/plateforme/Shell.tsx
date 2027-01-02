@@ -61,7 +61,7 @@ const GUICHET: NavItem[] = [
 
 // L'espace État : trois menus. Rien n'est retiré : l'Atlas, la Note, les
 // campagnes, la formation et les projets sont rangés dans ces trois menus.
-export const NAV: Record<Space, NavItem[]> = {
+const NAV: Record<Space, NavItem[]> = {
   etat: [
     {
       key: "semaine", label: "Cette semaine", href: "/espace/etat", icon: <MapIcon {...ICON} />, also: ["atlas", "territoires"],

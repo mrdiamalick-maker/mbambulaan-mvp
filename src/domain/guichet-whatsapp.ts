@@ -59,7 +59,6 @@ export interface RelaisTurn {
 export const START: RelaisContext = { step: "menu", seen: [] };
 
 const MENU_BUTTONS = ["Voir la suivante", "Déclarer la journée", "Signaler un problème"];
-export const HELP_OUT: WaOut = { text: "Besoin d'aide ?", buttons: ["Appeler l'équipe"] };
 const AFTER_DECL = ["Déclarer autre chose", "Menu"];
 const AFTER_BUTTONS = ["Voir la suivante", "Menu"];
 
@@ -148,8 +147,7 @@ function showNext(items: GuichetItem[], ctx: RelaisContext, quaiName: string): R
   const seen = items.every((i) => ctx.seen.includes(i.key)) ? [] : ctx.seen;
   const item = nextItem(items, seen);
   void quaiName;
-  // WhatsApp ne permet que 3 boutons par message : la suite vient dans un second message.
-  return { replies: [relaisCard(item), { text: "Pas maintenant ?", buttons: AFTER_BUTTONS }], ctx: { step: "item", key: item.key, seen: [...seen, item.key] } };
+  return { replies: [relaisCard(item)], ctx: { step: "item", key: item.key, seen: [...seen, item.key] } };
 }
 
 // Les mots que l'on comprend, en boutons, en chiffres ou dits à voix haute.
@@ -246,7 +244,7 @@ export function relaisTurn(items: GuichetItem[], quaiName: string, input: string
   const text = input.trim();
   const said = norm(text);
   const item = ctx.key ? items.find((i) => i.key === ctx.key) : undefined;
-  const menu = (): RelaisTurn => ({ replies: [relaisMenu(items, quaiName), HELP_OUT], ctx: { ...START, seen: ctx.seen } });
+  const menu = (): RelaisTurn => ({ replies: [relaisMenu(items, quaiName)], ctx: { ...START, seen: ctx.seen } });
   const declaring = ctx.step.startsWith("decl_");
 
   // Ce qui marche partout, à n'importe quel moment.
@@ -335,7 +333,7 @@ export function relaisTurn(items: GuichetItem[], quaiName: string, input: string
 
   // Pas compris : on ne laisse jamais la personne seule.
   return {
-    replies: [{ text: "Je n'ai pas compris 🙏\nTouchez un bouton. Si vous êtes bloqué, touchez « Appeler l'équipe ».", buttons: ctx.step === "item" && item ? ["Répondre", "Envoyer à l'État", "C'est réglé"] : MENU_BUTTONS }, HELP_OUT],
+    replies: [{ text: "Je n'ai pas compris 🙏\nTouchez un bouton. Si vous êtes bloqué, touchez « Appeler l'équipe ».", buttons: ctx.step === "item" && item ? ["Répondre", "C'est réglé", "Appeler l'équipe"] : ["Voir la suivante", "Signaler un problème", "Appeler l'équipe"] }],
     ctx
   };
 }

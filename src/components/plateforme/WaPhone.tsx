@@ -28,11 +28,7 @@ interface Props {
   onSend: (text: string, voice?: boolean) => void;
   busy?: boolean;
   quick?: string[];
-  // Une idée de message, proposée discrètement : elle remplit la zone de
-  // saisie (on peut la changer) au lieu de parler à la place de la personne.
-  example?: string;
   empty?: ReactNode;
-  voiceSample?: string; // plus utilisé : on n'envoie jamais un vocal inventé
 }
 
 // *gras* et _italique_, comme dans WhatsApp.
@@ -60,7 +56,7 @@ function hhmm(at?: string) {
 const previews = new Map<string, string>();
 const durations = new Map<string, number>();
 const TOKEN = /^\[v:([a-z0-9]+)\] ?/;
-export const mediaKind = (text: string): "voice" | "photo" | "file" | undefined =>
+const mediaKind = (text: string): "voice" | "photo" | "file" | undefined =>
   text.startsWith("🎤 ") ? "voice" : text.startsWith("📷 ") ? "photo" : text.startsWith("📎 ") ? "file" : undefined;
 const stripMedia = (text: string) => text.replace(/^(🎤|📷|📎) /u, "").replace(TOKEN, "");
 const tokenOf = (text: string) => text.replace(/^🎤 /u, "").match(TOKEN)?.[1];
@@ -125,7 +121,7 @@ const WAVE = [6, 12, 18, 10, 22, 14, 8, 20, 16, 9, 24, 12, 7, 18, 11, 21, 15, 8,
 
 type Recognition = { lang: string; interimResults: boolean; maxAlternatives: number; start: () => void; stop: () => void; abort: () => void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null };
 
-export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick, empty, example }: Props) {
+export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick, empty }: Props) {
   const [text, setText] = useState("");
   const [recording, setRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
@@ -312,9 +308,8 @@ export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick
           {busy && <span className={w.typing} aria-label="Mbàmbulaan écrit"><i /><i /><i /></span>}
         </div>
 
-        {((quick && quick.length > 0) || (example && !text)) && (
+        {quick && quick.length > 0 && (
           <div className={w.quick}>
-            {example && !text && <button type="button" className={w.quickBtn} onClick={() => { setText(example); window.setTimeout(() => inputRef.current?.focus(), 0); }} disabled={busy}>💡 Une idée de message</button>}
             {(quick ?? []).map((q) => <button key={q} type="button" className={w.quickBtn} onClick={() => onSend(q)} disabled={busy}>{q}</button>)}
           </div>
         )}

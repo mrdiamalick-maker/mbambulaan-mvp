@@ -11,9 +11,6 @@ test("l'accueil propose une seule action principale : la visite guidée, sans id
   assert.ok(page.includes('href="/visite"'));
   assert.ok(page.includes("Découvrir la plateforme"));
   assert.ok(!page.includes("LiveDemo") && !page.includes("Demander une démo"), "plus de démo en direct ni de faux bouton démo");
-  for (const theme of ["Emploi des jeunes", "Sécurité en mer", "Climat et littoral", "Économie bleue", "Femmes transformatrices", "Transparence"]) {
-    assert.ok(page.includes(theme), theme);
-  }
 });
 
 test("la visite n'ouvre la plateforme que sur des données simulées, et jamais l'administration des comptes", () => {

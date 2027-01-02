@@ -124,11 +124,10 @@ export function TerrainPhone({ compact = false, onProfile, onSent, initial = 0, 
   const afterWelcome = welcome >= 0 ? messages.slice(welcome + 1) : [];
   const skip = afterWelcome.findIndex((m) => m.direction === "outbound");
   const shown = welcome >= 0 ? (skip === 0 ? afterWelcome.slice(1) : afterWelcome) : autoRegister && (stage === undefined || ["non_demarre", "prenom_demande", "role_demande", "site_demande"].includes(stage)) ? [] : messages;
-  // Peu de choix à l'écran : l'exemple de message tant qu'on n'a rien écrit,
-  // puis « Suivi » (où en est mon message) et « Menu ».
+  // Peu de choix à l'écran : rien tant qu'on n'a pas écrit, puis « Suivi »
+  // (où en est mon message) et « Menu ».
   const wrote = shown.some((m) => m.direction === "inbound");
   const chips = stage === "complet" || autoRegister ? (wrote ? ["Suivi", "Menu"] : []) : suggestions(stage, profile.hint);
-  const example = autoRegister && !wrote ? profile.hint[3] : undefined;
 
   if (compact) {
     return (
@@ -150,9 +149,7 @@ export function TerrainPhone({ compact = false, onProfile, onSent, initial = 0, 
           onSend={(value, voice) => send(value, voice)}
           busy={sending}
           quick={chips}
-          example={example}
-              voiceSample={example ?? chips[0]}
-          empty={<span style={{ alignSelf: "center", textAlign: "center", color: "#54656f", fontSize: 14, padding: "24px 18px" }}>{autoRegister ? <>Vous êtes {profile.label}. Première conversation avec Mbàmbulaan : écrivez votre message, ou envoyez un vocal.</> : <>Écrivez « Bonjour » pour commencer, comme un acteur qui découvre Mbàmbulaan. Une fois inscrit, « Menu » montre tout ce qu&apos;il peut faire.</>}</span>}
+              empty={<span style={{ alignSelf: "center", textAlign: "center", color: "#54656f", fontSize: 14, padding: "24px 18px" }}>{autoRegister ? <>Vous êtes {profile.label}. Écrivez ce qui se passe au quai, ou envoyez un vocal : une panne, un besoin, une alerte…</> : <>Écrivez « Bonjour » pour commencer, comme un acteur qui découvre Mbàmbulaan. Une fois inscrit, « Menu » montre tout ce qu&apos;il peut faire.</>}</span>}
         />
         {error && <p className={s.note} style={{ color: "#C0362C" }}>{error}</p>}
       </div>
@@ -179,8 +176,7 @@ export function TerrainPhone({ compact = false, onProfile, onSent, initial = 0, 
           onSend={(value, voice) => send(value, voice)}
           busy={sending}
           quick={chips}
-              voiceSample={chips[0]}
-          empty={<span style={{ alignSelf: "center", textAlign: "center", color: "#54656f", fontSize: 14, padding: "24px 18px" }}>Écrivez « Bonjour » pour commencer, comme un acteur qui découvre Mbàmbulaan. Une fois inscrit, « Menu » montre tout ce qu&apos;il peut faire.</span>}
+              empty={<span style={{ alignSelf: "center", textAlign: "center", color: "#54656f", fontSize: 14, padding: "24px 18px" }}>Écrivez « Bonjour » pour commencer, comme un acteur qui découvre Mbàmbulaan. Une fois inscrit, « Menu » montre tout ce qu&apos;il peut faire.</span>}
         />
         {error && <p className={s.note} style={{ color: "#C0362C" }}>{error}</p>}
       </div>

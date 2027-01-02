@@ -20,23 +20,13 @@ const ACTION_DONE: Record<string, string> = {
   declare: "La déclaration du relais arrive dans l'espace de l'État."
 };
 
-const VOICE: Record<string, string> = {
-  signaler: "La pompe à eau du quai est en panne depuis ce matin",
-  repondre: "Bien reçu, on passe vous voir cet après-midi",
-  regle: "Le technicien est venu, la machine marche",
-  etat: "Il faut une nouvelle machine, la réparation ne suffit plus",
-  decl_sorties: "Quarante-deux pirogues sont sorties ce matin, 42",
-  decl_deb_pirogues: "38",
-  decl_sensi_personnes: "30 personnes"
-};
 
 let seq = 0;
 const id = () => `wa-${Date.now()}-${seq++}`;
 const fromOut = (out: WaOut): WaMessage => ({ id: id(), from: "them", text: out.text, buttons: out.buttons?.filter((b) => b !== "Menu"), choices: out.choices, at: new Date().toISOString() });
-// Moins de boutons à l'écran : « Menu » et « Aide » sont toujours en bas du
-// téléphone, on ne les répète pas sous chaque message.
-const SIDE_NOTES = new Set(["Besoin d'aide ?", "Pas maintenant ?"]);
-const toMessages = (outs: WaOut[]) => outs.filter((o) => !SIDE_NOTES.has(o.text)).map(fromOut);
+// « Menu » et « Appeler l'équipe » sont toujours en bas du téléphone : on ne
+// les répète pas sous chaque message.
+const toMessages = (outs: WaOut[]) => outs.map(fromOut);
 const QUICK = ["Menu", "Appeler l'équipe"];
 
 export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, onEvent }: { quais: Array<{ id: string; name: string }>; initialQuai: string; fixedQuai?: string; compact?: boolean; onEvent?: (text: string) => void }) {
@@ -203,7 +193,6 @@ export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, on
       onSend={send}
       busy={busy}
       quick={QUICK}
-      voiceSample={VOICE[ctx.step] ?? "Voir la suivante"}
     />
   );
   if (compact) return <div data-visite="telephone-relais">{phone}</div>;
@@ -225,7 +214,6 @@ export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, on
           onSend={send}
           busy={busy}
               quick={QUICK}
-          voiceSample={VOICE[ctx.step] ?? "Voir la suivante"}
         />
       </div>
 

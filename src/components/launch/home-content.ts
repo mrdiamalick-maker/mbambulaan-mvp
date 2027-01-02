@@ -37,15 +37,6 @@ export const SPACES: PhotoTab[] = [
   }
 ];
 
-export const IMPACTS: PhotoTab[] = [
-  { key: "proximite", label: "Proximité", title: "L'État présent sur chaque quai", text: "Écouter ce que vit chaque quai, faire savoir ce que l'État décide, annoncer les résultats à ceux qui les attendaient. Sans intermédiaire, et sans politique : Mbàmbulaan sert le lien, quel que soit le gouvernement.", photo: "/images/photos/hub-relais.jpg", alt: "Un relais du quai échange avec deux pêcheurs" },
-  { key: "emploi", label: "Emploi des jeunes", title: "Des métiers sur place", text: "Un relais de confiance par quai, des opérateurs formés au Guichet : une perspective locale pour les jeunes du littoral.", photo: "/images/photos/jeunes-formation.jpg", alt: "Une formation de jeunes du littoral sur la plage" },
-  { key: "securite", label: "Sécurité en mer", title: "Une alerte donnée tôt, suivie jusqu'au retour", text: "Une pirogue sans nouvelles, un équipement de sécurité manquant : l'alerte part du quai et ne se perd plus.", photo: "/images/photos/accueil-littoral.jpg", alt: "Débarquement du poisson à l'aube sur une plage du littoral" },
-  { key: "climat", label: "Climat et littoral", title: "Là où frappe le climat, daté et localisé", text: "Érosion, houle, pollution : chaque quai exposé est connu, pour orienter les investissements d'adaptation.", photo: "/images/photos/littoral-climat.jpg", alt: "Un village de pêcheurs protège son quai de l'érosion" },
-  { key: "eco", label: "Économie bleue", title: "Moins de poisson perdu, plus de valeur", text: "Une chaîne du froid qui tient, des débouchés vers les marchés et les ports : des revenus préservés.", photo: "/images/photos/quai-froid.jpg", alt: "De la glace versée sur le poisson frais au quai" },
-  { key: "femmes", label: "Femmes transformatrices", title: "Des besoins enfin visibles", text: "Sites, équipements, besoins des femmes transformatrices : recensés, portés en projets finançables.", photo: "/images/photos/femmes-transformation.jpg", alt: "Des femmes trient du poisson dans une aire de transformation moderne" },
-  { key: "transparence", label: "Transparence", title: "Chaque franc relié à un résultat", text: "Signaux datés, décisions tracées, résultats mesurés : l'État et les partenaires voient ce qui a changé sur le terrain.", photo: "/images/photos/etat-decision.jpg", alt: "Des responsables étudient une carte du littoral en réunion", href: "/visite", cta: "Voir les impacts dans la visite" }
-];
 
 export const PILLARS: Array<{ title: string; text: string; photo: string; alt: string; href: string }> = [
   { title: "Écouter chaque quai", text: "Chaque pêcheur, transformatrice ou mareyeur est entendu dans sa langue, et reçoit une réponse.", photo: "/images/photos/hub-relais.jpg", alt: "Une relais de quai échange avec des pêcheurs", href: "/pour-vous" },
@@ -55,16 +46,9 @@ export const PILLARS: Array<{ title: string; text: string; photo: string; alt: s
 ];
 
 // Le dispositif humain : le programme, ce sont d'abord des personnes.
-export const PEOPLE: Array<{ title: string; text: string; photo: string; alt: string }> = [
-  { title: "Les relais de quai", text: "Recrutés dans la communauté et formés, ils recueillent les signaux, vérifient sur place et reviennent vers chacun.", photo: "/images/photos/hub-relais.jpg", alt: "Une relais de quai échange avec des pêcheurs" },
-  { title: "L'équipe du Guichet", text: "De jeunes opérateurs qui répondent à chaque remontée et la suivent avec les services concernés, jusqu'au résultat.", photo: "/images/photos/hub-coordination.jpg", alt: "De jeunes opérateurs suivent les signaux sur une carte du littoral" },
-  { title: "Les comités de quai", text: "Avec les CLPA, relais de prévention sur chaque quai, les organisations professionnelles et les collectivités : le programme se construit avec ceux qui vivent le quai.", photo: "/images/photos/femmes-transformation.jpg", alt: "Des femmes transformatrices au travail dans une aire aménagée" },
-  { title: "La formation", text: "Mbàmbulaan repère les besoins en formation sur chaque quai et les relie aux formations existantes, comme celles du 3FPT.", photo: "/images/photos/jeunes-formation.jpg", alt: "Une formation de jeunes du littoral sur la plage" }
-];
 
 // Paroles du terrain : uniquement des citations réelles, recueillies avec
 // l'accord des personnes. La section reste masquée tant que la liste est vide.
-export const TEMOIGNAGES: Array<{ quote: string; who: string; place: string }> = [];
 
 // Pour qui : ce que Mbàmbulaan apporte à chaque type de partenaire, avec le
 // cas à voir de ses yeux. Des catégories, jamais un partenaire nommé : aucun
