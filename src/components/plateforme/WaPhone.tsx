@@ -148,7 +148,7 @@ export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick
             <span className={w.name}>{title}</span>
             <span className={w.sub}>{busy ? "écrit…" : subtitle}</span>
           </span>
-          <span className={w.headIcons} aria-hidden="true"><Video size={21} /><Phone size={19} /><MoreVertical size={20} /></span>
+          <span className={w.headIcons} aria-hidden="true"><Video size={21} className={w.hideNarrow} /><Phone size={19} /><MoreVertical size={20} /></span>
         </div>
 
         <div className={w.body} ref={bodyRef} aria-live="polite">

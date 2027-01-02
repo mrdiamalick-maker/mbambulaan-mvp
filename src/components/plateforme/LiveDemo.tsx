@@ -45,7 +45,7 @@ export function LiveDemo({ quais }: { quais: Array<{ id: string; name: string }>
           <UserRound size={18} /> Le pêcheur
         </button>
         <button type="button" role="tab" aria-selected={side === "relais"} className={`${d.tab} ${side === "relais" ? d.tabOn : ""}`} onClick={() => { setSide("relais"); setToast(null); if (unseen === "relais") setUnseen(null); }}>
-          <MessageCircle size={18} /> Le relais du quai {unseen === "relais" && side !== "relais" && <span className={d.dot} aria-label="nouveau" />}
+          <MessageCircle size={18} /> Le relais {unseen === "relais" && side !== "relais" && <span className={d.dot} aria-label="nouveau" />}
         </button>
       </div>
 

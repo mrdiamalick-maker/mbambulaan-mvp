@@ -57,4 +57,13 @@
 
 .grid { margin-top: -12px; }
 @media (max-width: 1100px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .grid { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 560px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .chart { height: 150px; } }
+@media (max-width: 560px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chart { height: 150px; }
+  .topics li { grid-template-columns: minmax(0, 1fr) 28px; row-gap: 4px; }
+  .topicLabel { white-space: normal; overflow: visible; }
+  .topicBar { grid-column: 1 / -1; grid-row: 2; }
+  .colLabel { font-size: 10px; text-overflow: clip; }
+}
+.short { display: none; }
+@media (max-width: 560px) { .long { display: none; } .short { display: inline; } }

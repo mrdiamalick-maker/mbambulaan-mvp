@@ -199,7 +199,7 @@ export function Shell({
               })()}
             </div>
           )}
-          {children}{ctx.session.demo && <Suspense fallback={null}><VisiteGuidee /></Suspense>}</main>
+          {ctx.session.demo && <Suspense fallback={null}><VisiteGuidee /></Suspense>}{children}</main>
       </div>
     </div>
   );

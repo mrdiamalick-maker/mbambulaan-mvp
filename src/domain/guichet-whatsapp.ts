@@ -4,7 +4,7 @@
 // chiffres. Fonction pure : elle lit le Guichet et dit quoi répondre et quelle
 // action faire ; le serveur exécute l'action avec les mêmes contrôles.
 
-import { GUICHET_REPLIES, GUICHET_RESULTS, GUICHET_STATE_REASONS, type GuichetItem } from "./guichet";
+import { GUICHET_REPLIES, GUICHET_STATE_REASONS, resultsFor, type GuichetItem } from "./guichet";
 import { PIROGUE_QUESTION, pirogueLine } from "./pirogues";
 import { DECLARATION_KINDS, QUANTITY_BANDS, SENSITIZATION_TOPICS, readChoices, readNumber } from "./quai-declarations";
 import type { QuaiDeclarationKind, QuaiQuantityBand } from "./types";
@@ -249,7 +249,7 @@ export function relaisTurn(items: GuichetItem[], quaiName: string, input: string
     };
   }
   if (ctx.step === "regle" && item) {
-    const result = pick(text, GUICHET_RESULTS) ?? text;
+    const result = pick(text, resultsFor(item)) ?? text;
     if (item.replyTo) {
       return {
         replies: [{ text: `✅ C'est noté. ${item.actor || "La personne"} reçoit le résultat sur WhatsApp.`, buttons: AFTER_BUTTONS }],
@@ -296,7 +296,7 @@ export function relaisTurn(items: GuichetItem[], quaiName: string, input: string
     if (SAYS.settle.test(said) || (ctx.step === "item" && said === "3")) {
       if (item.toInform) return { replies: [{ text: "Comment la personne a-t-elle été prévenue ?", buttons: ["Je l'ai appelée", "Vue au quai", "Pas encore"] }], ctx: { ...ctx, step: "regle_comment" } };
       if (item.stage === "regle") return { replies: [{ text: "C'est déjà réglé. Merci !", buttons: AFTER_BUTTONS }], ctx: { ...ctx, step: "menu", key: undefined } };
-      return { replies: [{ text: `Qu'est-ce qui a été fait ?\n\n${numbered(GUICHET_RESULTS)}\n\n_Touchez un chiffre, ou dites-le autrement._` }], ctx: { ...ctx, step: "regle" } };
+      return { replies: [{ text: `Qu'est-ce qui a été fait ?\n\n${numbered(resultsFor(item))}\n\n_Touchez un chiffre, ou dites-le autrement._` }], ctx: { ...ctx, step: "regle" } };
     }
   }
 

@@ -68,10 +68,10 @@ test("les pages publiques retirées redirigent, et la connexion n'offre que deux
 test("la visite suit l'ordre du réel : le quai, le Guichet, le tableau de bord, les services — jamais l'espace État, qui est privé", () => {
   const tour = read("../src/components/plateforme/VisiteGuidee.tsx");
   const pos = (href: string) => tour.indexOf(`href: "${href}`);
-  for (const href of ["/espace/terrain", "/espace/hub", "/espace/hub/tableau", "/espace/hub/services"]) assert.ok(pos(href) >= 0, href);
+  for (const href of ["/espace/terrain", "/espace/hub", "/espace/hub/tableau", "/espace/hub/appuis"]) assert.ok(pos(href) >= 0, href);
   assert.ok(pos("/espace/terrain") < pos("/espace/hub"));
   assert.ok(pos("/espace/hub") < pos("/espace/hub/tableau"));
-  assert.ok(pos("/espace/hub/tableau") < pos("/espace/hub/services"));
+  assert.ok(pos("/espace/hub/tableau") < pos("/espace/hub/appuis"));
   assert.ok(!tour.includes('href: "/espace/etat'), "l'espace État n'est pas dans la visite publique");
   const access = read("../src/server/plateforme-access.ts");
   assert.ok(access.includes("spacesForSession") && access.includes("ETAT_INVITE_CODE"), "l'espace État est fermé aux visiteurs sans invitation");

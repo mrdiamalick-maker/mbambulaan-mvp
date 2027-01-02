@@ -181,7 +181,7 @@ async function informMessageAuthors(session: Session, situationId: string, resul
         type: "send_channel_message",
         channel: "whatsapp",
         channelAddress: address,
-        body: `Mbàmbulaan : la situation que vous avez signalée (${situation.title}) est réglée. ${result} Merci pour votre signalement.`,
+        body: `Mbàmbulaan : votre message (${situation.title}) est réglé. ${result} Merci de nous avoir écrit.`,
         sentAt: new Date().toISOString()
       },
       `pf-action:inform:${situationId}:${address}`

@@ -114,7 +114,11 @@ export function TerrainPhone({ compact = false, onProfile, onSent, initial = 0, 
   }, [autoRegister, snapshot, profile, load]);
 
   const messages = snapshot?.conversation?.messages ?? [];
+  // Démo en direct : l'inscription se fait en coulisses, on ne montre que la
+  // conversation utile, à partir du message de bienvenue.
+  const welcome = autoRegister ? messages.findLastIndex((m) => m.direction === "inbound" && m.body.trim().toLowerCase() === profile.hint[2].toLowerCase()) : -1;
   const stage = snapshot?.conversation?.onboardingStage;
+  const shown = welcome >= 0 ? messages.slice(welcome + 1) : autoRegister && (stage === undefined || ["non_demarre", "prenom_demande", "role_demande", "site_demande"].includes(stage)) ? [] : messages;
   const chips = suggestions(stage, profile.hint);
 
   if (compact) {
@@ -124,22 +128,22 @@ export function TerrainPhone({ compact = false, onProfile, onSent, initial = 0, 
           {PROFILES.map((p) => (
             <button key={p.address} type="button" role="tab" aria-selected={p.address === profile.address} className={`${t.profile} ${p.address === profile.address ? t.profileOn : ""}`} onClick={() => setProfile(p)}>
               <span className={t.profileName}>{p.label}</span>
-              <span className={t.profileDetail}>{p.detail}</span>
             </button>
           ))}
         </div>
+        <p className={t.profileNow}>{profile.label} · {profile.detail}</p>
 
         <WaPhone
           title="Mbàmbulaan"
-          subtitle={`Compte professionnel · ${profile.label}, ${profile.detail.toLowerCase()}`}
+          subtitle="Compte professionnel"
           avatar="M"
-          messages={messages.map((m) => ({ id: m.id, from: m.direction === "inbound" ? "me" : "them", text: m.body, at: m.occurredAt }))}
+          messages={shown.map((m) => ({ id: m.id, from: m.direction === "inbound" ? "me" : "them", text: m.body, at: m.occurredAt }))}
           onSend={(value) => send(value)}
           busy={sending}
           quick={chips}
           listen
           voiceSample={chips[0]}
-          empty={<span style={{ alignSelf: "center", textAlign: "center", color: "#54656f", fontSize: 14, padding: "24px 18px" }}>Écrivez « Bonjour » pour commencer, comme un acteur qui découvre Mbàmbulaan. Une fois inscrit, « Menu » montre tout ce qu&apos;il peut faire.</span>}
+          empty={<span style={{ alignSelf: "center", textAlign: "center", color: "#54656f", fontSize: 14, padding: "24px 18px" }}>{autoRegister ? <>{profile.label} est déjà inscrit. Écrivez son message, par exemple : « {profile.hint[3]} »</> : <>Écrivez « Bonjour » pour commencer, comme un acteur qui découvre Mbàmbulaan. Une fois inscrit, « Menu » montre tout ce qu&apos;il peut faire.</>}</span>}
         />
         {error && <p className={s.note} style={{ color: "#C0362C" }}>{error}</p>}
       </div>

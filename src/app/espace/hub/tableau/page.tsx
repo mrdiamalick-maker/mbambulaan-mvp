@@ -110,7 +110,7 @@ export default async function Tableau({ searchParams }: { searchParams: Promise<
                   <span className={d.barIn} style={{ height: `${(s.received / peak) * 100}%` }}>{s.received > 0 && <em>{s.received}</em>}</span>
                   <span className={d.barOut} style={{ height: `${(s.settled / peak) * 100}%` }}>{s.settled > 0 && <em>{s.settled}</em>}</span>
                 </div>
-                <span className={d.colLabel}>{dayFmt.format(new Date(s.day))}</span>
+                <span className={d.colLabel}><span className={d.long}>{dayFmt.format(new Date(s.day))}</span><span className={d.short}>{new Date(s.day).getDate()}</span></span>
               </div>
             ))}
           </div>

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, HelpCircle, Loader2, MessageCircle, Phone, Send, Volume2, X, Square } from "lucide-react";
 import g from "./guichet.module.css";
-import { GUICHET_REPLIES, GUICHET_RESULTS, GUICHET_STATE_REASONS } from "@/domain/guichet";
+import { GUICHET_REPLIES, GUICHET_RESULTS, GUICHET_RESULTS_NEED, GUICHET_STATE_REASONS } from "@/domain/guichet";
 import { PIROGUE_QUESTION } from "@/domain/pirogues";
 
 // Le Guichet, pour tous : de grosses cartes, des icônes, des réponses
@@ -125,9 +125,11 @@ export function GuichetGestures({
   situationId,
   territoryId,
   channel,
-  askPirogue = false
+  askPirogue = false,
+  isNeed = false
 }: {
   askPirogue?: boolean;
+  isNeed?: boolean;
   itemKey: string;
   canReply: boolean;
   canTransmit: boolean;
@@ -192,7 +194,7 @@ export function GuichetGestures({
     }
   };
 
-  const choices = mode === "repondre" ? (askPirogue ? [PIROGUE_QUESTION, ...REPLIES] : REPLIES) : mode === "etat" ? STATE_REASONS : RESULTS;
+  const choices = mode === "repondre" ? (askPirogue ? [PIROGUE_QUESTION, ...REPLIES] : REPLIES) : mode === "etat" ? STATE_REASONS : isNeed ? GUICHET_RESULTS_NEED : RESULTS;
   const title = mode === "repondre" ? "Que répondre ?" : mode === "etat" ? "Pourquoi l'État ?" : "Qu'est-ce qui a été fait ?";
 
   return (

@@ -54,7 +54,9 @@ export async function GET(request: NextRequest) {
       replies: [relaisMenu(items, territory.name), HELP_OUT],
       ctx: START,
       count: items.length,
-      newest: newest ? { key: newest.key, at: newest.at, card: relaisCard(newest) } : null
+      newest: newest ? { key: newest.key, at: newest.at, card: relaisCard(newest) } : null,
+      // Les décisions de l'État sur ce quai : le relais en est prévenu sur WhatsApp.
+      decided: items.filter((i) => i.decided).map((i) => ({ key: i.key, title: i.title, decided: i.decided }))
     });
   } catch (error) {
     if (error instanceof SpaceAccessError) return NextResponse.json({ error: "Accès refusé." }, { status: 403 });

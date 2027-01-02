@@ -31,14 +31,17 @@
   .grid { grid-template-columns: minmax(0, 1fr); }
   .col { display: none; }
   .colOn { display: flex; }
-  .middle { grid-row: auto; }
+  .middle { grid-row: auto; order: 3; }
+  .colOn { order: 1; }
 }
 
 /* Même hauteur au-dessus des deux téléphones, pour qu'ils soient alignés. */
-.col [role="tablist"] { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; height: 62px; align-items: stretch; }
-.col [role="tablist"]::-webkit-scrollbar { display: none; }
-.col [role="tablist"] > button { flex: none; min-width: 124px; }
-.quaiBox { height: 62px; display: flex; flex-direction: column; justify-content: center; padding: 0 14px; border-radius: 16px; border: 1.5px solid #dce3ea; background: #fff; font: 400 12.5px/1.35 var(--font-ui, Inter), sans-serif; color: #69727d; }
+/* Les cinq acteurs, tous visibles, sans faire défiler. */
+.col [role="tablist"] { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; overflow: visible; }
+.col [role="tablist"] > button { min-width: 0; min-height: 44px; padding: 8px 2px; align-items: center; justify-content: center; text-align: center; }
+.col [role="tablist"] > button span { font-size: 14px; white-space: nowrap; }
+@media (max-width: 400px) { .col [role="tablist"] { gap: 4px; } .col [role="tablist"] > button { padding: 8px 0; border-radius: 12px; } .col [role="tablist"] > button span { font-size: 12px; letter-spacing: -0.01em; } }
+.quaiBox { height: 74px; display: flex; flex-direction: column; justify-content: center; padding: 0 14px; border-radius: 16px; border: 1.5px solid #dce3ea; background: #fff; font: 400 12.5px/1.35 var(--font-ui, Inter), sans-serif; color: #69727d; }
 .quaiBox strong { font: 700 15px var(--font-display, Poppins), sans-serif; color: #042442; }
 
 /* Bandeau « arrivé de l'autre côté » : seulement quand un seul téléphone est visible. */

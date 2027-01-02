@@ -41,3 +41,4 @@
 .kindOn { border-color: #004C93; background: #E7F0F8; }
 .bigBtn { min-height: 52px; border-radius: 8px; border: none; background: #004C93; color: #fff; font: 600 16px var(--font-sans); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .bigBtn:disabled { opacity: .55; }
+.profileNow { margin: -4px 0 0; font-size: 13.5px; color: #42505e; font-weight: 500; }

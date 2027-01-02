@@ -36,6 +36,11 @@ export const GUICHET_REPLIES = [
   "Nous avons prévenu les services de l'État."
 ];
 export const GUICHET_RESULTS = ["C'est réparé.", "C'est livré.", "Une personne a été trouvée pour aider.", "Le problème est résolu."];
+// Pour un besoin ou une offre, « réparé » n'a pas de sens : on dit ce qui a été trouvé.
+export const GUICHET_RESULTS_NEED = ["C'est trouvé.", "La mise en relation est faite.", "C'est livré.", "La demande est close."];
+export function resultsFor(item: Pick<GuichetItem, "type" | "kind">) {
+  return item.kind === "relation" || /Besoin|Offre/.test(item.type) ? GUICHET_RESULTS_NEED : GUICHET_RESULTS;
+}
 export const GUICHET_STATE_REASONS = ["Il faut une décision ou un financement de l'État.", "C'est une urgence pour la sécurité en mer.", "Le problème revient souvent sur ce quai."];
 
 export const listOf = (item: Pick<GuichetItem, "stage" | "toInform">): GuichetList => (item.stage === "regle" && !item.toInform ? "fini" : "afaire");
@@ -99,7 +104,9 @@ export function guichetBoard(state: ProductState, now = Date.now()) {
   // et les offres déjà enregistrés passent par les mises en relation.
   for (const f of feed) {
     if (f.situationId || !f.openable) continue;
-    if (f.live && (f.kind === "Besoin" || f.kind === "Offre") && f.status === "traitee") continue;
+    // Un besoin ou une offre qui vient d'arriver reste une carte pour le
+    // relais (il répond à la personne) ; passé 48 h, il vit dans les mises en relation.
+    if (f.live && (f.kind === "Besoin" || f.kind === "Offre") && f.status === "traitee" && now - new Date(f.at).getTime() > 48 * 3600 * 1000) continue;
     if (!f.live && f.status && f.status !== "nouveau") continue;
     const isMessage = f.openable.kind === "interaction";
     const interaction = isMessage ? state.terrainInteractions.find((i) => i.id === f.openable!.id) : undefined;

@@ -207,6 +207,7 @@ export default async function Guichet({ searchParams }: { searchParams: Promise<
                   <div className={g.gestures}><PublicTakenButton id={selected.id} big /></div>
                 ) : (
                   <GuichetGestures
+                    isNeed={/Besoin|Offre/.test(selected.type)}
                     itemKey={selected.key}
                     canReply={Boolean(selected.replyTo)}
                     canTransmit={selected.canTransmit}

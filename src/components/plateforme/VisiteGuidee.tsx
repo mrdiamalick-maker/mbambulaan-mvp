@@ -7,7 +7,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowRight, Compass, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Compass, Minus, X } from "lucide-react";
 import v from "./visite.module.css";
 
 // focus : le titre (h2, h3) à montrer, ou "#nom" pour un élément marqué data-visite="nom".
@@ -18,7 +18,7 @@ export const VISITE: Step[] = [
   { href: "/espace/hub", title: "2. Tout arrive au Guichet", text: "Le même guichet sert au relais d'un quai, au CLPA et à l'équipe. Deux listes : À faire, et Fini. L'urgent est en rouge, en haut.", look: "Regardez : les grosses cartes, et le bouton Aide.", focus: "#guichet" },
   { href: "/espace/hub?ouvrir=situation:sit-glace", title: "3. On ouvre, on écoute, on agit", text: "La machine à glace de Joal est en panne. « Écouter » lit la carte à voix haute, puis trois gros boutons : Répondre, Envoyer à l'État, C'est réglé.", look: "Regardez : des phrases toutes prêtes, rien à écrire.", focus: "#guichet-actions" },
   { href: "/espace/hub/tableau", title: "4. Mon quai, d'un coup d'œil", text: "Ce qui est reçu, ce qui est réglé, le temps de réponse, et les chiffres déclarés par le relais. Le bilan de la semaine part aussi sur WhatsApp.", look: "Regardez : cinq chiffres, et le bilan prêt à partir.", focus: "#tableau" },
-  { href: "/espace/hub/services", title: "5. Les services font vivre les quais", text: "Visites, produits, parrainages, cagnottes de matériel, ateliers : chaque demande est suivie au Guichet, et une part revient au quai.", look: "Regardez : ce qui revient à chaque quai.", focus: "Ce qui revient à chaque quai" }
+  { href: "/espace/hub/appuis", title: "5. Les services font vivre les quais", text: "Activités, cagnottes de matériel, ateliers : chaque demande est suivie au Guichet, et une part revient toujours au quai.", look: "Regardez : les messages WhatsApp prêts à partager.", focus: "#appuis" }
 ];
 
 const COOKIE = "mbambulaan_visite";
@@ -64,6 +64,9 @@ export function VisiteGuidee() {
   const search = useSearchParams()?.toString() ?? "";
   const [on, setOn] = useState(false);
   const [last, setLast] = useState(0);
+  // Sur téléphone, la carte de la visite se replie pour ne jamais cacher l'écran.
+  const [folded, setFolded] = useState(false);
+  useEffect(() => { if (window.matchMedia("(max-width: 820px)").matches || window.location.pathname === "/espace/terrain") setFolded(true); }, []);
 
   useEffect(() => {
     setOn(visitOn());
@@ -118,12 +121,25 @@ export function VisiteGuidee() {
 
   const step = VISITE[index];
   const isLast = index === VISITE.length - 1;
+  if (folded) {
+    return (
+      <span className={v.pillGroup}>
+        <button type="button" className={v.pill} style={{ position: "static" }} onClick={() => setFolded(false)}>
+          <Compass size={16} /> Visite · {step.title}
+        </button>
+        {!isLast && <Link href={VISITE[index + 1].href} className={v.pillClose} aria-label="Suivant" title="Étape suivante"><ArrowRight size={16} /></Link>}
+      </span>
+    );
+  }
   return (
     <div className={v.dock}>
       <div className={v.card} role="dialog" aria-label="Visite guidée">
         <div className={v.row}>
           <span className={v.step}>Visite guidée · du quai à la décision</span>
-          <button type="button" className={v.close} onClick={stop} aria-label="Quitter la visite"><X size={16} /></button>
+          <span style={{ display: "flex", gap: 6 }}>
+            <button type="button" className={v.close} onClick={() => setFolded(true)} aria-label="Réduire la visite"><Minus size={16} /></button>
+            <button type="button" className={v.close} onClick={stop} aria-label="Quitter la visite"><X size={16} /></button>
+          </span>
         </div>
         <div className={v.acts} style={{ gridTemplateColumns: `repeat(${VISITE.length}, 1fr)` }} aria-hidden="true">
           {VISITE.map((st, i) => <span key={st.href} className={i < index ? v.actDone : i === index ? v.actOn : v.act} />)}

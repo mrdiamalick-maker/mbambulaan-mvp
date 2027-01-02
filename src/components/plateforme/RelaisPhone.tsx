@@ -37,10 +37,13 @@ const fromOut = (out: WaOut): WaMessage => ({ id: id(), from: "them", text: out.
 export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, onEvent }: { quais: Array<{ id: string; name: string }>; initialQuai: string; fixedQuai?: string; compact?: boolean; onEvent?: (text: string) => void }) {
   const [chosen, setQuai] = useState(initialQuai);
   const quai = fixedQuai ?? chosen;
+  const decidedRef = useRef<Set<string>>(new Set());
   const seenRef = useRef<Set<string>>(new Set());
   const busyRef = useRef(false);
   const [messages, setMessages] = useState<WaMessage[]>([]);
   const [ctx, setCtx] = useState<RelaisContext>({ step: "menu", seen: [] });
+  const ctxRef = useRef(ctx);
+  ctxRef.current = ctx;
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string[]>([]);
   const [count, setCount] = useState<number | null>(null);
@@ -56,6 +59,7 @@ export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, on
       setCtx(payload.ctx);
       setCount(payload.count ?? null);
       seenRef.current = new Set(payload.newest ? [payload.newest.key] : []);
+      decidedRef.current = new Set(((payload.decided ?? []) as Array<{ key: string }>).map((d) => d.key));
       setMessages([{ id: id(), from: "them", text: "🔔 Nouveau au Guichet.", at: new Date().toISOString() }, ...(payload.replies as WaOut[]).map(fromOut)]);
     } catch (error) {
       setMessages([{ id: id(), from: "them", text: `⚠️ ${error instanceof Error ? error.message : "Indisponible."}` }]);
@@ -74,9 +78,23 @@ export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, on
       try {
         const response = await fetch(`/api/plateforme/guichet-whatsapp?quai=${encodeURIComponent(quai)}`, { cache: "no-store" });
         const payload = await response.json();
-        if (!response.ok || !payload.newest || seenRef.current.has(payload.newest.key)) return;
+        if (!response.ok) return;
+        for (const d of (payload.decided ?? []) as Array<{ key: string; title: string; decided: string }>) {
+          if (decidedRef.current.has(d.key)) continue;
+          decidedRef.current.add(d.key);
+          setMessages((m) => [...m, { id: id(), from: "them", text: `🏛️ *L'État a décidé*\n« ${d.title} »\n\n${d.decided}\n\nLa personne a été prévenue sur WhatsApp.`, at: new Date().toISOString() }]);
+          onEvent?.("La décision de l'État arrive chez le relais.");
+        }
+        if (!payload.newest || seenRef.current.has(payload.newest.key)) return;
         seenRef.current.add(payload.newest.key);
         setCount(payload.count ?? null);
+        // Le relais est en train de répondre ou de régler : on ne l'interrompt
+        // pas. Le nouveau message l'attend, il le verra avec « Voir la suivante ».
+        if (ctxRef.current.step !== "menu") {
+          setMessages((m) => [...m, { id: id(), from: "them", text: "🔔 Un nouveau message vient d'arriver au Guichet. Vous le verrez juste après.", at: new Date().toISOString() }]);
+          onEvent?.("Le relais reçoit le message sur WhatsApp.");
+          return;
+        }
         setCtx((c) => ({ step: "item", key: payload.newest.key, seen: [...c.seen, payload.newest.key] }));
         setMessages((m) => [...m, { id: id(), from: "them", text: "🔔 *Nouveau message au Guichet*", at: new Date().toISOString() }, fromOut(payload.newest.card as WaOut)]);
         onEvent?.("Le relais reçoit le message sur WhatsApp.");
@@ -126,7 +144,7 @@ export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, on
 
   const phone = (
     <WaPhone
-      title="Mbàmbulaan · Guichet"
+      title="Guichet"
       subtitle={`Relais de ${name}`}
       avatar="M"
       messages={messages}
@@ -148,7 +166,7 @@ export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, on
           </select>
         </label>
         <WaPhone
-          title="Mbàmbulaan · Guichet"
+          title="Guichet"
           subtitle={`Relais de ${name}`}
           avatar="M"
           messages={messages}
