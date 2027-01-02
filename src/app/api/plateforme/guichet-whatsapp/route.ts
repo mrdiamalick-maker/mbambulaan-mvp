@@ -40,7 +40,17 @@ function readDecl(raw: unknown): RelaisContext["decl"] {
 
 // Le même message garde la même signature quand il devient une situation
 // (envoyé à l'État, réglé) : le relais n'est pas prévenu deux fois.
-const sigOf = (i: { actor: string; said?: string; title: string }) => `sig:${i.actor}|${i.said ?? i.title}`;
+// Signature = le message d'origine (l'interaction WhatsApp), retrouvé aussi
+// derrière une situation.
+function sigOf(state: Awaited<ReturnType<typeof getState>>, i: { kind: string; id: string }) {
+  if (i.kind !== "situation") return `sig:${i.kind}:${i.id}`;
+  const situation = state.situations.find((x) => x.id === i.id);
+  for (const signalId of situation?.signalIds ?? []) {
+    const ref = state.signals.find((sg) => sg.id === signalId)?.sourceRef;
+    if (ref?.objectType === "terrain_interaction") return `sig:message:${ref.objectId}`;
+  }
+  return `sig:situation:${i.id}`;
+}
 
 async function quaiItems(quai: string) {
   const state = await getState();
@@ -58,7 +68,7 @@ export async function GET(request: NextRequest) {
       replies: [relaisMenu(items, territory.name), HELP_OUT],
       ctx: START,
       count: items.length,
-      newest: newest ? { key: newest.key, sig: sigOf(newest), at: newest.at, card: relaisCard(newest) } : null,
+      newest: newest ? { key: newest.key, sig: sigOf(await getState(), newest), at: newest.at, card: relaisCard(newest) } : null,
       // Les décisions de l'État sur ce quai : le relais en est prévenu sur WhatsApp.
       decided: items.filter((i) => i.decided).map((i) => ({ key: i.key, title: i.title, decided: i.decided }))
     });
@@ -72,7 +82,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const session = await sessionForSpace("hub");
-    const body = (await request.json()) as { quai?: string; text?: string; ctx?: unknown };
+    const body = (await request.json()) as { quai?: string; text?: string; ctx?: unknown; voice?: boolean };
     const text = typeof body.text === "string" ? body.text.slice(0, 1000) : "";
     const { territory, items, species } = await quaiItems(typeof body.quai === "string" ? body.quai : "");
     const turn = relaisTurn(items, territory.name, text, readContext(body.ctx), species);
@@ -80,7 +90,8 @@ export async function POST(request: NextRequest) {
     const action = turn.action;
     let ctx = turn.ctx;
     try {
-      if (action?.kind === "reply") await guichetReply(session, action.key, action.text);
+      // Le relais a répondu de vive voix : la personne reçoit un message vocal.
+      if (action?.kind === "reply") await guichetReply(session, action.key, body.voice === true && !/^(🎤|📷|📎) /u.test(action.text) ? `🎤 ${action.text}` : action.text);
       if (action?.kind === "transmit") {
         // Le message devient une situation suivie : le relais continue sur la même carte.
         const situationId = await guichetTransmit(session, action.key, action.text, action.territoryId);

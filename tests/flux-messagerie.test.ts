@@ -6,7 +6,7 @@ import type { GuichetItem } from "@/domain/guichet";
 
 test("le pêcheur reçoit un accueil clair, puis un accusé de réception qui dit où est son message", () => {
   const welcome = renderReplyText({ kind: "welcome", firstName: "Ibrahima", territoryLabel: "Saint-Louis" }, []);
-  assert.match(welcome, /Merci Ibrahima, vous êtes inscrit au Guichet du quai de Saint-Louis/);
+  assert.match(welcome, /Merci Ibrahima, votre numéro est enregistré au Guichet du quai de Saint-Louis/);
   assert.match(welcome, /Rien ne se perd/);
   const receipt = renderReplyText({ kind: "confirm_interpretation", intentLabel: "Signal", subject: "sécurité en mer", territoryLabel: "Saint-Louis" }, []);
   assert.match(receipt, /arrivé au Guichet de Saint-Louis/);

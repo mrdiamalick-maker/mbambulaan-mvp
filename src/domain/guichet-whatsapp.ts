@@ -85,7 +85,13 @@ export function relaisMenu(items: GuichetItem[], quaiName: string): WaOut {
 export function relaisCard(item: GuichetItem): WaOut {
   const head = item.urgent && item.stage !== "regle" ? "🔴 *URGENT*\n" : "";
   const who = [item.territory, item.actor].filter(Boolean).join(" · ");
-  const said = item.said ? `\n\n« ${item.said.length > 280 ? `${item.said.slice(0, 277)}…` : item.said} »` : "";
+  const raw = item.said ?? "";
+  const quote = (t: string) => `« ${t.length > 280 ? `${t.slice(0, 277)}…` : t} »`;
+  const said = !raw ? ""
+    : raw.startsWith("🎤 ") ? `\n\n🎤 Message vocal (transcrit) :\n${quote(raw.slice(3))}`
+      : raw.startsWith("📷 ") ? `\n\n📷 ${raw.slice(3)}`
+        : raw.startsWith("📎 ") ? `\n\n📎 Fichier : ${raw.slice(3)}`
+          : `\n\n${quote(raw)}`;
   if (item.toInform) {
     return {
       text: `${head}*${item.title}*\n📍 ${who}\n\n✅ Réglé : ${item.result ?? "le résultat est noté"}.\nIl reste à prévenir la personne.`,

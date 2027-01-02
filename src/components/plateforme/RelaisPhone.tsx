@@ -132,7 +132,7 @@ export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, on
       const response = await fetch("/api/plateforme/guichet-whatsapp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ quai, text, ctx })
+        body: JSON.stringify({ quai, text, ctx, voice: Boolean(voice) })
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error ?? "Envoi impossible.");
@@ -170,7 +170,6 @@ export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, on
       messages={messages}
       onSend={send}
       busy={busy}
-      listen
       quick={QUICK}
       voiceSample={VOICE[ctx.step] ?? "Voir la suivante"}
     />
@@ -193,8 +192,7 @@ export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, on
           messages={messages}
           onSend={send}
           busy={busy}
-          listen
-          quick={QUICK}
+              quick={QUICK}
           voiceSample={VOICE[ctx.step] ?? "Voir la suivante"}
         />
       </div>
@@ -206,7 +204,7 @@ export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, on
           <div className={s.list}>
             <Point text="Les mêmes trois gestes que sur l'écran : Répondre, Envoyer à l'État, C'est réglé." />
             <Point text="Des phrases toutes prêtes : on touche un chiffre, on n'écrit pas." />
-            <Point text="« Écouter » lit chaque message à voix haute." />
+            <Point text="Messages écrits, vocaux (touchez ▶ pour écouter), photos et fichiers." />
             <Point text="Bloqué ? « Appeler l'équipe » : Mbàmbulaan rappelle." />
           </div>
         </section>

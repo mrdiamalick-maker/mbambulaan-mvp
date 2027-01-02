@@ -64,8 +64,9 @@ export function TerrainPhone({ compact = false, onProfile, onSent, initial = 0, 
     return () => window.clearInterval(timer);
   }, [profile, load]);
 
-  async function send(message: string) {
-    const value = message.trim();
+  async function send(message: string, voice?: boolean) {
+    // Un vocal arrive au Guichet comme un vocal (avec sa transcription).
+    const value = voice ? `🎤 ${message.trim()}` : message.trim();
     if (!value || sending) return;
     setSending(true);
     setError(null);
@@ -122,7 +123,8 @@ export function TerrainPhone({ compact = false, onProfile, onSent, initial = 0, 
   // Peu de choix à l'écran : l'exemple de message tant qu'on n'a rien écrit,
   // puis « Suivi » (où en est mon message) et « Menu ».
   const wrote = shown.some((m) => m.direction === "inbound");
-  const chips = stage === "complet" || autoRegister ? (wrote ? ["Suivi", "Menu"] : [profile.hint[3]]) : suggestions(stage, profile.hint);
+  const chips = stage === "complet" || autoRegister ? (wrote ? ["Suivi", "Menu"] : []) : suggestions(stage, profile.hint);
+  const example = autoRegister && !wrote ? profile.hint[3] : undefined;
 
   if (compact) {
     return (
@@ -141,12 +143,12 @@ export function TerrainPhone({ compact = false, onProfile, onSent, initial = 0, 
           subtitle="Compte professionnel"
           avatar="M"
           messages={shown.map((m) => ({ id: m.id, from: m.direction === "inbound" ? "me" : "them", text: m.body, at: m.occurredAt }))}
-          onSend={(value) => send(value)}
+          onSend={(value, voice) => send(value, voice)}
           busy={sending}
           quick={chips}
-          listen
-          voiceSample={chips[0]}
-          empty={<span style={{ alignSelf: "center", textAlign: "center", color: "#54656f", fontSize: 14, padding: "24px 18px" }}>{autoRegister ? <>{profile.label} est déjà inscrit. Écrivez son message, par exemple : « {profile.hint[3]} »</> : <>Écrivez « Bonjour » pour commencer, comme un acteur qui découvre Mbàmbulaan. Une fois inscrit, « Menu » montre tout ce qu&apos;il peut faire.</>}</span>}
+          example={example}
+              voiceSample={example ?? chips[0]}
+          empty={<span style={{ alignSelf: "center", textAlign: "center", color: "#54656f", fontSize: 14, padding: "24px 18px" }}>{autoRegister ? <>{profile.label} est déjà inscrit. Écrivez son message.</> : <>Écrivez « Bonjour » pour commencer, comme un acteur qui découvre Mbàmbulaan. Une fois inscrit, « Menu » montre tout ce qu&apos;il peut faire.</>}</span>}
         />
         {error && <p className={s.note} style={{ color: "#C0362C" }}>{error}</p>}
       </div>
@@ -170,11 +172,10 @@ export function TerrainPhone({ compact = false, onProfile, onSent, initial = 0, 
           subtitle={`Compte professionnel · ${profile.label}, ${profile.detail.toLowerCase()}`}
           avatar="M"
           messages={messages.map((m) => ({ id: m.id, from: m.direction === "inbound" ? "me" : "them", text: m.body, at: m.occurredAt }))}
-          onSend={(value) => send(value)}
+          onSend={(value, voice) => send(value, voice)}
           busy={sending}
           quick={chips}
-          listen
-          voiceSample={chips[0]}
+              voiceSample={chips[0]}
           empty={<span style={{ alignSelf: "center", textAlign: "center", color: "#54656f", fontSize: 14, padding: "24px 18px" }}>Écrivez « Bonjour » pour commencer, comme un acteur qui découvre Mbàmbulaan. Une fois inscrit, « Menu » montre tout ce qu&apos;il peut faire.</span>}
         />
         {error && <p className={s.note} style={{ color: "#C0362C" }}>{error}</p>}

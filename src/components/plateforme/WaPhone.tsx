@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, Camera, CheckCheck, Mic, MoreVertical, Paperclip, Phone, Play, Reply, SendHorizontal, Smile, Square, Video, Volume2 } from "lucide-react";
+import { ArrowLeft, Camera, CheckCheck, FileText, Image as ImageIcon, Mic, MoreVertical, Paperclip, Pause, Phone, Play, Reply, SendHorizontal, Smile, Square, Video } from "lucide-react";
 import w from "./whatsapp.module.css";
 import { PhoneFrame } from "./PhoneFrame";
 
@@ -28,9 +28,11 @@ interface Props {
   onSend: (text: string, voice?: boolean) => void;
   busy?: boolean;
   quick?: string[];
+  // Une idée de message, proposée discrètement : elle remplit la zone de
+  // saisie (on peut la changer) au lieu de parler à la place de la personne.
+  example?: string;
   empty?: ReactNode;
   voiceSample?: string; // utilisé si le téléphone ne sait pas transcrire la voix
-  listen?: boolean; // bouton « Écouter » sur les messages reçus
 }
 
 // *gras* et _italique_, comme dans WhatsApp.
@@ -52,28 +54,52 @@ function hhmm(at?: string) {
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 }
 
-function Listen({ text }: { text: string }) {
+// Un message vocal se lit en touchant ▶, comme sur WhatsApp (la démo lit le
+// texte à voix haute). Un message commençant par 🎤 est un vocal ; par 📷,
+// une photo ; par 📎, un fichier.
+const previews = new Map<string, string>();
+export const mediaKind = (text: string): "voice" | "photo" | "file" | undefined =>
+  text.startsWith("🎤 ") ? "voice" : text.startsWith("📷 ") ? "photo" : text.startsWith("📎 ") ? "file" : undefined;
+const stripMedia = (text: string) => text.replace(/^(🎤|📷|📎) /u, "");
+
+function VoiceNote({ text }: { text: string }) {
   const [on, setOn] = useState(false);
-  if (typeof window !== "undefined" && !("speechSynthesis" in window)) return null;
+  const play = () => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const synth = window.speechSynthesis;
+    if (on) { synth.cancel(); setOn(false); return; }
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(clean(text));
+    u.lang = "fr-FR";
+    u.rate = 0.92;
+    u.onend = () => setOn(false);
+    u.onerror = () => setOn(false);
+    setOn(true);
+    synth.speak(u);
+  };
   return (
-    <button
-      type="button"
-      className={w.listen}
-      onClick={() => {
-        const synth = window.speechSynthesis;
-        if (on) { synth.cancel(); setOn(false); return; }
-        synth.cancel();
-        const u = new SpeechSynthesisUtterance(clean(text));
-        u.lang = "fr-FR";
-        u.rate = 0.92;
-        u.onend = () => setOn(false);
-        u.onerror = () => setOn(false);
-        setOn(true);
-        synth.speak(u);
-      }}
-    >
-      {on ? <Square size={12} /> : <Volume2 size={14} />} {on ? "Arrêter" : "Écouter"}
-    </button>
+    <>
+      <span className={w.voice}>
+        <button type="button" className={w.voicePlay} onClick={play} aria-label={on ? "Arrêter le message vocal" : "Lire le message vocal"}>
+          {on ? <Pause size={16} fill="#fff" /> : <Play size={16} fill="#fff" />}
+        </button>
+        <span className={`${w.wave} ${on ? w.waveOn : ""}`} aria-hidden="true">{WAVE.map((h, i) => <i key={i} style={{ height: h }} />)}</span>
+        <span className={w.voiceTime}>0:{String(Math.min(59, Math.max(3, Math.round(text.length / 9)))).padStart(2, "0")}</span>
+      </span>
+      <span className={w.transcript}>« {text} »</span>
+    </>
+  );
+}
+
+function FileNote({ text, kind }: { text: string; kind: "photo" | "file" }) {
+  const url = previews.get(text);
+  const name = stripMedia(text).replace(/^Photo : /, "");
+  if (kind === "photo" && url) return <span className={w.photo} role="img" aria-label={name} style={{ backgroundImage: `url(${url})` }} />;
+  return (
+    <span className={w.file}>
+      <span className={w.fileIcon} aria-hidden="true">{kind === "photo" ? <ImageIcon size={20} /> : <FileText size={20} />}</span>
+      <span className={w.fileName}>{name}</span>
+    </span>
   );
 }
 
@@ -81,7 +107,7 @@ const WAVE = [6, 12, 18, 10, 22, 14, 8, 20, 16, 9, 24, 12, 7, 18, 11, 21, 15, 8,
 
 type Recognition = { lang: string; interimResults: boolean; maxAlternatives: number; start: () => void; stop: () => void; abort: () => void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null };
 
-export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick, empty, voiceSample, listen }: Props) {
+export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick, empty, voiceSample, example }: Props) {
   const [text, setText] = useState("");
   const [recording, setRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
@@ -89,6 +115,9 @@ export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick
   const bodyRef = useRef<HTMLDivElement>(null);
   const recRef = useRef<Recognition | null>(null);
   const heard = useRef("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const photoRef = useRef<HTMLInputElement>(null);
   const finishedRef = useRef(true);
   const capRef = useRef<number | undefined>(undefined);
 
@@ -107,6 +136,19 @@ export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick
   // dès qu'on a répondu, ils disparaissent.
   const lastMine = messages.map((m) => m.from).lastIndexOf("me");
   const live = new Set(messages.slice(lastMine + 1).map((m) => m.id));
+
+  // Fichiers et photos : dans la démo, seul le nom part au Guichet ; la photo
+  // s'affiche sur ce téléphone.
+  function attach(file: File | undefined, photo: boolean, input: HTMLInputElement) {
+    input.value = "";
+    if (!file || busy) return;
+    const isImage = photo || file.type.startsWith("image/");
+    const size = file.size > 1_000_000 ? `${(file.size / 1_000_000).toFixed(1).replace(".", ",")} Mo` : `${Math.max(1, Math.round(file.size / 1000))} Ko`;
+    const label = isImage ? `📷 Photo : ${file.name.slice(0, 60)}` : `📎 ${file.name.slice(0, 60)} (${size})`;
+    if (isImage) previews.set(label, URL.createObjectURL(file));
+    setHint(null);
+    onSend(label);
+  }
 
   function sendText() {
     const value = text.trim();
@@ -182,20 +224,14 @@ export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick
           {messages.map((m) => (
             <div key={m.id} className={`${w.row} ${m.from === "me" ? w.rowOut : w.rowIn}`}>
               <div className={`${w.msg} ${m.from === "me" ? w.out : w.in}`}>
-                {m.voice ? (
-                  <>
-                    <span className={w.voice}>
-                      <span className={w.voicePlay}><Play size={16} fill="#fff" /></span>
-                      <span className={w.wave} aria-hidden="true">{WAVE.map((h, i) => <i key={i} style={{ height: h }} />)}</span>
-                      <span className={w.voiceTime}>0:{String(Math.min(59, Math.max(3, Math.round(m.text.length / 9)))).padStart(2, "0")}</span>
-                    </span>
-                    <span className={w.transcript}>« {m.text} »</span>
-                  </>
+                {m.voice || mediaKind(m.text) === "voice" ? (
+                  <VoiceNote text={stripMedia(m.text)} />
+                ) : mediaKind(m.text) ? (
+                  <FileNote text={m.text} kind={mediaKind(m.text) as "photo" | "file"} />
                 ) : (
                   <Rich text={m.text} />
                 )}
                 <span className={w.meta}>{hhmm(m.at)}{m.from === "me" && <CheckCheck size={15} className={w.ticks} />}</span>
-                {listen && m.from === "them" && <div><Listen text={m.text} /></div>}
               </div>
               {m.choices && m.choices.length > 0 && live.has(m.id) && (
                 <div className={w.choices} role="list">
@@ -220,9 +256,10 @@ export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick
           {busy && <span className={w.typing} aria-label="Mbàmbulaan écrit"><i /><i /><i /></span>}
         </div>
 
-        {quick && quick.length > 0 && (
+        {((quick && quick.length > 0) || (example && !text)) && (
           <div className={w.quick}>
-            {quick.map((q) => <button key={q} type="button" className={w.quickBtn} onClick={() => onSend(q)} disabled={busy}>{q}</button>)}
+            {example && !text && <button type="button" className={w.quickBtn} onClick={() => { setText(example); window.setTimeout(() => inputRef.current?.focus(), 0); }} disabled={busy}>💡 Une idée de message</button>}
+            {(quick ?? []).map((q) => <button key={q} type="button" className={w.quickBtn} onClick={() => onSend(q)} disabled={busy}>{q}</button>)}
           </div>
         )}
         {hint && <div className={w.hint}>{hint}</div>}
@@ -233,9 +270,11 @@ export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick
             <span className={w.field}>
               <Smile size={22} aria-hidden="true" />
               <label htmlFor="wa-input" className={w.srOnly}>Message</label>
-              <input id="wa-input" className={w.input} value={text} onChange={(e) => setText(e.target.value)} placeholder="Message" autoComplete="off" maxLength={1000} />
-              <Paperclip size={20} aria-hidden="true" />
-              {!text && <Camera size={20} aria-hidden="true" />}
+              <input id="wa-input" ref={inputRef} className={w.input} value={text} onChange={(e) => setText(e.target.value)} placeholder="Message" autoComplete="off" maxLength={1000} />
+              <button type="button" className={w.iconBtn} aria-label="Envoyer un fichier" onClick={() => fileRef.current?.click()} disabled={busy}><Paperclip size={20} /></button>
+              {!text && <button type="button" className={w.iconBtn} aria-label="Envoyer une photo" onClick={() => photoRef.current?.click()} disabled={busy}><Camera size={20} /></button>}
+              <input ref={fileRef} type="file" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,image/*" onChange={(e) => attach(e.target.files?.[0], false, e.target)} />
+              <input ref={photoRef} type="file" hidden accept="image/*" capture="environment" onChange={(e) => attach(e.target.files?.[0], true, e.target)} />
             </span>
           )}
           {text.trim() ? (

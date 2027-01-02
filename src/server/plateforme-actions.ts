@@ -339,7 +339,9 @@ export async function guichetReply(session: Session, key: string, message: strin
   if (!text) throw new ActionError("Écrivez la réponse.");
   if (text.length > 1000) throw new ActionError("La réponse est trop longue (1 000 caractères au plus).");
   const target = parseGuichetKey(key);
-  const body = `💬 Le relais du quai vous répond :\n« ${text} »`;
+  // Un vocal, une photo ou un fichier du relais arrivent tels quels ; un texte
+  // dit qui répond.
+  const body = /^(🎤|📷|📎) /u.test(text) ? text : `💬 Le relais du quai vous répond :\n« ${text} »`;
   if (target.kind === "situation") {
     const sent = await notifyMessageAuthors(target.id, body, `reply:${crypto.randomUUID()}`);
     if (!sent) throw new ActionError("Cette personne n'a pas écrit par WhatsApp : répondez-lui par appel.");

@@ -100,7 +100,7 @@ export function LiveDemo({ quais }: { quais: Array<{ id: string; name: string }>
           <div className={d.events}>
             <span className={d.eventsTitle}>En direct</span>
             {events.length === 0 ? (
-              <p className={d.hint}>Touchez les réponses proposées sous le téléphone du pêcheur. Son message arrive en quelques secondes sur le téléphone du relais.</p>
+              <p className={d.hint}>Écrivez le message du pêcheur, envoyez un vocal, une photo ou un fichier. Besoin d&apos;une idée ? Touchez « 💡 Une idée de message ». Le message arrive en quelques secondes chez le relais.</p>
             ) : (
               <ul className={d.list}>{events.map((e, i) => <li key={`${e}-${i}`}>{e}</li>)}</ul>
             )}
