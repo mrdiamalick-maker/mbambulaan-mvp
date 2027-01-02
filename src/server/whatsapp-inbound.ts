@@ -174,7 +174,16 @@ export async function processInboundWhatsappMessage(message: InboundChannelMessa
         : conversationBefore?.onboardingStage === "site_demande" && conversation.onboardingStage === "complet"
           ? welcomeIntent(state, conversation)
           : determineReplyIntent(conversation, interaction, state.territories);
-  const replyText = menuKey ? await menuText(menuKey, state, conversation) : renderReplyText(intent, state.territories);
+  // Un message vocal : on dit que le relais va l'écouter.
+  const voiceReceipt = message.rawContent.startsWith("🎤 ") && (intent.kind === "ack" || intent.kind === "confirm_interpretation");
+  const home = conversation.actorId ? state.actors.find((a) => a.id === conversation.actorId)?.territoryIds?.[0] : undefined;
+  const homeName = home ? state.territories.find((t) => t.id === home)?.name : undefined;
+  const territoryName = voiceReceipt ? ((intent.kind === "confirm_interpretation" && intent.territoryLabel) || homeName ? ` de ${(intent.kind === "confirm_interpretation" && intent.territoryLabel) || homeName}` : "") : "";
+  const replyText = menuKey
+    ? await menuText(menuKey, state, conversation)
+    : voiceReceipt
+      ? `✅ Bien reçu. Votre message vocal est arrivé au Guichet${territoryName}.\nLe relais du quai l'écoute et vous répond ici.`
+      : renderReplyText(intent, state.territories);
 
   if (!transmit) {
     await dispatch(

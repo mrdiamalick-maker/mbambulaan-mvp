@@ -68,7 +68,7 @@ export async function GET(request: NextRequest) {
       replies: [relaisMenu(items, territory.name), HELP_OUT],
       ctx: START,
       count: items.length,
-      newest: newest ? { key: newest.key, sig: sigOf(await getState(), newest), at: newest.at, card: relaisCard(newest) } : null,
+      newest: newest ? { key: newest.key, sig: sigOf(await getState(), newest), at: newest.at, said: newest.said ?? "", card: relaisCard(newest) } : null,
       // Les décisions de l'État sur ce quai : le relais en est prévenu sur WhatsApp.
       decided: items.filter((i) => i.decided).map((i) => ({ key: i.key, title: i.title, decided: i.decided }))
     });
@@ -85,13 +85,20 @@ export async function POST(request: NextRequest) {
     const body = (await request.json()) as { quai?: string; text?: string; ctx?: unknown; voice?: boolean };
     const text = typeof body.text === "string" ? body.text.slice(0, 1000) : "";
     const { territory, items, species } = await quaiItems(typeof body.quai === "string" ? body.quai : "");
-    const turn = relaisTurn(items, territory.name, text, readContext(body.ctx), species);
+    // Un vocal du relais : « 🎤 [v:jeton] transcription ». Le moteur lit la
+    // transcription ; la réponse garde le vocal.
+    const vocal = text.match(/^🎤 (\[v:[a-z0-9]+\] ?)?/u);
+    const token = vocal?.[1]?.trim();
+    const spoken = vocal ? text.slice(vocal[0].length).trim() : text;
+    const turnCtx = readContext(body.ctx);
+    const turnText = vocal && (!spoken || spoken === "Message vocal") && turnCtx.step === "repondre" ? "Message vocal" : spoken;
+    const turn = relaisTurn(items, territory.name, turnText, turnCtx, species);
     let replies: WaOut[] = turn.replies;
     const action = turn.action;
     let ctx = turn.ctx;
     try {
       // Le relais a répondu de vive voix : la personne reçoit un message vocal.
-      if (action?.kind === "reply") await guichetReply(session, action.key, body.voice === true && !/^(🎤|📷|📎) /u.test(action.text) ? `🎤 ${action.text}` : action.text);
+      if (action?.kind === "reply") await guichetReply(session, action.key, (body.voice === true || vocal) && !/^(🎤|📷|📎) /u.test(action.text) ? `🎤 ${token ? `${token} ` : ""}${action.text}` : action.text);
       if (action?.kind === "transmit") {
         // Le message devient une situation suivie : le relais continue sur la même carte.
         const situationId = await guichetTransmit(session, action.key, action.text, action.territoryId);

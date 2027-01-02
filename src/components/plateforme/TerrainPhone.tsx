@@ -66,7 +66,7 @@ export function TerrainPhone({ compact = false, onProfile, onSent, initial = 0, 
 
   async function send(message: string, voice?: boolean) {
     // Un vocal arrive au Guichet comme un vocal (avec sa transcription).
-    const value = voice ? `🎤 ${message.trim()}` : message.trim();
+    const value = voice && !message.startsWith("🎤 ") ? `🎤 ${message.trim()}` : message.trim();
     if (!value || sending) return;
     setSending(true);
     setError(null);

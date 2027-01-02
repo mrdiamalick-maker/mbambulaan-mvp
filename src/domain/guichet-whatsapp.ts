@@ -85,10 +85,10 @@ export function relaisMenu(items: GuichetItem[], quaiName: string): WaOut {
 export function relaisCard(item: GuichetItem): WaOut {
   const head = item.urgent && item.stage !== "regle" ? "🔴 *URGENT*\n" : "";
   const who = [item.territory, item.actor].filter(Boolean).join(" · ");
-  const raw = item.said ?? "";
+  const raw = (item.said ?? "").replace(/^🎤 \[v:[a-z0-9]+\] ?/u, "🎤 ");
   const quote = (t: string) => `« ${t.length > 280 ? `${t.slice(0, 277)}…` : t} »`;
   const said = !raw ? ""
-    : raw.startsWith("🎤 ") ? `\n\n🎤 Message vocal (transcrit) :\n${quote(raw.slice(3))}`
+    : raw.startsWith("🎤 ") ? (raw.slice(3).trim() && raw.slice(3).trim() !== "Message vocal" ? `\n\n🎤 Message vocal, transcrit :\n${quote(raw.slice(3))}` : "\n\n🎤 Message vocal : écoutez-le juste au-dessus.")
       : raw.startsWith("📷 ") ? `\n\n📷 ${raw.slice(3)}`
         : raw.startsWith("📎 ") ? `\n\n📎 Fichier : ${raw.slice(3)}`
           : `\n\n${quote(raw)}`;

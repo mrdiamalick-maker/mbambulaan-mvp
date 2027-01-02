@@ -114,7 +114,13 @@ export function RelaisPhone({ quais, initialQuai, fixedQuai, compact = false, on
           return;
         }
         setCtx((c) => ({ step: "item", key: payload.newest.key, seen: [...c.seen, payload.newest.key] }));
-        setMessages((m) => { const card = fromOut(payload.newest.card as WaOut); return [...m, { ...card, text: `🔔 *Nouveau message du quai*\n\n${card.text}` }]; });
+        setMessages((m) => {
+          const card = fromOut(payload.newest.card as WaOut);
+          // Un vocal du pêcheur arrive comme un vocal, que le relais peut écouter.
+          const said = String(payload.newest.said ?? "");
+          const voice: WaMessage[] = said.startsWith("🎤 ") ? [{ id: id(), from: "them", text: said, at: new Date().toISOString() }] : [];
+          return [...m, ...voice, { ...card, text: `🔔 *Nouveau message du quai*\n\n${card.text}` }];
+        });
         onEvent?.("Le relais reçoit le message sur WhatsApp.");
       } catch {
         // on réessaie au prochain tour

@@ -32,7 +32,7 @@ interface Props {
   // saisie (on peut la changer) au lieu de parler à la place de la personne.
   example?: string;
   empty?: ReactNode;
-  voiceSample?: string; // utilisé si le téléphone ne sait pas transcrire la voix
+  voiceSample?: string; // plus utilisé : on n'envoie jamais un vocal inventé
 }
 
 // *gras* et _italique_, comme dans WhatsApp.
@@ -58,18 +58,36 @@ function hhmm(at?: string) {
 // texte à voix haute). Un message commençant par 🎤 est un vocal ; par 📷,
 // une photo ; par 📎, un fichier.
 const previews = new Map<string, string>();
+const durations = new Map<string, number>();
+const TOKEN = /^\[v:([a-z0-9]+)\] ?/;
 export const mediaKind = (text: string): "voice" | "photo" | "file" | undefined =>
   text.startsWith("🎤 ") ? "voice" : text.startsWith("📷 ") ? "photo" : text.startsWith("📎 ") ? "file" : undefined;
-const stripMedia = (text: string) => text.replace(/^(🎤|📷|📎) /u, "");
+const stripMedia = (text: string) => text.replace(/^(🎤|📷|📎) /u, "").replace(TOKEN, "");
+const tokenOf = (text: string) => text.replace(/^🎤 /u, "").match(TOKEN)?.[1];
 
-function VoiceNote({ text }: { text: string }) {
+function VoiceNote({ raw }: { raw: string }) {
   const [on, setOn] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const token = tokenOf(raw);
+  const url = token ? previews.get(`v:${token}`) : undefined;
+  const text = stripMedia(raw.replace(/^🎤 /u, "🎤 ")).trim();
+  const transcript = text && text !== "Message vocal" ? text : "";
+  const seconds = (token && durations.get(`v:${token}`)) || Math.min(59, Math.max(3, Math.round(text.length / 9)));
   const play = () => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    if (url) {
+      const audio = audioRef.current ?? new Audio(url);
+      audioRef.current = audio;
+      if (on) { audio.pause(); audio.currentTime = 0; setOn(false); return; }
+      audio.onended = () => setOn(false);
+      setOn(true);
+      audio.play().catch(() => setOn(false));
+      return;
+    }
+    if (!transcript || typeof window === "undefined" || !("speechSynthesis" in window)) return;
     const synth = window.speechSynthesis;
     if (on) { synth.cancel(); setOn(false); return; }
     synth.cancel();
-    const u = new SpeechSynthesisUtterance(clean(text));
+    const u = new SpeechSynthesisUtterance(clean(transcript));
     u.lang = "fr-FR";
     u.rate = 0.92;
     u.onend = () => setOn(false);
@@ -84,9 +102,9 @@ function VoiceNote({ text }: { text: string }) {
           {on ? <Pause size={16} fill="#fff" /> : <Play size={16} fill="#fff" />}
         </button>
         <span className={`${w.wave} ${on ? w.waveOn : ""}`} aria-hidden="true">{WAVE.map((h, i) => <i key={i} style={{ height: h }} />)}</span>
-        <span className={w.voiceTime}>0:{String(Math.min(59, Math.max(3, Math.round(text.length / 9)))).padStart(2, "0")}</span>
+        <span className={w.voiceTime}>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</span>
       </span>
-      <span className={w.transcript}>« {text} »</span>
+      {transcript && <span className={w.transcript}>« {transcript} »</span>}
     </>
   );
 }
@@ -107,7 +125,7 @@ const WAVE = [6, 12, 18, 10, 22, 14, 8, 20, 16, 9, 24, 12, 7, 18, 11, 21, 15, 8,
 
 type Recognition = { lang: string; interimResults: boolean; maxAlternatives: number; start: () => void; stop: () => void; abort: () => void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null };
 
-export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick, empty, voiceSample, example }: Props) {
+export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick, empty, example }: Props) {
   const [text, setText] = useState("");
   const [recording, setRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
@@ -119,6 +137,9 @@ export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick
   const fileRef = useRef<HTMLInputElement>(null);
   const photoRef = useRef<HTMLInputElement>(null);
   const finishedRef = useRef(true);
+  const mediaRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const startedRef = useRef(0);
   const capRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
@@ -158,32 +179,66 @@ export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick
     onSend(value);
   }
 
-  // Le message vocal marche partout : si le navigateur sait transcrire la
-  // voix, on envoie ce qui a été dit ; sinon (ou si rien n'a été capté), on
-  // envoie un exemple de message vocal, comme dans une démonstration.
+  // Le message vocal : on enregistre vraiment la voix (le relais peut
+  // l'écouter) et, si le navigateur sait le faire, on la transcrit. Jamais de
+  // message inventé à la place de la personne.
   function finishVoice() {
     if (finishedRef.current) return;
     finishedRef.current = true;
     window.clearTimeout(capRef.current);
     setRecording(false);
-    try { recRef.current?.abort(); } catch { /* déjà arrêté */ }
+    try { recRef.current?.stop(); } catch { /* déjà arrêté */ }
     recRef.current = null;
     const said = heard.current.trim();
-    if (said) { setHint(null); onSend(said, true); return; }
-    if (voiceSample) { onSend(voiceSample, true); setHint("Démo : votre voix n'a pas été captée, voici un exemple de message vocal."); }
-    else setHint("Votre voix n'a pas été captée. Écrivez votre message.");
+    const duration = Math.max(1, Math.round((Date.now() - startedRef.current) / 1000));
+    const media = mediaRef.current;
+    mediaRef.current = null;
+    const send = (url?: string) => {
+      if (!url && !said) {
+        setHint("Le micro n'a rien enregistré. Autorisez le micro dans le navigateur, ou écrivez votre message.");
+        return;
+      }
+      const token = Math.random().toString(36).slice(2, 8);
+      if (url) previews.set(`v:${token}`, url);
+      durations.set(`v:${token}`, duration);
+      setHint(null);
+      onSend(`🎤 [v:${token}] ${said || "Message vocal"}`, true);
+    };
+    if (!media || media.state === "inactive") { send(); return; }
+    media.addEventListener("stop", () => {
+      media.stream.getTracks().forEach((t) => t.stop());
+      const blob = new Blob(chunksRef.current, { type: media.mimeType || "audio/mp4" });
+      send(blob.size > 0 ? URL.createObjectURL(blob) : undefined);
+    }, { once: true });
+    try { media.stop(); } catch { send(); }
   }
 
-  function startVoice() {
+  async function startVoice() {
     if (busy) return;
     setHint(null);
     heard.current = "";
+    chunksRef.current = [];
     finishedRef.current = false;
+    startedRef.current = Date.now();
     setRecording(true);
-    capRef.current = window.setTimeout(finishVoice, 20_000);
+    capRef.current = window.setTimeout(finishVoice, 60_000);
+    // 1. Enregistrer la voix.
+    try {
+      if (navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined") {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (finishedRef.current) { stream.getTracks().forEach((t) => t.stop()); return; }
+        const rec = new MediaRecorder(stream);
+        rec.ondataavailable = (e) => { if (e.data.size) chunksRef.current.push(e.data); };
+        rec.start();
+        mediaRef.current = rec;
+      }
+    } catch {
+      mediaRef.current = null;
+    }
+    // 2. La transcrire, si le navigateur sait le faire (sinon le vocal part sans texte).
     const Ctor = (window as unknown as { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition }).SpeechRecognition
       ?? (window as unknown as { webkitSpeechRecognition?: new () => Recognition }).webkitSpeechRecognition;
-    if (!Ctor) return;
+    if (!Ctor || finishedRef.current) return;
     try {
       const rec = new Ctor();
       rec.lang = "fr-FR";
@@ -191,8 +246,7 @@ export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick
       rec.maxAlternatives = 1;
       rec.onresult = (e) => { heard.current = Array.from(e.results).map((r) => r[0]?.transcript ?? "").join(" ").trim(); };
       rec.onerror = () => { recRef.current = null; };
-      // Le navigateur s'arrête seul après un silence : si on a entendu quelque chose, on l'envoie.
-      rec.onend = () => { if (heard.current.trim()) finishVoice(); };
+      rec.onend = () => { recRef.current = null; };
       recRef.current = rec;
       rec.start();
     } catch {
@@ -201,9 +255,11 @@ export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick
   }
 
   function stopVoice() {
+    // On laisse un instant à la transcription pour finir la phrase.
     try { recRef.current?.stop(); } catch { /* déjà arrêté */ }
-    window.setTimeout(finishVoice, recRef.current ? 900 : 0);
+    window.setTimeout(finishVoice, recRef.current ? 700 : 0);
   }
+
 
   return (
     <PhoneFrame displayClassName={w.screen} time={hhmm()} homeBg="#efeae2">
@@ -225,7 +281,7 @@ export function WaPhone({ title, subtitle, avatar, messages, onSend, busy, quick
             <div key={m.id} className={`${w.row} ${m.from === "me" ? w.rowOut : w.rowIn}`}>
               <div className={`${w.msg} ${m.from === "me" ? w.out : w.in}`}>
                 {m.voice || mediaKind(m.text) === "voice" ? (
-                  <VoiceNote text={stripMedia(m.text)} />
+                  <VoiceNote raw={mediaKind(m.text) === "voice" ? m.text : `🎤 ${m.text}`} />
                 ) : mediaKind(m.text) ? (
                   <FileNote text={m.text} kind={mediaKind(m.text) as "photo" | "file"} />
                 ) : (

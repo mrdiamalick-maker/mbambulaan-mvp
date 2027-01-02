@@ -111,7 +111,7 @@ export default async function Guichet({ searchParams }: { searchParams: Promise<
   }
 
   const listenText = selected
-    ? [selected.type, selected.title, selected.said ? `Ce qui a été dit : ${selected.said}` : "", selected.territory ? `Quai : ${selected.territory}.` : "", selected.actor ? `Personne : ${selected.actor}.` : ""].filter(Boolean).join(". ")
+    ? [selected.type, selected.title, selected.said ? `Ce qui a été dit : ${selected.said.replace(/^🎤 \[v:[a-z0-9]+\] ?/u, "")}` : "", selected.territory ? `Quai : ${selected.territory}.` : "", selected.actor ? `Personne : ${selected.actor}.` : ""].filter(Boolean).join(". ")
     : "";
 
   return (
@@ -184,7 +184,7 @@ export default async function Guichet({ searchParams }: { searchParams: Promise<
                 </div>
                 <h2 className={g.openTitle}>{selected.title}</h2>
                 <Listen text={listenText} />
-                {selected.said && selected.said !== selected.title && <blockquote className={g.said}>« {selected.said} »</blockquote>}
+                {selected.said && selected.said !== selected.title && <blockquote className={g.said}>« {selected.said.replace(/^🎤 \[v:[a-z0-9]+\] ?/u, "🎤 Message vocal : ")} »</blockquote>}
                 {selected.pirogues && (
                   <div className={g.boat}>
                     <strong><Ship size={18} /> {selected.pirogues.recognized ? "Pirogue reconnue" : selected.pirogues.list.length ? "Pirogues de ce quai encore en mer" : "Pirogue à identifier"}</strong>

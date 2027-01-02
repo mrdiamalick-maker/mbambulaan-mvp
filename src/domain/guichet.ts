@@ -82,9 +82,13 @@ const OLD_DAYS = 7;
 const SAFETY = /pirogue|sans nouvelles|disparu|chavir|s[ée]curit[ée] en mer|pas rentr/i;
 const TECHNICAL = /conversationnel|ambigu|aucune intention|non class/i;
 // Un message que Mbàmbulaan n'a pas compris garde les mots de la personne.
+// Un vocal sans transcription s'appelle simplement « Message vocal ».
+const cleanVoice = (text: string) => text.replace(/^🎤 \[v:[a-z0-9]+\] ?/u, "🎤 ").trim();
+
 function readable(title: string, said?: string) {
-  if (!TECHNICAL.test(title) || !said) return title;
-  const raw = said.trim();
+  const t = cleanVoice(title);
+  if (!TECHNICAL.test(t) || !said) return t;
+  const raw = cleanVoice(said);
   return raw.length > 90 ? `${raw.slice(0, 87).trimEnd()}…` : raw;
 }
 
