@@ -18,21 +18,33 @@ export function LiveDemo({ quais }: { quais: Array<{ id: string; name: string }>
   const [side, setSide] = useState<"pecheur" | "relais">("pecheur");
   const [events, setEvents] = useState<string[]>([]);
   const [unseen, setUnseen] = useState<"pecheur" | "relais" | null>(null);
+  // Sur téléphone, un seul écran à la fois : un bandeau dit quand le message
+  // arrive de l'autre côté, et y mène d'un geste.
+  const [toast, setToast] = useState<{ to: "pecheur" | "relais"; text: string } | null>(null);
   const quai = QUAI_OF[profile.hint[2]] ?? "joal";
   const quaiName = quais.find((q) => q.id === quai)?.name ?? profile.hint[2];
 
   const onRelais = useCallback((text: string) => {
     setEvents((e) => [text, ...e].slice(0, 5));
     setUnseen((u) => (u === null ? "relais" : u));
+    if (text.startsWith("Le relais reçoit")) setToast({ to: "relais", text: "📩 Le message est arrivé chez le relais du quai." });
+    else if (text.startsWith("La personne a reçu")) setToast({ to: "pecheur", text: "↩️ La réponse du relais est arrivée chez le pêcheur." });
   }, []);
+  const go = (to: "pecheur" | "relais") => { setSide(to); setUnseen(null); setToast(null); if (typeof window !== "undefined") document.getElementById("demo-phones")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
 
   return (
-    <div className={d.wrap}>
+    <div className={d.wrap} id="demo-phones">
+      {toast && side !== toast.to && (
+        <div className={d.toast} role="status">
+          <span>{toast.text}</span>
+          <button type="button" onClick={() => go(toast.to)}>{toast.to === "relais" ? "Voir chez le relais" : "Voir chez le pêcheur"}</button>
+        </div>
+      )}
       <div className={d.switch} role="tablist" aria-label="Quel téléphone voir">
-        <button type="button" role="tab" aria-selected={side === "pecheur"} className={`${d.tab} ${side === "pecheur" ? d.tabOn : ""}`} onClick={() => { setSide("pecheur"); if (unseen === "pecheur") setUnseen(null); }}>
+        <button type="button" role="tab" aria-selected={side === "pecheur"} className={`${d.tab} ${side === "pecheur" ? d.tabOn : ""}`} onClick={() => { setSide("pecheur"); setToast(null); if (unseen === "pecheur") setUnseen(null); }}>
           <UserRound size={18} /> Le pêcheur
         </button>
-        <button type="button" role="tab" aria-selected={side === "relais"} className={`${d.tab} ${side === "relais" ? d.tabOn : ""}`} onClick={() => { setSide("relais"); if (unseen === "relais") setUnseen(null); }}>
+        <button type="button" role="tab" aria-selected={side === "relais"} className={`${d.tab} ${side === "relais" ? d.tabOn : ""}`} onClick={() => { setSide("relais"); setToast(null); if (unseen === "relais") setUnseen(null); }}>
           <MessageCircle size={18} /> Le relais du quai {unseen === "relais" && side !== "relais" && <span className={d.dot} aria-label="nouveau" />}
         </button>
       </div>
@@ -43,7 +55,7 @@ export function LiveDemo({ quais }: { quais: Array<{ id: string; name: string }>
             <span className={d.step}>1</span>
             <span><strong>Le pêcheur écrit</strong><br />sur son WhatsApp, comme d&apos;habitude</span>
           </header>
-          <TerrainPhone compact initial={4} onProfile={(p) => { setProfile(p); setEvents([]); }} onSent={(text) => setEvents((e) => [`Le pêcheur envoie : « ${text.length > 60 ? `${text.slice(0, 57)}…` : text} »`, ...e].slice(0, 5))} />
+          <TerrainPhone compact autoRegister initial={4} onProfile={(p) => { setProfile(p); setEvents([]); }} onSent={(text) => setEvents((e) => [`Le pêcheur envoie : « ${text.length > 60 ? `${text.slice(0, 57)}…` : text} »`, ...e].slice(0, 5))} />
         </section>
 
         <aside className={d.middle} aria-live="polite">
@@ -59,7 +71,7 @@ export function LiveDemo({ quais }: { quais: Array<{ id: string; name: string }>
               <ul className={d.list}>{events.map((e, i) => <li key={`${e}-${i}`}>{e}</li>)}</ul>
             )}
           </div>
-          <Link href={`/espace/hub?quai=${quai}`} className={d.screenLink}><Landmark size={18} /> Voir le Guichet à l&apos;écran <ArrowRight size={16} /></Link>
+          <Link href={`/espace/hub?quai=${quai}`} className={d.screenLink}><Landmark size={18} /> Voir la même chose sur l&apos;écran du Guichet <ArrowRight size={16} /></Link>
         </aside>
 
         <section className={`${d.col} ${side === "relais" ? d.colOn : ""}`} aria-label="Téléphone du relais">

@@ -38,7 +38,7 @@ export default async function TerrainPage() {
         <PageHead
           over="Démonstration en direct"
           title="Le pêcheur écrit, le relais répond"
-          lead="Deux téléphones, comme dans la vraie vie. Écrivez depuis celui du pêcheur : le message arrive chez le relais du quai, sur son WhatsApp. Sa réponse revient sur le téléphone du pêcheur. Tout est suivi au Guichet."
+          lead={<>Deux téléphones, comme dans la vraie vie. <strong>1.</strong> Écrivez depuis le téléphone du pêcheur. <strong>2.</strong> Le message arrive chez le relais du quai, sur son WhatsApp. <strong>3.</strong> Le relais répond, et la réponse revient chez le pêcheur. Tout est suivi sur l&apos;écran du Guichet.</>}
           aside={<span className={pf.demoTag}>WhatsApp simulé · aucun envoi réel</span>}
         />
         <LiveDemo quais={quais} />

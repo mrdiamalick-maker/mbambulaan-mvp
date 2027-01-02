@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { BarChart3, HandCoins, Inbox, ListChecks, Map as MapIcon, Users } from "lucide-react";
+import { BarChart3, HandCoins, Inbox, Smartphone, ListChecks, Map as MapIcon, Users } from "lucide-react";
 import s from "./pf.module.css";
 import { inter, poppins } from "@/components/launch/fonts";
 import { LogoutButton } from "./LogoutButton";
@@ -42,7 +42,8 @@ const ICON = { size: 18, strokeWidth: 1.9 } as const;
 // terrain fait remonter, et où on le traite. Chacun n'en voit que les pages
 // de son rôle.
 const GUICHET: NavItem[] = [
-  { key: "guichet", label: "Le Guichet", href: "/espace/hub", icon: <Inbox {...ICON} />, also: ["tour", "capter", "situations", "quai", "whatsapp", "dispositifs"], space: "hub" },
+  { key: "whatsapp", label: "Démo en direct", href: "/espace/terrain", icon: <Smartphone {...ICON} />, space: "terrain" },
+  { key: "guichet", label: "L'écran du Guichet", href: "/espace/hub", icon: <Inbox {...ICON} />, also: ["tour", "capter", "situations", "quai", "dispositifs"], space: "hub" },
   { key: "tableau", label: "Mon quai", href: "/espace/hub/tableau", icon: <BarChart3 {...ICON} />, space: "hub" },
   { key: "appuis", label: "Appuis", href: "/espace/hub/appuis", icon: <HandCoins {...ICON} />, space: "hub" },
   // Les coulisses, pour l'équipe Mbàmbulaan seulement : un relais ne voit que le Guichet.

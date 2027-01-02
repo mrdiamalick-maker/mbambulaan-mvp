@@ -36,7 +36,7 @@ function suggestions(stage: string | undefined, hint: string[]) {
   return [hint[3], "Menu", "Suivi", "Services", "Oui", "Non"];
 }
 
-export function TerrainPhone({ compact = false, onProfile, onSent, initial = 0 }: { compact?: boolean; onProfile?: (p: (typeof PROFILES)[number]) => void; onSent?: (text: string) => void; initial?: number } = {}) {
+export function TerrainPhone({ compact = false, onProfile, onSent, initial = 0, autoRegister = false }: { compact?: boolean; onProfile?: (p: (typeof PROFILES)[number]) => void; onSent?: (text: string) => void; initial?: number; autoRegister?: boolean } = {}) {
   const [profile, setProfileState] = useState(PROFILES[initial] ?? PROFILES[0]);
   const setProfile = (p: (typeof PROFILES)[number]) => { setProfileState(p); onProfile?.(p); };
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
@@ -89,6 +89,29 @@ export function TerrainPhone({ compact = false, onProfile, onSent, initial = 0 }
       setSending(false);
     }
   }
+
+  // Démo en direct : l'acteur est déjà inscrit, pour que son premier vrai
+  // message arrive tout de suite chez le relais.
+  const registering = useRef<string | null>(null);
+  useEffect(() => {
+    if (!autoRegister || !snapshot || registering.current === profile.address) return;
+    const stage = snapshot.conversation?.onboardingStage;
+    const order = ["non_demarre", "prenom_demande", "role_demande", "site_demande"];
+    const at = stage === undefined ? 0 : order.indexOf(stage);
+    if (at < 0) return;
+    registering.current = profile.address;
+    const answers = ["Bonjour", profile.hint[0], profile.hint[1], profile.hint[2]].slice(at);
+    (async () => {
+      for (const message of answers) {
+        try {
+          await fetch("/api/plateforme/terrain", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ address: profile.address, message }) });
+        } catch {
+          break;
+        }
+      }
+      load(profile.address);
+    })();
+  }, [autoRegister, snapshot, profile, load]);
 
   const messages = snapshot?.conversation?.messages ?? [];
   const stage = snapshot?.conversation?.onboardingStage;
