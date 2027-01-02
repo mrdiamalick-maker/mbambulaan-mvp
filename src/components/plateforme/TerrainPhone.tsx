@@ -119,7 +119,11 @@ export function TerrainPhone({ compact = false, onProfile, onSent, initial = 0, 
   // conversation utile, à partir du message de bienvenue.
   const welcome = autoRegister ? messages.findLastIndex((m) => m.direction === "inbound" && m.body.trim().toLowerCase() === profile.hint[2].toLowerCase()) : -1;
   const stage = snapshot?.conversation?.onboardingStage;
-  const shown = welcome >= 0 ? messages.slice(welcome + 1) : autoRegister && (stage === undefined || ["non_demarre", "prenom_demande", "role_demande", "site_demande"].includes(stage)) ? [] : messages;
+  // Première conversation : c'est la personne qui écrit en premier. Le message
+  // d'inscription (envoyé en coulisses) n'est pas montré.
+  const afterWelcome = welcome >= 0 ? messages.slice(welcome + 1) : [];
+  const skip = afterWelcome.findIndex((m) => m.direction === "outbound");
+  const shown = welcome >= 0 ? (skip === 0 ? afterWelcome.slice(1) : afterWelcome) : autoRegister && (stage === undefined || ["non_demarre", "prenom_demande", "role_demande", "site_demande"].includes(stage)) ? [] : messages;
   // Peu de choix à l'écran : l'exemple de message tant qu'on n'a rien écrit,
   // puis « Suivi » (où en est mon message) et « Menu ».
   const wrote = shown.some((m) => m.direction === "inbound");
@@ -148,7 +152,7 @@ export function TerrainPhone({ compact = false, onProfile, onSent, initial = 0, 
           quick={chips}
           example={example}
               voiceSample={example ?? chips[0]}
-          empty={<span style={{ alignSelf: "center", textAlign: "center", color: "#54656f", fontSize: 14, padding: "24px 18px" }}>{autoRegister ? <>{profile.label} est déjà inscrit. Écrivez son message.</> : <>Écrivez « Bonjour » pour commencer, comme un acteur qui découvre Mbàmbulaan. Une fois inscrit, « Menu » montre tout ce qu&apos;il peut faire.</>}</span>}
+          empty={<span style={{ alignSelf: "center", textAlign: "center", color: "#54656f", fontSize: 14, padding: "24px 18px" }}>{autoRegister ? <>Vous êtes {profile.label}. Première conversation avec Mbàmbulaan : écrivez votre message, ou envoyez un vocal.</> : <>Écrivez « Bonjour » pour commencer, comme un acteur qui découvre Mbàmbulaan. Une fois inscrit, « Menu » montre tout ce qu&apos;il peut faire.</>}</span>}
         />
         {error && <p className={s.note} style={{ color: "#C0362C" }}>{error}</p>}
       </div>
